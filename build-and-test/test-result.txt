@@ -1,8 +1,1 @@
-build/library_robot_mission/pytest.xml: 11 tests, 0 errors, 1 failure, 0 skipped
-- library_robot_mission.test.test_pep257 test_pep257
-  <<< failure message
-    AssertionError: Found code style errors / warnings
-    assert 1 == 0
-  >>>
-
-Summary: 23 tests, 0 errors, 1 failure, 0 skipped
+Summary: 23 tests, 0 errors, 0 failures, 0 skipped

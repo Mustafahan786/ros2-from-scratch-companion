@@ -1,41 +1,15 @@
-[0.240s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTEST_ADDOPTS=--tb=short --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml --junit-prefix=library_robot_mission -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -m pytest
-[0.615s] ============================= test session starts ==============================
-[0.615s] platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
-[0.615s] cachedir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache
-[0.616s] rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission
-[0.616s] plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
-[0.616s] collected 11 items
-[0.616s] 
-[0.633s] test/test_catalog.py .........                                           [ 81%]
-[0.811s] test/test_flake8.py .                                                    [ 90%]
-[0.880s] test/test_pep257.py F                                                    [100%]
-[0.880s] 
-[0.881s] =================================== FAILURES ===================================
-[0.881s] _________________________________ test_pep257 __________________________________
-[0.881s] test/test_pep257.py:9: in test_pep257
-[0.881s]     assert rc == 0, 'Found code style errors / warnings'
-[0.881s] E   AssertionError: Found code style errors / warnings
-[0.881s] E   assert 1 == 0
-[0.881s] ----------------------------- Captured stdout call -----------------------------
-[0.881s] checking ./library_robot_mission/__init__.py
-[0.881s] checking ./library_robot_mission/catalog.py
-[0.881s] checking ./library_robot_mission/fetch_book.py
-[0.881s] checking ./library_robot_mission/fetch_book_server.py
-[0.882s] checking ./setup.py
-[0.882s] checking ./test/test_catalog.py
-[0.882s] checking ./test/test_flake8.py
-[0.882s] checking ./test/test_pep257.py
-[0.882s] checking test/test_catalog.py
-[0.882s] checking test/test_flake8.py
-[0.882s] checking test/test_pep257.py
-[0.882s] ----------------------------- Captured stderr call -----------------------------
-[0.882s] ./library_robot_mission/catalog.py:1 at module level: D213: Multi-line docstring summary should start at the second line
-[0.882s] ./library_robot_mission/fetch_book.py:1 at module level: D213: Multi-line docstring summary should start at the second line
-[0.882s] ./library_robot_mission/fetch_book_server.py:1 at module level: D213: Multi-line docstring summary should start at the second line
-[0.883s] 3 errors
-[0.883s] - generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml -
-[0.883s] =========================== short test summary info ============================
-[0.883s] FAILED test/test_pep257.py::test_pep257 - AssertionError: Found code style errors / warnings
-[0.883s] assert 1 == 0
-[0.883s] ========================= 1 failed, 10 passed in 0.34s =========================
-[0.933s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission' returned '1': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTEST_ADDOPTS=--tb=short --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml --junit-prefix=library_robot_mission -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -m pytest
+[0.222s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTEST_ADDOPTS=--tb=short --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml --junit-prefix=library_robot_mission -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -m pytest
+[0.602s] ============================= test session starts ==============================
+[0.602s] platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
+[0.602s] cachedir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache
+[0.602s] rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission
+[0.602s] plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
+[0.602s] collected 11 items
+[0.603s] 
+[0.620s] test/test_catalog.py .........                                           [ 81%]
+[0.793s] test/test_flake8.py .                                                    [ 90%]
+[0.832s] test/test_pep257.py .                                                    [100%]
+[0.832s] 
+[0.832s] - generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml -
+[0.832s] ============================== 11 passed in 0.31s ==============================
+[0.882s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTEST_ADDOPTS=--tb=short --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml --junit-prefix=library_robot_mission -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -m pytest

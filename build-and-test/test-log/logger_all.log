@@ -1,161 +1,161 @@
-[0.180s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'test', '--event-handlers', 'console_cohesion+', '--return-code-on-test-failure']
-[0.180s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='test', build_base='build', install_base='install', merge_install=False, test_result_base=None, retest_until_fail=0, retest_until_pass=0, abort_on_error=False, return_code_on_test_failure=True, executor='parallel', parallel_workers=4, event_handlers=['console_cohesion+'], ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=None, packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, ctest_args=None, python_testing=None, pytest_args=None, pytest_with_coverage=False, unittest_args=None, mixin_files=None, mixin=None, verb_parser=<colcon_mixin.mixin.mixin_argument.MixinArgumentDecorator object at 0x7f55c32194c0>, verb_extension=<colcon_core.verb.test.TestVerb object at 0x7f55c3218110>, main=<bound method TestVerb.main of <colcon_core.verb.test.TestVerb object at 0x7f55c3218110>>, mixin_verb=('test',))
-[0.225s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
-[0.225s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
-[0.225s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
-[0.225s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
-[0.225s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
-[0.225s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
-[0.225s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws'
-[0.225s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
-[0.225s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
-[0.225s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
-[0.225s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
-[0.226s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
-[0.226s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
-[0.226s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
-[0.226s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
-[0.226s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
-[0.247s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
-[0.247s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
-[0.247s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
-[0.248s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extensions ['ignore', 'ignore_ament_install']
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'ignore'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'ignore_ament_install'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extensions ['colcon_pkg']
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'colcon_pkg'
-[0.249s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extensions ['colcon_meta']
-[0.250s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'colcon_meta'
-[0.250s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extensions ['ros']
-[0.250s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'ros'
-[0.252s] DEBUG:colcon.colcon_core.package_identification:Package 'src/library_interfaces' with type 'ros.ament_cmake' and name 'library_interfaces'
-[0.252s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extensions ['ignore', 'ignore_ament_install']
-[0.252s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'ignore'
-[0.252s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'ignore_ament_install'
-[0.252s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extensions ['colcon_pkg']
-[0.252s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'colcon_pkg'
-[0.252s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extensions ['colcon_meta']
-[0.252s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'colcon_meta'
-[0.253s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extensions ['ros']
-[0.253s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'ros'
-[0.253s] DEBUG:colcon.colcon_core.package_identification:Package 'src/library_robot_bringup' with type 'ros.ament_cmake' and name 'library_robot_bringup'
-[0.253s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extensions ['ignore', 'ignore_ament_install']
-[0.253s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'ignore'
-[0.253s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'ignore_ament_install'
-[0.253s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extensions ['colcon_pkg']
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'colcon_pkg'
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extensions ['colcon_meta']
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'colcon_meta'
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extensions ['ros']
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'ros'
-[0.254s] DEBUG:colcon.colcon_core.package_identification:Package 'src/library_robot_description' with type 'ros.ament_cmake' and name 'library_robot_description'
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extensions ['ignore', 'ignore_ament_install']
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'ignore'
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'ignore_ament_install'
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extensions ['colcon_pkg']
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'colcon_pkg'
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extensions ['colcon_meta']
-[0.254s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'colcon_meta'
-[0.255s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extensions ['ros']
-[0.255s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'ros'
-[0.255s] DEBUG:colcon.colcon_core.package_identification:Package 'src/library_robot_mission' with type 'ros.ament_python' and name 'library_robot_mission'
-[0.255s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
-[0.255s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
-[0.255s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
-[0.255s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
-[0.255s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
-[0.258s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'ctest_args' from command line to 'None'
-[0.258s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'python_testing' from command line to 'None'
-[0.258s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'pytest_args' from command line to 'None'
-[0.258s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'pytest_with_coverage' from command line to 'False'
-[0.258s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'unittest_args' from command line to 'None'
-[0.258s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'retest_until_pass' from command line to '0'
-[0.258s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'retest_until_fail' from command line to '0'
-[0.258s] DEBUG:colcon.colcon_core.verb.test:Testing package 'library_interfaces' with the following arguments: {'build_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_interfaces', 'ctest_args': None, 'install_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces', 'path': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_interfaces', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'ctest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'python_testing' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'pytest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'pytest_with_coverage' from command line to 'False'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'unittest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'retest_until_pass' from command line to '0'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'retest_until_fail' from command line to '0'
-[0.259s] DEBUG:colcon.colcon_core.verb.test:Testing package 'library_robot_description' with the following arguments: {'build_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description', 'ctest_args': None, 'install_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description', 'path': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'ctest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'python_testing' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'pytest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'pytest_with_coverage' from command line to 'False'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'unittest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'retest_until_pass' from command line to '0'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'retest_until_fail' from command line to '0'
-[0.259s] DEBUG:colcon.colcon_core.verb.test:Testing package 'library_robot_mission' with the following arguments: {'build_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission', 'ctest_args': None, 'install_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission', 'path': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'ctest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'python_testing' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'pytest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'pytest_with_coverage' from command line to 'False'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'unittest_args' from command line to 'None'
-[0.259s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'retest_until_pass' from command line to '0'
-[0.260s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'retest_until_fail' from command line to '0'
-[0.260s] DEBUG:colcon.colcon_core.verb.test:Testing package 'library_robot_bringup' with the following arguments: {'build_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup', 'ctest_args': None, 'install_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup', 'path': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_bringup', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
-[0.260s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
-[0.261s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
-[0.261s] INFO:colcon.colcon_ros.task.ament_cmake.test:Testing ROS package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_interfaces' with build type 'ament_cmake'
-[0.261s] INFO:colcon.colcon_cmake.task.cmake.test:Testing CMake package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_interfaces'
-[0.264s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
-[0.264s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
-[0.264s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
-[0.269s] INFO:colcon.colcon_ros.task.ament_cmake.test:Testing ROS package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description' with build type 'ament_cmake'
-[0.269s] INFO:colcon.colcon_cmake.task.cmake.test:Testing CMake package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description'
-[0.270s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
-[0.270s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
-[0.292s] Level 5:colcon.colcon_cmake.task.cmake.test:No ctests found in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_interfaces'
-[0.292s] INFO:colcon.colcon_ros.task.ament_python.test:Testing ROS package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission' with build type'ament_python'
-[0.292s] INFO:colcon.colcon_core.task.python.test:Testing Python package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission'
-[0.292s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
-[0.293s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
-[0.301s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${CMAKE_PREFIX_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
-[0.531s] Level 1:colcon.colcon_core.task.python.test:test() by extension 'pytest'
-[0.531s] Level 1:colcon.colcon_core.task.python.test:test.step() by extension 'pytest'
-[0.533s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTEST_ADDOPTS=--tb=short --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml --junit-prefix=library_robot_mission -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -m pytest
-[0.799s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${CMAKE_PREFIX_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
-[1.226s] INFO:colcon.colcon_ros.task.ament_cmake.test:Testing ROS package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_bringup' with build type 'ament_cmake'
-[1.226s] INFO:colcon.colcon_cmake.task.cmake.test:Testing CMake package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_bringup'
-[1.227s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission' returned '1': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTEST_ADDOPTS=--tb=short --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml --junit-prefix=library_robot_mission -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -m pytest
-[1.227s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
-[1.227s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
-[1.253s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
-[1.710s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
-[1.710s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
-[1.711s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
-[1.711s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
-[1.711s] DEBUG:colcon.colcon_core.event_reactor:joining thread
-[1.718s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.notify_send': Could not find 'notify-send'
-[1.718s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
-[1.718s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
-[1.718s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
-[1.718s] DEBUG:colcon.colcon_notification.desktop_notification.notify2:Failed to initialize notify2: org.freedesktop.DBus.Error.NotSupported: Unable to autolaunch a dbus-daemon without a $DISPLAY for X11
-[1.719s] DEBUG:colcon.colcon_core.event_reactor:joined thread
+[0.186s] DEBUG:colcon:Command line arguments: ['/usr/bin/colcon', 'test', '--event-handlers', 'console_cohesion+', '--return-code-on-test-failure']
+[0.186s] DEBUG:colcon:Parsed command line arguments: Namespace(log_base=None, log_level=None, verb_name='test', build_base='build', install_base='install', merge_install=False, test_result_base=None, retest_until_fail=0, retest_until_pass=0, abort_on_error=False, return_code_on_test_failure=True, executor='parallel', parallel_workers=4, event_handlers=['console_cohesion+'], ignore_user_meta=False, metas=['./colcon.meta'], base_paths=['.'], packages_ignore=None, packages_ignore_regex=None, paths=None, packages_up_to=None, packages_up_to_regex=None, packages_above=None, packages_above_and_dependencies=None, packages_above_depth=None, packages_select_by_dep=None, packages_skip_by_dep=None, packages_skip_up_to=None, packages_select_build_failed=False, packages_skip_build_finished=False, packages_select_test_failures=False, packages_skip_test_passed=False, packages_select=None, packages_skip=None, packages_select_regex=None, packages_skip_regex=None, packages_start=None, packages_end=None, ctest_args=None, python_testing=None, pytest_args=None, pytest_with_coverage=False, unittest_args=None, mixin_files=None, mixin=None, verb_parser=<colcon_mixin.mixin.mixin_argument.MixinArgumentDecorator object at 0x7fd485c7d640>, verb_extension=<colcon_core.verb.test.TestVerb object at 0x7fd485c7c410>, main=<bound method TestVerb.main of <colcon_core.verb.test.TestVerb object at 0x7fd485c7c410>>, mixin_verb=('test',))
+[0.231s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) check parameters
+[0.231s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) check parameters
+[0.231s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) check parameters
+[0.231s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) check parameters
+[0.231s] Level 1:colcon.colcon_core.package_discovery:discover_packages(colcon_meta) discover
+[0.231s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) discover
+[0.231s] INFO:colcon.colcon_core.package_discovery:Crawling recursively for packages in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws'
+[0.231s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ignore', 'ignore_ament_install']
+[0.232s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore'
+[0.232s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ignore_ament_install'
+[0.232s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_pkg']
+[0.232s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_pkg'
+[0.232s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['colcon_meta']
+[0.232s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'colcon_meta'
+[0.232s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['ros']
+[0.232s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'ros'
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['cmake', 'python']
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'cmake'
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python'
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extensions ['python_setup_py']
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(.) by extension 'python_setup_py'
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extensions ['ignore', 'ignore_ament_install']
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(build) by extension 'ignore'
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(build) ignored
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extensions ['ignore', 'ignore_ament_install']
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(install) by extension 'ignore'
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(install) ignored
+[0.256s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extensions ['ignore', 'ignore_ament_install']
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(log) by extension 'ignore'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(log) ignored
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ignore', 'ignore_ament_install']
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ignore_ament_install'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_pkg']
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_pkg'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['colcon_meta']
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'colcon_meta'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['ros']
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'ros'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['cmake', 'python']
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'cmake'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extensions ['python_setup_py']
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src) by extension 'python_setup_py'
+[0.257s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extensions ['ignore', 'ignore_ament_install']
+[0.258s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'ignore'
+[0.258s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'ignore_ament_install'
+[0.258s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extensions ['colcon_pkg']
+[0.258s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'colcon_pkg'
+[0.258s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extensions ['colcon_meta']
+[0.258s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'colcon_meta'
+[0.258s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extensions ['ros']
+[0.258s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_interfaces) by extension 'ros'
+[0.260s] DEBUG:colcon.colcon_core.package_identification:Package 'src/library_interfaces' with type 'ros.ament_cmake' and name 'library_interfaces'
+[0.260s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extensions ['ignore', 'ignore_ament_install']
+[0.260s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'ignore'
+[0.261s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'ignore_ament_install'
+[0.261s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extensions ['colcon_pkg']
+[0.261s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'colcon_pkg'
+[0.261s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extensions ['colcon_meta']
+[0.261s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'colcon_meta'
+[0.261s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extensions ['ros']
+[0.261s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_bringup) by extension 'ros'
+[0.261s] DEBUG:colcon.colcon_core.package_identification:Package 'src/library_robot_bringup' with type 'ros.ament_cmake' and name 'library_robot_bringup'
+[0.261s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extensions ['ignore', 'ignore_ament_install']
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'ignore'
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'ignore_ament_install'
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extensions ['colcon_pkg']
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'colcon_pkg'
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extensions ['colcon_meta']
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'colcon_meta'
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extensions ['ros']
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_description) by extension 'ros'
+[0.262s] DEBUG:colcon.colcon_core.package_identification:Package 'src/library_robot_description' with type 'ros.ament_cmake' and name 'library_robot_description'
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extensions ['ignore', 'ignore_ament_install']
+[0.262s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'ignore'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'ignore_ament_install'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extensions ['colcon_pkg']
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'colcon_pkg'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extensions ['colcon_meta']
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'colcon_meta'
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extensions ['ros']
+[0.263s] Level 1:colcon.colcon_core.package_identification:_identify(src/library_robot_mission) by extension 'ros'
+[0.263s] DEBUG:colcon.colcon_core.package_identification:Package 'src/library_robot_mission' with type 'ros.ament_python' and name 'library_robot_mission'
+[0.263s] Level 1:colcon.colcon_core.package_discovery:discover_packages(recursive) using defaults
+[0.263s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) discover
+[0.263s] Level 1:colcon.colcon_core.package_discovery:discover_packages(ignore) using defaults
+[0.263s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) discover
+[0.263s] Level 1:colcon.colcon_core.package_discovery:discover_packages(path) using defaults
+[0.266s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'ctest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'python_testing' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'pytest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'pytest_with_coverage' from command line to 'False'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'unittest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'retest_until_pass' from command line to '0'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_interfaces' test argument 'retest_until_fail' from command line to '0'
+[0.267s] DEBUG:colcon.colcon_core.verb.test:Testing package 'library_interfaces' with the following arguments: {'build_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_interfaces', 'ctest_args': None, 'install_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces', 'path': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_interfaces', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'ctest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'python_testing' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'pytest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'pytest_with_coverage' from command line to 'False'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'unittest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'retest_until_pass' from command line to '0'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_description' test argument 'retest_until_fail' from command line to '0'
+[0.267s] DEBUG:colcon.colcon_core.verb.test:Testing package 'library_robot_description' with the following arguments: {'build_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description', 'ctest_args': None, 'install_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description', 'path': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'ctest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'python_testing' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'pytest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'pytest_with_coverage' from command line to 'False'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'unittest_args' from command line to 'None'
+[0.267s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'retest_until_pass' from command line to '0'
+[0.268s] Level 5:colcon.colcon_core.verb:set package 'library_robot_mission' test argument 'retest_until_fail' from command line to '0'
+[0.268s] DEBUG:colcon.colcon_core.verb.test:Testing package 'library_robot_mission' with the following arguments: {'build_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission', 'ctest_args': None, 'install_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission', 'path': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
+[0.268s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'ctest_args' from command line to 'None'
+[0.268s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'python_testing' from command line to 'None'
+[0.268s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'pytest_args' from command line to 'None'
+[0.268s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'pytest_with_coverage' from command line to 'False'
+[0.268s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'unittest_args' from command line to 'None'
+[0.268s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'retest_until_pass' from command line to '0'
+[0.268s] Level 5:colcon.colcon_core.verb:set package 'library_robot_bringup' test argument 'retest_until_fail' from command line to '0'
+[0.268s] DEBUG:colcon.colcon_core.verb.test:Testing package 'library_robot_bringup' with the following arguments: {'build_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup', 'ctest_args': None, 'install_base': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup', 'path': '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_bringup', 'pytest_args': None, 'pytest_with_coverage': False, 'python_testing': None, 'retest_until_fail': 0, 'retest_until_pass': 0, 'test_result_base': None, 'unittest_args': None}
+[0.268s] INFO:colcon.colcon_core.executor:Executing jobs using 'parallel' executor
+[0.269s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete
+[0.269s] INFO:colcon.colcon_ros.task.ament_cmake.test:Testing ROS package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_interfaces' with build type 'ament_cmake'
+[0.269s] INFO:colcon.colcon_cmake.task.cmake.test:Testing CMake package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_interfaces'
+[0.272s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_core.shell.bat': Not used on non-Windows systems
+[0.272s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.272s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.277s] INFO:colcon.colcon_ros.task.ament_cmake.test:Testing ROS package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description' with build type 'ament_cmake'
+[0.277s] INFO:colcon.colcon_cmake.task.cmake.test:Testing CMake package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description'
+[0.278s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.278s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.298s] Level 5:colcon.colcon_cmake.task.cmake.test:No ctests found in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_interfaces'
+[0.299s] INFO:colcon.colcon_ros.task.ament_python.test:Testing ROS package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission' with build type'ament_python'
+[0.299s] INFO:colcon.colcon_core.task.python.test:Testing Python package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission'
+[0.300s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[0.300s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[0.300s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${CMAKE_PREFIX_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[0.520s] Level 1:colcon.colcon_core.task.python.test:test() by extension 'pytest'
+[0.521s] Level 1:colcon.colcon_core.task.python.test:test.step() by extension 'pytest'
+[0.523s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTEST_ADDOPTS=--tb=short --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml --junit-prefix=library_robot_mission -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -m pytest
+[0.817s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${CMAKE_PREFIX_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[1.182s] INFO:colcon.colcon_ros.task.ament_cmake.test:Testing ROS package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_bringup' with build type 'ament_cmake'
+[1.182s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTEST_ADDOPTS=--tb=short --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml --junit-prefix=library_robot_mission -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -m pytest
+[1.183s] INFO:colcon.colcon_cmake.task.cmake.test:Testing CMake package in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_bringup'
+[1.183s] INFO:colcon.colcon_core.shell:Skip shell extension 'powershell' for command environment: Not usable outside of PowerShell
+[1.183s] DEBUG:colcon.colcon_core.shell:Skip shell extension 'dsv' for command environment
+[1.209s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[1.671s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:closing loop
+[1.672s] DEBUG:colcon.colcon_core.event_handler.log_command:Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[1.672s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:loop closed
+[1.672s] DEBUG:colcon.colcon_parallel_executor.executor.parallel:run_until_complete finished with '0'
+[1.672s] DEBUG:colcon.colcon_core.event_reactor:joining thread
+[1.682s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.notify_send': Could not find 'notify-send'
+[1.682s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.terminal_notifier': Not used on non-Darwin systems
+[1.682s] INFO:colcon.colcon_core.plugin_system:Skipping extension 'colcon_notification.desktop_notification.win32': Not used on non-Windows systems
+[1.682s] INFO:colcon.colcon_notification.desktop_notification:Sending desktop notification using 'notify2'
+[1.682s] DEBUG:colcon.colcon_notification.desktop_notification.notify2:Failed to initialize notify2: org.freedesktop.DBus.Error.NotSupported: Unable to autolaunch a dbus-daemon without a $DISPLAY for X11
+[1.682s] DEBUG:colcon.colcon_core.event_reactor:joined thread

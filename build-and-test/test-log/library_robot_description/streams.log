@@ -1,46 +1,46 @@
-[0.031s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${CMAKE_PREFIX_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
-[0.264s] UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
-[0.264s] Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
-[0.264s]    Site: 5f19b32db1a2
-[0.264s]    Build name: (empty)
-[0.264s]  Add coverage exclude regular expressions.
-[0.264s] Create new tag: 20261224-1612 - Experimental
-[0.265s] UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
-[0.265s] Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
-[0.265s] Test project /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
-[0.265s] Constructing a list of tests
-[0.265s] Done constructing a list of tests
-[0.265s] Updating test list for fixtures
-[0.265s] Added 0 tests to meet fixture requirements
-[0.265s] Checking test dependency graph...
-[0.265s] Checking test dependency graph end
-[0.266s] test 1
-[0.266s]     Start 1: test_urdf
-[0.266s] 
-[0.266s] 1: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml" "--package-name" "library_robot_description" "--output-file" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/ament_cmake_pytest/test_urdf.txt" "--command" "/usr/bin/python3" "-u" "-m" "pytest" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description/test/test_urdf.py" "-o" "cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/ament_cmake_pytest/test_urdf/.cache" "--junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml" "--junit-prefix=library_robot_description"
-[0.266s] 1: Working Directory: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
-[0.266s] 1: Test timeout computed to be: 60
-[0.266s] 1: -- run_test.py: invoking following command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description':
-[0.266s] 1:  - /usr/bin/python3 -u -m pytest /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description/test/test_urdf.py -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/ament_cmake_pytest/test_urdf/.cache --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml --junit-prefix=library_robot_description
-[0.403s] 1: ============================= test session starts ==============================
-[0.403s] 1: platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
-[0.407s] 1: cachedir: build/library_robot_description/ament_cmake_pytest/test_urdf/.cache
-[0.407s] 1: rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws
-[0.408s] 1: plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
-[0.431s] 1: collected 4 items
-[0.431s] 1: 
-[0.475s] 1: ../../src/library_robot_description/test/test_urdf.py ....               [100%]
-[0.475s] 1: 
-[0.476s] 1: - generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml -
-[0.476s] 1: ============================== 4 passed in 0.07s ===============================
-[0.516s] 1: -- run_test.py: return code 0
-[0.517s] 1: -- run_test.py: verify result file '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml'
-[0.525s] 1/1 Test #1: test_urdf ........................   Passed    0.48 sec
-[0.526s] 
-[0.526s] 100% tests passed, 0 tests failed out of 1
-[0.526s] 
-[0.526s] Label Time Summary:
-[0.526s] pytest    =   0.48 sec*proc (1 test)
-[0.526s] 
-[0.526s] Total Test time (real) =   0.48 sec
-[0.529s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${CMAKE_PREFIX_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[0.023s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${CMAKE_PREFIX_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[0.035s] UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
+[0.035s] Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
+[0.035s]    Site: 1a24a51c1074
+[0.035s]    Build name: (empty)
+[0.036s]  Add coverage exclude regular expressions.
+[0.036s] Create new tag: 20261224-1617 - Experimental
+[0.036s] UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
+[0.036s] Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
+[0.036s] Test project /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
+[0.036s] Constructing a list of tests
+[0.036s] Done constructing a list of tests
+[0.036s] Updating test list for fixtures
+[0.037s] Added 0 tests to meet fixture requirements
+[0.037s] Checking test dependency graph...
+[0.037s] Checking test dependency graph end
+[0.037s] test 1
+[0.037s]     Start 1: test_urdf
+[0.246s] 
+[0.246s] 1: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml" "--package-name" "library_robot_description" "--output-file" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/ament_cmake_pytest/test_urdf.txt" "--command" "/usr/bin/python3" "-u" "-m" "pytest" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description/test/test_urdf.py" "-o" "cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/ament_cmake_pytest/test_urdf/.cache" "--junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml" "--junit-prefix=library_robot_description"
+[0.246s] 1: Working Directory: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
+[0.246s] 1: Test timeout computed to be: 60
+[0.246s] 1: -- run_test.py: invoking following command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description':
+[0.246s] 1:  - /usr/bin/python3 -u -m pytest /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description/test/test_urdf.py -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/ament_cmake_pytest/test_urdf/.cache --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml --junit-prefix=library_robot_description
+[0.405s] 1: ============================= test session starts ==============================
+[0.405s] 1: platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
+[0.409s] 1: cachedir: build/library_robot_description/ament_cmake_pytest/test_urdf/.cache
+[0.409s] 1: rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws
+[0.409s] 1: plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
+[0.434s] 1: collected 4 items
+[0.434s] 1: 
+[0.479s] 1: ../../src/library_robot_description/test/test_urdf.py ....               [100%]
+[0.479s] 1: 
+[0.480s] 1: - generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml -
+[0.480s] 1: ============================== 4 passed in 0.07s ===============================
+[0.526s] 1: -- run_test.py: return code 0
+[0.526s] 1: -- run_test.py: verify result file '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml'
+[0.536s] 1/1 Test #1: test_urdf ........................   Passed    0.50 sec
+[0.537s] 
+[0.537s] 100% tests passed, 0 tests failed out of 1
+[0.537s] 
+[0.537s] Label Time Summary:
+[0.537s] pytest    =   0.50 sec*proc (1 test)
+[0.537s] 
+[0.537s] Total Test time (real) =   0.50 sec
+[0.540s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:${CMAKE_PREFIX_PATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
