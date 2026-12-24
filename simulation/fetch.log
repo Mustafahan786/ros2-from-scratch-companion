@@ -1,38 +1,34 @@
-[INFO] [1798129237.887592381] [fetch_book_client]: 0.00 m to go
-[INFO] [1798129242.890857516] [fetch_book_client]: 2.04 m to go
-[INFO] [1798129247.891813114] [fetch_book_client]: 0.15 m to go
-[INFO] [1798129253.737523325] [fetch_book_client]: 0.00 m to go
-[INFO] [1798129258.746224579] [fetch_book_client]: 7.07 m to go
-[INFO] [1798129263.746445926] [fetch_book_client]: 8.15 m to go
-[INFO] [1798129268.755452463] [fetch_book_client]: 8.04 m to go
-[INFO] [1798129273.757977087] [fetch_book_client]: 4.56 m to go
-[INFO] [1798129278.790467023] [fetch_book_client]: 4.65 m to go
-[INFO] [1798129283.805934034] [fetch_book_client]: 4.25 m to go
-[INFO] [1798129288.808775958] [fetch_book_client]: 4.69 m to go
-[INFO] [1798129293.810873006] [fetch_book_client]: 4.61 m to go
-[INFO] [1798129298.819140366] [fetch_book_client]: 4.97 m to go
-[INFO] [1798129303.822344328] [fetch_book_client]: 4.71 m to go
-[INFO] [1798129309.349714113] [fetch_book_client]: 0.00 m to go
-[INFO] [1798129314.362507415] [fetch_book_client]: 13.16 m to go
-[INFO] [1798129319.369034410] [fetch_book_client]: 4.41 m to go
-[INFO] [1798129324.389936980] [fetch_book_client]: 6.41 m to go
-[INFO] [1798129329.399055076] [fetch_book_client]: 4.91 m to go
-[INFO] [1798129334.414780409] [fetch_book_client]: 4.91 m to go
-[INFO] [1798129339.419166237] [fetch_book_client]: 4.59 m to go
-[INFO] [1798129344.419688507] [fetch_book_client]: 4.80 m to go
-[INFO] [1798129349.429952342] [fetch_book_client]: 12.83 m to go
-[INFO] [1798129354.439116280] [fetch_book_client]: 5.47 m to go
-[INFO] [1798129359.451867769] [fetch_book_client]: 4.89 m to go
-[INFO] [1798129364.459085400] [fetch_book_client]: 4.86 m to go
-[INFO] [1798129369.490309869] [fetch_book_client]: 4.78 m to go
-[INFO] [1798129374.491123768] [fetch_book_client]: 4.85 m to go
-[INFO] [1798129379.495998611] [fetch_book_client]: 4.87 m to go
-[INFO] [1798129384.498869778] [fetch_book_client]: 12.77 m to go
-[INFO] [1798129389.499248180] [fetch_book_client]: 4.72 m to go
-[INFO] [1798129394.509631729] [fetch_book_client]: 4.85 m to go
-[INFO] [1798129399.510307808] [fetch_book_client]: 4.70 m to go
+[INFO] [1798130010.839653648] [fetch_book_client]: 0.00 m to go
+[INFO] [1798130015.843065361] [fetch_book_client]: 2.24 m to go
+[INFO] [1798130020.843523252] [fetch_book_client]: 0.35 m to go
+[INFO] [1798130025.858843008] [fetch_book_client]: 0.17 m to go
+[INFO] [1798130030.859274090] [fetch_book_client]: 13.07 m to go
+[INFO] [1798130035.862199039] [fetch_book_client]: 13.12 m to go
+[INFO] [1798130040.862702924] [fetch_book_client]: 13.12 m to go
+[INFO] [1798130045.879063187] [fetch_book_client]: 0.00 m to go
+[INFO] [1798130050.883014406] [fetch_book_client]: 6.14 m to go
+[INFO] [1798130055.891946065] [fetch_book_client]: 13.27 m to go
+[INFO] [1798130060.903737160] [fetch_book_client]: 13.10 m to go
+[INFO] [1798130065.914239670] [fetch_book_client]: 13.00 m to go
+[INFO] [1798130070.914617286] [fetch_book_client]: 4.43 m to go
+[INFO] [1798130075.925891644] [fetch_book_client]: 4.27 m to go
+[INFO] [1798130080.931984395] [fetch_book_client]: 13.07 m to go
+[INFO] [1798130085.945967078] [fetch_book_client]: 13.20 m to go
+[INFO] [1798130090.947010572] [fetch_book_client]: 13.05 m to go
+[INFO] [1798130095.950664136] [fetch_book_client]: 13.05 m to go
+[INFO] [1798130100.956782897] [fetch_book_client]: 0.00 m to go
+[INFO] [1798130105.962141210] [fetch_book_client]: 6.57 m to go
+[INFO] [1798130110.974272559] [fetch_book_client]: 6.42 m to go
+[INFO] [1798130116.000947690] [fetch_book_client]: 5.06 m to go
+[INFO] [1798130121.010019463] [fetch_book_client]: 12.70 m to go
+[INFO] [1798130126.018991098] [fetch_book_client]: 13.44 m to go
+[INFO] [1798130131.019682182] [fetch_book_client]: 13.52 m to go
+[INFO] [1798130136.028037810] [fetch_book_client]: 4.83 m to go
+[INFO] [1798130141.028877149] [fetch_book_client]: 6.60 m to go
+[INFO] [1798130146.030951177] [fetch_book_client]: 7.34 m to go
+[INFO] [1798130151.031712658] [fetch_book_client]: 12.72 m to go
 [to_shelf] ROS 2 from Scratch (Renard)
 [picking] ROS 2 from Scratch (Renard)
 [to_desk] ROS 2 from Scratch (Renard)
-failed: could not reach the circulation desk (4.3 m in 168.0 s)
+failed: could not reach the circulation desk (3.9 m in 149.8 s)
 [ros2run]: Process exited with failure 1
