@@ -23,155 +23,153 @@
 -- Found PythonExtra: /usr/bin/python3  
 -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter Development NumPy Development.Module Development.Embed 
 -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
--- Configuring done (2.4s)
+-- Configuring done (2.0s)
 -- Generating done (0.0s)
 -- Build files have been written to: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_interfaces
 [  2%] Generating type hashes for ROS interfaces
 [  4%] Generating Rust code for ROS interfaces
 [  4%] Built target ament_cmake_python_copy_library_interfaces
 running egg_info
-[  4%] Built target library_interfaces__rosidl_generator_type_description
 creating library_interfaces.egg-info
 writing library_interfaces.egg-info/PKG-INFO
 writing dependency_links to library_interfaces.egg-info/dependency_links.txt
 writing top-level names to library_interfaces.egg-info/top_level.txt
 writing manifest file 'library_interfaces.egg-info/SOURCES.txt'
-[  6%] Generating C code for ROS interfaces
-[  8%] Generating C++ code for ROS interfaces
 reading manifest file 'library_interfaces.egg-info/SOURCES.txt'
 writing manifest file 'library_interfaces.egg-info/SOURCES.txt'
-[  8%] Built target ament_cmake_python_build_library_interfaces_egg
-[  8%] Built target library_interfaces__rs
+[  4%] Built target library_interfaces__rs
+[  4%] Built target ament_cmake_python_build_library_interfaces_egg
+[  4%] Built target library_interfaces__rosidl_generator_type_description
+[  6%] Generating C code for ROS interfaces
+[  8%] Generating C++ code for ROS interfaces
 [  8%] Built target library_interfaces__cpp
-[ 13%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/srv/detail/list_books__description.c.o
-[ 13%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/action/detail/fetch_book__functions.c.o
-[ 15%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/action/detail/fetch_book__type_support.c.o
-[ 17%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/action/detail/fetch_book__description.c.o
-[ 20%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/srv/detail/list_books__type_support.c.o
-[ 22%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/srv/detail/list_books__functions.c.o
+[ 11%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/action/detail/fetch_book__description.c.o
+[ 15%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/action/detail/fetch_book__functions.c.o
+[ 15%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/srv/detail/list_books__description.c.o
+[ 17%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/action/detail/fetch_book__type_support.c.o
+[ 20%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/srv/detail/list_books__functions.c.o
+[ 22%] Building C object CMakeFiles/library_interfaces__rosidl_generator_c.dir/rosidl_generator_c/library_interfaces/srv/detail/list_books__type_support.c.o
 [ 24%] Linking C shared library liblibrary_interfaces__rosidl_generator_c.so
 [ 24%] Built target library_interfaces__rosidl_generator_c
-[ 26%] Generating C introspection for ROS interfaces
-[ 31%] Generating C type support for eProsima Fast-RTPS
-[ 31%] Generating C type support dispatch for ROS interfaces
+[ 28%] Generating C type support for eProsima Fast-RTPS
+[ 28%] Generating C type support dispatch for ROS interfaces
 [ 33%] Generating C++ type support for eProsima Fast-RTPS
+[ 33%] Generating C introspection for ROS interfaces
 [ 35%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_c.dir/rosidl_typesupport_c/library_interfaces/action/fetch_book__type_support.cpp.o
-[ 37%] Building C object CMakeFiles/library_interfaces__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/library_interfaces/action/detail/fetch_book__type_support.c.o
-[ 40%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/library_interfaces/action/detail/dds_fastrtps/fetch_book__type_support.cpp.o
-[ 42%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/library_interfaces/action/detail/fetch_book__type_support_c.cpp.o
-[ 44%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_c.dir/rosidl_typesupport_c/library_interfaces/srv/list_books__type_support.cpp.o
-[ 46%] Building C object CMakeFiles/library_interfaces__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/library_interfaces/srv/detail/list_books__type_support.c.o
+[ 37%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_c.dir/rosidl_typesupport_c/library_interfaces/srv/list_books__type_support.cpp.o
+[ 40%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_c.so
+[ 42%] Building C object CMakeFiles/library_interfaces__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/library_interfaces/action/detail/fetch_book__type_support.c.o
+[ 42%] Built target library_interfaces__rosidl_typesupport_c
+[ 44%] Building C object CMakeFiles/library_interfaces__rosidl_typesupport_introspection_c.dir/rosidl_typesupport_introspection_c/library_interfaces/srv/detail/list_books__type_support.c.o
+[ 46%] Generating C++ introspection for ROS interfaces
 [ 48%] Linking C shared library liblibrary_interfaces__rosidl_typesupport_introspection_c.so
-[ 51%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_c.so
-[ 51%] Built target library_interfaces__rosidl_typesupport_introspection_c
-[ 53%] Generating C++ introspection for ROS interfaces
-[ 53%] Built target library_interfaces__rosidl_typesupport_c
-[ 55%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/library_interfaces/srv/detail/list_books__type_support_c.cpp.o
-[ 57%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/library_interfaces/srv/detail/dds_fastrtps/list_books__type_support.cpp.o
+[ 48%] Built target library_interfaces__rosidl_typesupport_introspection_c
+[ 51%] Generating C++ type support dispatch for ROS interfaces
+[ 53%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/library_interfaces/action/detail/dds_fastrtps/fetch_book__type_support.cpp.o
+[ 55%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/library_interfaces/action/detail/fetch_book__type_support_c.cpp.o
+[ 57%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/library_interfaces/action/fetch_book__type_support.cpp.o
 [ 60%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/library_interfaces/action/detail/fetch_book__type_support.cpp.o
-[ 62%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_fastrtps_c.so
-[ 64%] Generating C++ type support dispatch for ROS interfaces
-[ 64%] Built target library_interfaces__rosidl_typesupport_fastrtps_c
-[ 66%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/library_interfaces/srv/detail/list_books__type_support.cpp.o
-[ 68%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_fastrtps_cpp.so
-[ 71%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/library_interfaces/action/fetch_book__type_support.cpp.o
-[ 71%] Built target library_interfaces__rosidl_typesupport_fastrtps_cpp
-[ 73%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/library_interfaces/srv/list_books__type_support.cpp.o
-[ 75%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_introspection_cpp.so
-[ 75%] Built target library_interfaces__rosidl_typesupport_introspection_cpp
-[ 77%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_cpp.so
-[ 77%] Built target library_interfaces__rosidl_typesupport_cpp
+[ 62%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_fastrtps_c.dir/rosidl_typesupport_fastrtps_c/library_interfaces/srv/detail/list_books__type_support_c.cpp.o
+[ 64%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_fastrtps_cpp.dir/rosidl_typesupport_fastrtps_cpp/library_interfaces/srv/detail/dds_fastrtps/list_books__type_support.cpp.o
+[ 66%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_cpp.dir/rosidl_typesupport_cpp/library_interfaces/srv/list_books__type_support.cpp.o
+[ 68%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_fastrtps_c.so
+[ 71%] Building CXX object CMakeFiles/library_interfaces__rosidl_typesupport_introspection_cpp.dir/rosidl_typesupport_introspection_cpp/library_interfaces/srv/detail/list_books__type_support.cpp.o
+[ 71%] Built target library_interfaces__rosidl_typesupport_fastrtps_c
+[ 73%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_cpp.so
+[ 75%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_fastrtps_cpp.so
+[ 75%] Built target library_interfaces__rosidl_typesupport_cpp
+[ 75%] Built target library_interfaces__rosidl_typesupport_fastrtps_cpp
+[ 77%] Linking CXX shared library liblibrary_interfaces__rosidl_typesupport_introspection_cpp.so
+[ 77%] Built target library_interfaces__rosidl_typesupport_introspection_cpp
 [ 77%] Built target library_interfaces
 [ 80%] Generating Python code for ROS interfaces
 [ 80%] Built target library_interfaces__py
-[ 84%] Building C object CMakeFiles/library_interfaces__rosidl_generator_py.dir/rosidl_generator_py/library_interfaces/action/_fetch_book_s.c.o
+[ 82%] Building C object CMakeFiles/library_interfaces__rosidl_generator_py.dir/rosidl_generator_py/library_interfaces/action/_fetch_book_s.c.o
 [ 84%] Building C object CMakeFiles/library_interfaces__rosidl_generator_py.dir/rosidl_generator_py/library_interfaces/srv/_list_books_s.c.o
 [ 86%] Linking C shared library liblibrary_interfaces__rosidl_generator_py.so
 [ 86%] Built target library_interfaces__rosidl_generator_py
-[ 88%] Building C object CMakeFiles/library_interfaces_s__rosidl_typesupport_c.dir/rosidl_generator_py/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_c.c.o
-[ 93%] Building C object CMakeFiles/library_interfaces_s__rosidl_typesupport_introspection_c.dir/rosidl_generator_py/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_introspection_c.c.o
+[ 88%] Building C object CMakeFiles/library_interfaces_s__rosidl_typesupport_introspection_c.dir/rosidl_generator_py/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_introspection_c.c.o
 [ 93%] Building C object CMakeFiles/library_interfaces_s__rosidl_typesupport_fastrtps_c.dir/rosidl_generator_py/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_fastrtps_c.c.o
-[ 95%] Linking C shared module rosidl_generator_py/library_interfaces/library_interfaces_s__rosidl_typesupport_fastrtps_c.so
-[100%] Linking C shared module rosidl_generator_py/library_interfaces/library_interfaces_s__rosidl_typesupport_introspection_c.so
-[100%] Linking C shared module rosidl_generator_py/library_interfaces/library_interfaces_s__rosidl_typesupport_c.so
-[100%] Built target library_interfaces_s__rosidl_typesupport_fastrtps_c
+[ 93%] Building C object CMakeFiles/library_interfaces_s__rosidl_typesupport_c.dir/rosidl_generator_py/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_c.c.o
+[ 95%] Linking C shared module rosidl_generator_py/library_interfaces/library_interfaces_s__rosidl_typesupport_introspection_c.so
+[ 95%] Built target library_interfaces_s__rosidl_typesupport_introspection_c
+[ 97%] Linking C shared module rosidl_generator_py/library_interfaces/library_interfaces_s__rosidl_typesupport_c.so
+[100%] Linking C shared module rosidl_generator_py/library_interfaces/library_interfaces_s__rosidl_typesupport_fastrtps_c.so
 [100%] Built target library_interfaces_s__rosidl_typesupport_c
-[100%] Built target library_interfaces_s__rosidl_typesupport_introspection_c
+[100%] Built target library_interfaces_s__rosidl_typesupport_fastrtps_c
 -- Install configuration: ""
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/ament_index/resource_index/rosidl_interfaces/library_interfaces
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/action/FetchBook.json
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/srv/ListBooks.json
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_generator_c__visibility_control.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/fetch_book.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__type_support.c
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__description.c
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__functions.h
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__struct.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__functions.c
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__struct.h
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__description.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__type_support.h
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__functions.h
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__type_support.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/list_books.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__struct.h
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__functions.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__description.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__functions.c
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__struct.h
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__type_support.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__type_support.h
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__functions.h
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__type_support.c
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_generator_c__visibility_control.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/environment/library_path.sh
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/environment/library_path.dsv
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_generator_c.so
 -- Set non-toolchain portion of runtime path of "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_generator_c.so" to ""
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces
--- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__rosidl_typesupport_fastrtps_c.h
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__rosidl_typesupport_fastrtps_c.h
+-- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_fastrtps_c.so
 -- Set non-toolchain portion of runtime path of "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_fastrtps_c.so" to ""
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces
--- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_typesupport_introspection_c__visibility_control.h
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__type_support.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__rosidl_typesupport_introspection_c.h
+-- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__type_support.c
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__rosidl_typesupport_introspection_c.h
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__type_support.c
+-- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__type_support.c
+-- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_typesupport_introspection_c__visibility_control.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_introspection_c.so
 -- Set non-toolchain portion of runtime path of "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_introspection_c.so" to ""
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_c.so
 -- Set non-toolchain portion of runtime path of "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_c.so" to ""
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces
--- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_generator_cpp__visibility_control.hpp
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/fetch_book.hpp
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__traits.hpp
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__builder.hpp
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__struct.hpp
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__type_support.hpp
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__traits.hpp
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/fetch_book.hpp
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/list_books.hpp
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__builder.hpp
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__type_support.hpp
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__traits.hpp
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__struct.hpp
--- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/list_books.hpp
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_generator_cpp__visibility_control.hpp
+-- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__rosidl_typesupport_fastrtps_cpp.hpp
@@ -180,6 +178,8 @@ writing manifest file 'library_interfaces.egg-info/SOURCES.txt'
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/dds_fastrtps
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__rosidl_typesupport_fastrtps_cpp.hpp
+-- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/msg/rosidl_typesupport_fastrtps_cpp__visibility_control.h
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_fastrtps_cpp.so
 -- Set non-toolchain portion of runtime path of "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_fastrtps_cpp.so" to ""
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces
@@ -189,8 +189,8 @@ writing manifest file 'library_interfaces.egg-info/SOURCES.txt'
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/action/detail/fetch_book__rosidl_typesupport_introspection_cpp.hpp
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv
 -- Up-to-date: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__type_support.cpp
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__rosidl_typesupport_introspection_cpp.hpp
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/include/library_interfaces/library_interfaces/srv/detail/list_books__type_support.cpp
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_introspection_cpp.so
 -- Set non-toolchain portion of runtime path of "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_introspection_cpp.so" to ""
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_typesupport_cpp.so
@@ -198,26 +198,26 @@ writing manifest file 'library_interfaces.egg-info/SOURCES.txt'
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/environment/pythonpath.sh
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/environment/pythonpath.dsv
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces-1.0.0-py3.12.egg-info
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces-1.0.0-py3.12.egg-info/dependency_links.txt
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces-1.0.0-py3.12.egg-info/PKG-INFO
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces-1.0.0-py3.12.egg-info/SOURCES.txt
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces-1.0.0-py3.12.egg-info/top_level.txt
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces-1.0.0-py3.12.egg-info/PKG-INFO
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces-1.0.0-py3.12.egg-info/dependency_links.txt
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces-1.0.0-py3.12.egg-info/SOURCES.txt
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/library_interfaces_s__rosidl_typesupport_introspection_c.so
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/library_interfaces_s__rosidl_typesupport_c.so
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_c.c
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_fastrtps_c.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/action
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/action/_fetch_book_s.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/action/_fetch_book.py
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/action/__init__.py
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_fastrtps_c.c
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_introspection_c.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/srv
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/srv/_list_books_s.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/srv/_list_books.py
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/srv/__init__.py
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/srv/_list_books_s.c
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/library_interfaces_s__rosidl_typesupport_c.so
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/__init__.py
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_introspection_c.c
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/library_interfaces_s__rosidl_typesupport_fastrtps_c.so
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/library_interfaces_s__rosidl_typesupport_introspection_c.so
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/_library_interfaces_s.ep.rosidl_typesupport_c.c
 Listing '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces'...
 Compiling '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/__init__.py'...
 Listing '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages/library_interfaces/action'...
@@ -235,16 +235,16 @@ Compiling '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_generator_py.so
 -- Set non-toolchain portion of runtime path of "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/liblibrary_interfaces__rosidl_generator_py.so" to ""
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/build.rs
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/Cargo.toml
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/srv.rs
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/action
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/action/rmw.rs
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/lib.rs
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/srv.rs
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/action.rs
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/srv
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/srv/rmw.rs
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/lib.rs
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/src/action.rs
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/Cargo.toml
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/rust/build.rs
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/action/FetchBook.idl
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/srv/ListBooks.idl
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/share/library_interfaces/action/FetchBook.action

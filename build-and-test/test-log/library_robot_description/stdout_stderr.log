@@ -1,9 +1,9 @@
 UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
 Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
-   Site: 9fb6bfd703ee
+   Site: 85561cf92200
    Build name: (empty)
  Add coverage exclude regular expressions.
-Create new tag: 20261224-1629 - Experimental
+Create new tag: 20261224-1645 - Experimental
 UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
 Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
 Test project /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
@@ -25,7 +25,7 @@ test 1
 1: platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
 1: cachedir: build/library_robot_description/ament_cmake_pytest/test_urdf/.cache
 1: rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws
-1: plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
+1: plugins: launch-testing-3.4.13, ament-flake8-0.17.5, ament-lint-0.17.5, ament-copyright-0.17.5, ament-xmllint-0.17.5, ament-pep257-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
 1: collected 4 items
 1: 
 1: ../../src/library_robot_description/test/test_urdf.py ....               [100%]
@@ -34,11 +34,11 @@ test 1
 1: ============================== 4 passed in 0.05s ===============================
 1: -- run_test.py: return code 0
 1: -- run_test.py: verify result file '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml'
-1/1 Test #1: test_urdf ........................   Passed    0.36 sec
+1/1 Test #1: test_urdf ........................   Passed    0.32 sec
 
 100% tests passed, 0 tests failed out of 1
 
 Label Time Summary:
-pytest    =   0.36 sec*proc (1 test)
+pytest    =   0.32 sec*proc (1 test)
 
-Total Test time (real) =   0.37 sec
+Total Test time (real) =   0.32 sec
