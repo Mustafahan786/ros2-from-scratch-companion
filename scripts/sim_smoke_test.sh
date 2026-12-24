@@ -24,8 +24,11 @@ timeout 1200 ros2 run library_robot_mission fetch_book "$BOOK" --timeout 1100 2>
   | tee "$OUT/fetch.log"
 RC=${PIPESTATUS[0]}
 
-echo "== topics while running"
+echo "== snapshot of what Nav2 sees, and the scan's header"
 timeout 20 ros2 topic list > "$OUT/topics.txt" 2>&1 || true
+timeout 15 ros2 topic echo --once /scan --field header > "$OUT/scan_header.txt" 2>&1 || true
+timeout 40 python3 "$(dirname "$0")/../tools/snapshot_costmaps.py" --out "$OUT/costmaps.png" \
+  > "$OUT/snapshot.log" 2>&1 || true
 
 kill -INT "$REC_PID" 2>/dev/null || true
 kill -INT "$LAUNCH_PID" 2>/dev/null || true
