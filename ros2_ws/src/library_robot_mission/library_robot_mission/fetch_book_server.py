@@ -143,7 +143,8 @@ class FetchBookServer(Node):
     def _navigate(self, goal_handle, place, stage, title):
         """Send one Nav2 goal, retrying if Nav2 rejects or aborts it."""
         attempts = self.get_parameter('nav_attempts').value
-        for attempt in range(1, attempts + 1):
+        attempt, rejections = 1, 0
+        while attempt <= attempts:
             if not self._nav.wait_for_server(
                     timeout_sec=self.get_parameter('nav_server_timeout').value):
                 self.get_logger().error('Nav2 navigate_to_pose is not available')
@@ -156,8 +157,13 @@ class FetchBookServer(Node):
                 feedback_callback=lambda fb: self._feedback(
                     goal_handle, stage, title, fb.feedback.distance_remaining))
             if not self._wait_future(send, 10.0) or not send.result().accepted:
-                self.get_logger().warn('Nav2 did not accept the goal')
-                time.sleep(2.0)
+                # bt_navigator rejects goals until its lifecycle manager activates it
+                rejections += 1
+                if rejections > 30:
+                    self.get_logger().error('Nav2 keeps rejecting the goal')
+                    return FAILED
+                self.get_logger().warn('Nav2 did not accept the goal (not active yet?)')
+                time.sleep(3.0)
                 continue
             nav_goal = send.result()
             result = nav_goal.get_result_async()
@@ -171,6 +177,7 @@ class FetchBookServer(Node):
             if status == GoalStatus.STATUS_SUCCEEDED:
                 return SUCCEEDED
             self.get_logger().warn(f'Nav2 ended with status {status}')
+            attempt += 1
             time.sleep(1.0)
         return FAILED
 

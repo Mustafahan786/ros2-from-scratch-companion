@@ -113,7 +113,9 @@ controller_server:
       regulated_linear_scaling_min_speed: 0.25
       use_rotate_to_heading: true
       allow_reversing: false
-      rotate_to_heading_min_angle: 0.785
+      # turn in place first when the path starts more than ~20 deg off the heading,
+      # so the robot never arcs into the shelf it is facing after a pickup
+      rotate_to_heading_min_angle: 0.35
       max_angular_accel: 3.2
       max_robot_pose_search_dist: 10.0
 
