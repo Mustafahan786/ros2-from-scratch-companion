@@ -22,8 +22,10 @@
       <origin xyz="0 0 0.06" rpy="0 0 0"/>
       <geometry><box size="${base_length} ${base_width} ${base_height}"/></geometry>
     </collision>
+    <!-- center of mass a little behind the wheel axis, so the robot rests on its
+         rear caster and does not pitch forward (and tilt the lidar) when it brakes -->
     <xacro:box_inertia m="4.0" x="${base_length}" y="${base_width}" z="${base_height}"
-                       o_xyz="0 0 0.06" o_rpy="0 0 0"/>
+                       o_xyz="-0.04 0 0.06" o_rpy="0 0 0"/>
   </link>
 
   <joint name="base_joint" type="fixed">
@@ -61,25 +63,31 @@
   <xacro:wheel prefix="left" side="1"/>
   <xacro:wheel prefix="right" side="-1"/>
 
-  <!-- A caster at the back, with no friction -->
-  <link name="caster_wheel_link">
-    <visual>
-      <geometry><sphere radius="${caster_radius}"/></geometry>
-      <material name="gray"/>
-    </visual>
-    <collision>
-      <geometry><sphere radius="${caster_radius}"/></geometry>
-    </collision>
-    <xacro:sphere_inertia m="0.1" r="${caster_radius}" o_xyz="0 0 0" o_rpy="0 0 0"/>
-  </link>
-  <joint name="caster_wheel_joint" type="fixed">
-    <parent link="base_link"/>
-    <child link="caster_wheel_link"/>
-    <origin xyz="${-base_length/2 + 0.04} 0 ${caster_radius - wheel_radius}" rpy="0 0 0"/>
-  </joint>
-  <gazebo reference="caster_wheel_link">
-    <mu1>0.0</mu1>
-    <mu2>0.0</mu2>
-  </gazebo>
+  <!-- Casters with no friction: one at the back that carries the weight, and one
+       at the front, 3 mm above the floor, that only stops the robot from nosing down -->
+  <xacro:macro name="caster" params="prefix x gap">
+    <link name="${prefix}_caster_link">
+      <visual>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+        <material name="gray"/>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${caster_radius}"/></geometry>
+      </collision>
+      <xacro:sphere_inertia m="0.1" r="${caster_radius}" o_xyz="0 0 0" o_rpy="0 0 0"/>
+    </link>
+    <joint name="${prefix}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${prefix}_caster_link"/>
+      <origin xyz="${x} 0 ${caster_radius - wheel_radius + gap}" rpy="0 0 0"/>
+    </joint>
+    <gazebo reference="${prefix}_caster_link">
+      <mu1>0.0</mu1>
+      <mu2>0.0</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:caster prefix="rear" x="${-base_length/2 + 0.04}" gap="0.0"/>
+  <xacro:caster prefix="front" x="${base_length/2 - 0.04}" gap="0.003"/>
 
 </robot>
