@@ -1,9 +1,9 @@
 UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
 Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
-   Site: 1a24a51c1074
+   Site: 9fb6bfd703ee
    Build name: (empty)
  Add coverage exclude regular expressions.
-Create new tag: 20261224-1617 - Experimental
+Create new tag: 20261224-1629 - Experimental
 UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
 Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/CTestConfiguration.ini
 Test project /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
@@ -31,14 +31,14 @@ test 1
 1: ../../src/library_robot_description/test/test_urdf.py ....               [100%]
 1: 
 1: - generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml -
-1: ============================== 4 passed in 0.07s ===============================
+1: ============================== 4 passed in 0.05s ===============================
 1: -- run_test.py: return code 0
 1: -- run_test.py: verify result file '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description/test_results/library_robot_description/test_urdf.xunit.xml'
-1/1 Test #1: test_urdf ........................   Passed    0.50 sec
+1/1 Test #1: test_urdf ........................   Passed    0.36 sec
 
 100% tests passed, 0 tests failed out of 1
 
 Label Time Summary:
-pytest    =   0.50 sec*proc (1 test)
+pytest    =   0.36 sec*proc (1 test)
 
-Total Test time (real) =   0.50 sec
+Total Test time (real) =   0.37 sec
