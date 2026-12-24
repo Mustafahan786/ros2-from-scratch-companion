@@ -13,24 +13,24 @@
 -- Found ament_cmake: 2.5.7 (/opt/ros/jazzy/share/ament_cmake/cmake)
 -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
 -- Found ament_cmake_pytest: 2.5.7 (/opt/ros/jazzy/share/ament_cmake_pytest/cmake)
--- Configuring done (0.7s)
+-- Configuring done (0.9s)
 -- Generating done (0.0s)
 -- Build files have been written to: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup
 -- Install configuration: ""
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/launch
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/launch/sim.launch.py
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/launch/slam.launch.py
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/launch/library_demo.launch.py
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/launch/sim.launch.py
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/launch/navigation.launch.py
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/launch/library_demo.launch.py
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/config
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/config/gz_bridge.yaml
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/config/nav2_params.yaml
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/config/gz_bridge.yaml
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/config/slam_params.yaml
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/worlds
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/worlds/library.sdf
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/maps
--- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/maps/library_map.pgm
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/maps/library_map.yaml
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/maps/library_map.pgm
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/rviz
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/library_robot_bringup/rviz/library.rviz
 -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup/share/ament_index/resource_index/package_run_dependencies/library_robot_bringup

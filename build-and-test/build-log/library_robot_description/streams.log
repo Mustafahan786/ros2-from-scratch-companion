@@ -1,48 +1,48 @@
-[0.004s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description -DCMAKE_INSTALL_PREFIX=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description
-[0.049s] -- The C compiler identification is GNU 13.3.0
-[0.087s] -- The CXX compiler identification is GNU 13.3.0
-[0.097s] -- Detecting C compiler ABI info
-[0.205s] -- Detecting C compiler ABI info - done
-[0.212s] -- Check for working C compiler: /usr/bin/cc - skipped
-[0.213s] -- Detecting C compile features
-[0.213s] -- Detecting C compile features - done
-[0.219s] -- Detecting CXX compiler ABI info
-[0.283s] -- Detecting CXX compiler ABI info - done
-[0.291s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
-[0.291s] -- Detecting CXX compile features
-[0.291s] -- Detecting CXX compile features - done
-[0.296s] -- Found ament_cmake: 2.5.7 (/opt/ros/jazzy/share/ament_cmake/cmake)
-[0.392s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
-[0.493s] -- Found ament_cmake_pytest: 2.5.7 (/opt/ros/jazzy/share/ament_cmake_pytest/cmake)
-[0.771s] -- Configuring done (0.8s)
-[0.772s] -- Generating done (0.0s)
-[0.774s] -- Build files have been written to: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
-[0.777s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description -DCMAKE_INSTALL_PREFIX=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description
-[0.779s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --build /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description -- -j4 -l4
-[0.804s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --build /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description -- -j4 -l4
-[0.811s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --install /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
-[0.816s] -- Install configuration: ""
-[0.816s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf
-[0.816s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/library_robot.urdf.xacro
-[0.816s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/common_properties.xacro
-[0.816s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/gazebo.xacro
-[0.816s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/lidar.xacro
-[0.816s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/mobile_base.xacro
-[0.816s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/launch
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/launch/display.launch.py
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/package_run_dependencies/library_robot_description
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/parent_prefix_path/library_robot_description
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/ament_prefix_path.sh
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/ament_prefix_path.dsv
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/path.sh
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/path.dsv
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.bash
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.sh
-[0.817s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.zsh
-[0.818s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.dsv
-[0.818s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/package.dsv
-[0.818s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/packages/library_robot_description
-[0.818s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/cmake/library_robot_descriptionConfig.cmake
-[0.818s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/cmake/library_robot_descriptionConfig-version.cmake
-[0.818s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/package.xml
-[0.819s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --install /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
+[0.006s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description -DCMAKE_INSTALL_PREFIX=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description
+[0.138s] -- The C compiler identification is GNU 13.3.0
+[0.262s] -- The CXX compiler identification is GNU 13.3.0
+[0.280s] -- Detecting C compiler ABI info
+[0.514s] -- Detecting C compiler ABI info - done
+[0.521s] -- Check for working C compiler: /usr/bin/cc - skipped
+[0.521s] -- Detecting C compile features
+[0.522s] -- Detecting C compile features - done
+[0.530s] -- Detecting CXX compiler ABI info
+[0.695s] -- Detecting CXX compiler ABI info - done
+[0.702s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[0.702s] -- Detecting CXX compile features
+[0.702s] -- Detecting CXX compile features - done
+[0.710s] -- Found ament_cmake: 2.5.7 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[0.842s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[0.977s] -- Found ament_cmake_pytest: 2.5.7 (/opt/ros/jazzy/share/ament_cmake_pytest/cmake)
+[1.297s] -- Configuring done (1.3s)
+[1.301s] -- Generating done (0.0s)
+[1.303s] -- Build files have been written to: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
+[1.307s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_description -DCMAKE_INSTALL_PREFIX=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description
+[1.308s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --build /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description -- -j4 -l4
+[1.351s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --build /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description -- -j4 -l4
+[1.360s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --install /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
+[1.369s] -- Install configuration: ""
+[1.369s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf
+[1.369s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/gazebo.xacro
+[1.369s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/common_properties.xacro
+[1.369s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/library_robot.urdf.xacro
+[1.369s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/lidar.xacro
+[1.369s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/mobile_base.xacro
+[1.370s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/launch
+[1.370s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/launch/display.launch.py
+[1.370s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/package_run_dependencies/library_robot_description
+[1.370s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/parent_prefix_path/library_robot_description
+[1.371s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/ament_prefix_path.sh
+[1.371s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/ament_prefix_path.dsv
+[1.371s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/path.sh
+[1.371s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/path.dsv
+[1.371s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.bash
+[1.372s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.sh
+[1.372s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.zsh
+[1.372s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.dsv
+[1.372s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/package.dsv
+[1.373s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/packages/library_robot_description
+[1.373s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/cmake/library_robot_descriptionConfig.cmake
+[1.373s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/cmake/library_robot_descriptionConfig-version.cmake
+[1.373s] -- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/package.xml
+[1.375s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description' returned '0': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/opt/ros/jazzy /usr/bin/cmake --install /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description

@@ -1,9 +1,9 @@
 UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/CTestConfiguration.ini
 Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/CTestConfiguration.ini
-   Site: 85561cf92200
+   Site: 133e28ec39ec
    Build name: (empty)
  Add coverage exclude regular expressions.
-Create new tag: 20261224-1645 - Experimental
+Create new tag: 20261224-1659 - Experimental
 UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/CTestConfiguration.ini
 Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/CTestConfiguration.ini
 Test project /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup
@@ -25,20 +25,20 @@ test 1
 1: platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
 1: cachedir: build/library_robot_bringup/ament_cmake_pytest/test_world_and_map/.cache
 1: rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws
-1: plugins: launch-testing-3.4.13, ament-flake8-0.17.5, ament-lint-0.17.5, ament-copyright-0.17.5, ament-xmllint-0.17.5, ament-pep257-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
+1: plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
 1: collected 6 items
 1: 
 1: ../../src/library_robot_bringup/test/test_world_and_map.py ......        [100%]
 1: 
 1: - generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/test_results/library_robot_bringup/test_world_and_map.xunit.xml -
-1: ============================== 6 passed in 0.04s ===============================
+1: ============================== 6 passed in 0.05s ===============================
 1: -- run_test.py: return code 0
 1: -- run_test.py: verify result file '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/test_results/library_robot_bringup/test_world_and_map.xunit.xml'
-1/1 Test #1: test_world_and_map ...............   Passed    0.31 sec
+1/1 Test #1: test_world_and_map ...............   Passed    0.34 sec
 
 100% tests passed, 0 tests failed out of 1
 
 Label Time Summary:
-pytest    =   0.31 sec*proc (1 test)
+pytest    =   0.34 sec*proc (1 test)
 
-Total Test time (real) =   0.31 sec
+Total Test time (real) =   0.34 sec

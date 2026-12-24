@@ -2,7 +2,7 @@
 platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
 cachedir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache
 rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission
-plugins: launch-testing-3.4.13, ament-flake8-0.17.5, ament-lint-0.17.5, ament-copyright-0.17.5, ament-xmllint-0.17.5, ament-pep257-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
+plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
 collected 11 items
 
 test/test_catalog.py .........                                           [ 81%]
@@ -10,4 +10,4 @@ test/test_flake8.py .                                                    [ 90%]
 test/test_pep257.py .                                                    [100%]
 
 - generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml -
-============================== 11 passed in 0.20s ==============================
+============================== 11 passed in 0.23s ==============================
