@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 8 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--cf:#7fe0ff;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.stick{position:sticky;top:76px}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}.btn[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.btn code{font-size:.9em}
+select,input[type=text],input[type=number]{font:15px var(--mono);color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}select{font-family:Barlow,sans-serif;font-size:16px}input[type=number]{width:6.4em}input:disabled{opacity:.55}input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.ph{font-weight:600;margin:0 0 6px}.tl{font:600 14px Barlow,sans-serif;color:var(--mute);margin:0 0 4px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.row>label:not(.chk){display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+.term{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;margin:0;overflow-y:auto}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .w{color:#ffd9a0}.term .d{color:var(--mute)}.term .ok{color:var(--acc);font-weight:500}
+.code{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:8px 0;margin:0;overflow-x:auto;color:var(--ink)}.code .l{display:block;white-space:pre;padding:0 14px 0 46px;position:relative;min-height:1.6em;transition:background .2s}.code .l::before{content:attr(data-n);position:absolute;left:0;width:32px;text-align:right;color:rgba(188,203,238,.45)}
+.code .hl{background:rgba(255,210,63,.24);box-shadow:inset 3px 0 0 var(--acc)}.code .bd{background:rgba(255,107,107,.2);box-shadow:inset 3px 0 0 var(--bad)}.code .c{color:var(--mute);font-style:italic}.code .s{color:#ffe08a}.code .k{color:#a9c8ff}.code.nn .l{padding-left:14px}.code.nn .l::before{content:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips .btn{padding:0 14px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.stat span{font:500 13px var(--mono);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;color:var(--mute)}.stat .ok{border-color:var(--acc);color:var(--acc)}.stat .no{border-color:var(--bad);color:#ffb0b0}
+.card{border:1px solid var(--faint);border-radius:8px;padding:12px;background:rgba(7,31,77,.35)}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .fb{fill:var(--line)}svg .cy{fill:var(--cf)}
+svg .tb{fill:var(--term);stroke:var(--line);stroke-width:1.6;vector-effect:non-scaling-stroke}svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 8 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,440px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:20ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.herofig{margin-top:20px}
+#hcap{min-height:4.8em}
+.rules{display:grid;gap:8px 32px;margin:14px 0 0;padding-left:1.2em;max-width:none}
+@media(min-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.top h2{font-size:clamp(24px,2.6vw,30px);margin:34px 0 0}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>Parameters: one node, many settings</h1>
+<p class="lede">Chapter 8 of <i>ROS 2 from Scratch</i> by Edouard Renard makes nodes configurable: instead of values written into the code, a node declares <b>parameters</b> and gets their values when it starts. The chapter adds parameters to <code>number_publisher</code> in Python and C++, loads values from YAML files, tours <code>ros2 param</code>, catches changes with parameter callbacks, and gives the turtle controller its own settings. This page does the same with the warehouse cell, and every experiment is ready to replay.</p>
+</div>
+<div>
+<p class="ph">Build it up the way the book does</p>
+<div class="chips" id="hsteps"></div>
+<div class="row"><button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button></div>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 580" role="img" aria-label="The book's camera driver example in the warehouse cell. On the left, the code, a terminal or a YAML file; in the middle, camera driver nodes, each with three parameters: device_name, fps and simulation_mode; on the right, the images each node publishes, at its own frame rate; at the bottom, two USB cameras over the conveyor. The steps go from values written in the code to declared parameters, values set at start, two nodes from one program, a YAML file, a value changed while the node runs, and values that disappear with the node."></svg></div>
+<figcaption class="cap" id="hcap" aria-live="polite"></figcaption>
+<p class="cap" style="margin-top:4px">This is the book's camera driver (its Figures 8.1 and 8.2), placed over the cell's conveyor. Values flying into a node are yellow; each small label under a value says where it came from. The package and node names are made up for this page.</p>
+</figure>
+<h2>The rules of a parameter</h2>
+<ul class="rules">
+<li>A parameter is a <b>setting</b> for a node, with a <b>name</b> and a <b>type</b>: boolean, integer, float, string, or a list of one of those.</li>
+<li>In the code, two steps: <b>declare</b> the parameter with a name and a default value, which also sets its type, then <b>get</b> its value.</li>
+<li>Set values when you start the node: <code>ros2 run … --ros-args -p name:=value</code>, a YAML file with <code>--params-file</code>, or a launch file (next chapter).</li>
+<li>The type is fixed. A value of another type makes the node refuse it: <code>-p number:=3.14</code> fails for an integer, and <code>-p publish_period:=1</code> fails for a float.</li>
+<li>Each node has its own values, and they live and die with the node: stop it, and they're gone.</li>
+<li>Values can change while the node runs, with <code>ros2 param set</code> or the node's parameter services, but the code only notices through a <b>parameter callback</b>.</li>
+</ul>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 10px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#declare">Declare and get</a><a href="#cpp">C++</a><a href="#yaml">YAML files</a><a href="#tools">ros2 param</a><a href="#callback">Callbacks</a><a href="#challenge">Challenge</a><a href="#recap">Recap</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="declare">
+<style>
+.bld{display:grid;gap:10px;margin-top:12px}
+.bld .row{gap:10px 12px}
+.bld input[type=text]{width:7.5em}
+#dcmd{min-height:3.2em;font:13px/1.6 var(--mono);color:var(--acc);overflow-wrap:anywhere;margin:0}
+.dtg{display:grid;gap:12px;margin-top:12px}
+@media(min-width:620px){.dtg{grid-template-columns:repeat(2,minmax(0,1fr))}.dtg>:last-child{grid-column:1/-1}}@media(min-width:1100px){.dtg{grid-template-columns:repeat(3,minmax(0,1fr))}.dtg>:last-child{grid-column:auto}}
+.dtg .term{height:170px}
+.dtg .row{margin-bottom:8px}
+#dcap{min-height:3.2em}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Declare, get, use</h2>
+<p><code>number_publisher</code> publishes a number at a fixed rate, and both were written in the code. Now they become parameters, in two steps, in the constructor before everything else:</p>
+<ol>
+<li><b>Declare</b> each parameter with <code>declare_parameter()</code>: a name, and a default value. The default also sets the type: <code>2</code> makes <code>number</code> an integer, <code>1.0</code> makes <code>publish_period</code> a float. You could give a type instead, but a default for each parameter is the best practice.</li>
+<li><b>Get</b> its value with <code>get_parameter()</code> and <code>.value</code>, and keep it in an attribute. Getting a parameter you never declared raises a <code>ParameterNotDeclaredException</code> when the node starts.</li>
+</ol>
+<p>Then use the values: <code>self.number_</code> in the message, <code>self.timer_period_</code> for the timer. Other types work the same: <code>False</code> for a boolean, <code>"/dev/ttyUSB0"</code> for a string, <code>[4, 5, 6]</code> for an integer list.</p>
+<h3>Values at start</h3>
+<p>After <code>ros2 run</code>, write <code>--ros-args</code> once, then <code>-p name:=value</code> for each parameter you want to set. The node recognizes the names it declared and takes those values; any parameter you leave out keeps its default.</p>
+<p>The value must have the declared type, or the node stops with an exception. The book tries <code>number:=3.14</code>, a float for an integer. The same trap works the other way: <code>publish_period:=1</code> is an integer, so write <code>1.0</code>.</p>
+<p>Add <code>-r __node:=…</code> to rename the node, and the same code runs twice with different settings, both publishing on <code>/number</code>: the book's <code>num_pub1</code> and <code>num_pub2</code>. Build a command and run it.</p>
+</div>
+<figure>
+<p class="tl">my_py_pkg/my_py_pkg/number_publisher.py</p>
+<div class="code" id="npcode"></div>
+<p class="cap">The dimmed lines, 5, 17 and 28 to 31, are the parameter callback, which comes later; it changes nothing at start.</p>
+</figure>
+</div>
+<div class="bld card" style="margin-top:20px">
+<p class="ph" style="margin:0">Build the command</p>
+<div class="row"><label>Node name<select id="dnode"><option value="">number_publisher (no rename)</option><option value="num_pub1">num_pub1</option><option value="num_pub2">num_pub2</option></select></label><label>number<input type="text" id="dnum" placeholder="default 2"></label><label>publish_period<input type="text" id="dper" placeholder="default 1.0"></label></div>
+<p id="dcmd" aria-live="polite"></p>
+<div class="row"><button class="btn" type="button" id="drun1">Run in Terminal 1</button><button class="btn" type="button" id="drun2">Run in Terminal 2</button></div>
+<div class="row"><span class="tl" style="margin:0 4px 0 0;align-self:center">Try</span><button class="btn" type="button" data-dp="b">number 3, period 0.5</button><button class="btn" type="button" data-dp="f">number 3.14</button><button class="btn" type="button" data-dp="i">period 1</button><button class="btn" type="button" data-dp="2">num_pub1 and num_pub2</button></div>
+</div>
+<div class="dtg">
+<div><div class="row"><p class="tl" style="margin:0;flex:1">Terminal 1</p><button class="btn" type="button" id="dk1" disabled>Ctrl+C</button></div><div class="term" id="dt1" aria-live="polite"></div></div>
+<div><div class="row"><p class="tl" style="margin:0;flex:1">Terminal 2</p><button class="btn" type="button" id="dk2" disabled>Ctrl+C</button></div><div class="term" id="dt2" aria-live="polite"></div></div>
+<div><div class="row"><p class="tl" style="margin:0;flex:1">Terminal 3: <code>ros2 topic echo /number</code></p></div><div class="term" id="dte" aria-live="off"></div></div>
+</div>
+<p class="cap" id="dcap" aria-live="polite"></p>
+</div>
+</section>
+
+<section class="band" id="cpp">
+<style>
+.cmp{display:grid;gap:14px;margin-top:12px}
+@media(min-width:980px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#cmpcap{min-height:3.2em;max-width:none}
+</style>
+<div class="wrap">
+<h2>Parameters in C++</h2>
+<p>Same two steps, different syntax. <code>this-&gt;declare_parameter("number", 2)</code> takes the same name and default. To get the value, call <code>get_parameter()</code> and the method that matches the type: <code>as_int()</code>, <code>as_double()</code>, <code>as_string()</code>, <code>as_bool()</code>, <code>as_integer_array()</code>, and so on. The timer then takes the period as a <code>std::chrono::duration&lt;double&gt;</code>. Run it the same way: <code>ros2 run my_cpp_pkg number_publisher --ros-args -p number:=4 -p publish_period:=1.2</code>. Pick an idea to light it up in both files; the last two chips are the parameter callback, explained further down.</p>
+<div class="chips" id="cmpc"></div>
+<p class="cap" id="cmpcap" aria-live="polite"></p>
+<div class="cmp">
+<div><p class="tl">my_py_pkg/my_py_pkg/number_publisher.py</p><div class="code" id="cpy"></div></div>
+<div><p class="tl">my_cpp_pkg/src/number_publisher.cpp</p><div class="code" id="ccp"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="yaml">
+<style>
+#ycode{margin-top:6px}
+#yres{min-height:3.2em}
+#yt{height:140px;margin-top:10px}
+.code .dm{opacity:.45}
+.ytab td code{display:inline;margin:0}
+.ytab td,.ytab th{padding:7px 10px}
+#tlfig,#cbfig{display:block;max-width:560px;margin-inline:auto}
+@media(max-width:560px){.ytab thead{display:none}.ytab tr{display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:8px 0;border-bottom:1px solid var(--faint)}.ytab td{border:0;padding:2px 0}.ytab td:first-child{grid-column:1/-1}.ytab td:nth-child(3){text-align:right}.ytab td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+</style>
+<div class="wrap two">
+<div>
+<h2>Parameters in a YAML file</h2>
+<p>A real node can have dozens of parameters, too many for the command line. Write them in a YAML file instead, a human-readable format like JSON, and load the whole file at start: <code>--ros-args --params-file ~/number_params.yaml</code>. Two parameters or fifty, the command stays the same.</p>
+<p>The layout: the node's name, then <code>ros__parameters</code> (two underscores) indented below it, then one line per parameter, indented again. Two spaces per level is the usual choice. For now the file lives in your home folder; the next chapter installs it properly.</p>
+<p>One file can hold several nodes. Each node loads only the section under its own name, so <code>num_pub1</code> and <code>num_pub2</code> can share a file. The name must match exactly: with a typo, nothing loads and the node quietly keeps its defaults. The leading slash is safer to keep; without it, loading with <code>ros2 run</code> still works, but other commands may not.</p>
+<h3>Every type, in code and in YAML</h3>
+<p>The book's list of types, declared in Python on the left and written in YAML on the right. The last column is the type number that the parameter services use.</p>
+<table class="ytab">
+<thead><tr><th>declare_parameter()</th><th>in YAML</th><th>type</th></tr></thead>
+<tbody>
+<tr><td data-l="declare_parameter()"><code>("bool_value", False)</code></td><td data-l="in YAML"><code>bool_value: True</code></td><td data-l="type">bool, 1</td></tr>
+<tr><td data-l="declare_parameter()"><code>("int_number", 1)</code></td><td data-l="in YAML"><code>int_number: 5</code></td><td data-l="type">integer, 2</td></tr>
+<tr><td data-l="declare_parameter()"><code>("float_number", 0.0)</code></td><td data-l="in YAML"><code>float_number: 3.14</code></td><td data-l="type">double, 3</td></tr>
+<tr><td data-l="declare_parameter()"><code>("str_text", "Hola")</code></td><td data-l="in YAML"><code>str_text: "Hello"</code></td><td data-l="type">string, 4</td></tr>
+<tr><td data-l="declare_parameter()"><code>("int_array", [1, 2, 3])</code></td><td data-l="in YAML"><code>int_array: [10, 11, 12, 13]</code></td><td data-l="type">integer array, 7</td></tr>
+<tr><td data-l="declare_parameter()"><code>("float_array", [3.14, 1.2])</code></td><td data-l="in YAML"><code>float_array: [7.5, 400.4]</code></td><td data-l="type">double array, 8</td></tr>
+<tr><td data-l="declare_parameter()"><code>("str_array", ["default", "values"])</code></td><td data-l="in YAML"><code>str_array: ['Nice', 'more', 'params']</code></td><td data-l="type">string array, 9</td></tr>
+</tbody>
+</table>
+<p class="cap">Boolean arrays (6) and byte arrays (5) exist too. The book's YAML has a <code>bool_array</code> line that its declare list leaves out; a node only takes values for parameters it declares.</p>
+</div>
+<figure class="stick">
+<p class="tl">~/number_params.yaml</p>
+<div class="row" style="margin-bottom:8px"><label>First section's name<select id="yname"><option value="/number_publisher">/number_publisher</option><option value="number_publisher">number_publisher (no slash)</option><option value="/number_pub">/number_pub (a typo)</option></select></label></div>
+<div class="code" id="ycode"></div>
+<p class="ph" style="margin-top:14px">Start a node with this file</p>
+<div class="row"><button class="btn" type="button" data-yr="">number_publisher</button><button class="btn" type="button" data-yr="num_pub1">-r __node:=num_pub1</button><button class="btn" type="button" data-yr="num_pub2">-r __node:=num_pub2</button><button class="btn" type="button" data-yr="num_pub3">-r __node:=num_pub3</button></div>
+<div class="term" id="yt" aria-live="polite"></div>
+<p class="cap" id="yres" aria-live="polite">Pick a node: the section it loads lights up.</p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="tools">
+<style>
+.lab{display:grid;gap:12px;margin-top:14px}
+@media(min-width:900px){.lab{grid-template-columns:repeat(2,minmax(0,1fr))}.lab .wide{grid-column:1/-1}}
+.card .row{margin-bottom:8px}
+.lt{height:150px}
+#tl4{height:290px}
+#tlcap{min-height:3.2em}
+.card .chk{font-size:14px}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>ros2 param, and the parameter services</h2>
+<p><code>ros2 param -h</code> lists the commands. <code>ros2 param list</code> shows each running node's parameters: every node gets its own set, plus <code>use_sim_time</code> (false: use the system clock, not a simulator's) and <code>start_type_description_service</code>, both of which you can ignore. <code>ros2 param get</code> reads one value. <code>ros2 param dump</code> prints them all as YAML, ready to copy into a params file.</p>
+<p>Values aren't set in stone. <code>ros2 param set</code> changes one in a running node, with the right type; <code>ros2 param load</code> applies a whole YAML file. Picture the camera driver: unplug and replug the camera, its device becomes <code>/dev/ttyUSB1</code>, and you update the node without restarting it.</p>
+<p>But the book's node keeps publishing 2 after <code>set number 3</code>: the parameter changed, the attribute that the code reads didn't. That's what the parameter callback fixes; tick the box to add it.</p>
+<h3>The parameter services</h3>
+<p>Behind <code>ros2 param</code> are the seven services every node gets, most of them for parameters: <code>/number_publisher/set_parameters</code>, <code>get_parameters</code>, <code>list_parameters</code> and the rest. Any node can call them with a service client, to read or change another node's parameters. <code>set_parameters</code> takes <code>rcl_interfaces/srv/SetParameters</code>, with a type number: <code>2</code> for an integer.</p>
+</div>
+<figure class="stick">
+<p class="ph">Inside number_publisher</p>
+<div class="sheet"><svg id="tlfig" viewBox="0 0 440 210" role="img" aria-label="Inside the node: the parameter's value, which ros2 param reads and sets, and the attribute self.number_ that the code publishes. With a parameter callback, a change to the parameter reaches the attribute; without one, they drift apart."></svg></div>
+<p class="cap" id="tlcap" aria-live="polite"></p>
+</figure>
+</div>
+<div class="lab">
+<div class="card" id="tc-node"><p class="tl">Terminal 1</p><code class="lcmd" style="display:block;font:12.5px/1.5 var(--mono);color:var(--acc);margin:4px 0 6px">$ ros2 run my_py_pkg number_publisher</code><div class="row"><label class="chk"><input type="checkbox" id="tcb">with a parameter callback</label><button class="btn" type="button" id="tnr">Run</button></div><div class="term lt" id="tnt" aria-live="polite"></div></div>
+<div class="card" id="tc-echo"><p class="tl">Terminal 2</p><code class="lcmd" style="display:block;font:12.5px/1.5 var(--mono);color:var(--acc);margin:4px 0 6px">$ ros2 topic echo /number</code><div class="row"><button class="btn" type="button" id="ter">Run</button></div><div class="term lt" id="tet" aria-live="off"></div></div>
+<div class="card wide"><p class="tl">Terminal 3</p>
+<div class="row"><button class="btn" type="button" id="tpl"><code>ros2 param list</code></button><label>Parameter<select id="tpp"><option>number</option><option>publish_period</option><option>use_sim_time</option></select></label><button class="btn" type="button" id="tpg"><code>ros2 param get</code></button><button class="btn" type="button" id="tpd"><code>ros2 param dump</code></button></div>
+<div class="row"><label>Value<input type="text" id="tpv" value="3"></label><button class="btn" type="button" id="tps"><code>ros2 param set</code></button><button class="btn" type="button" id="tpld"><code>ros2 param load … ~/number_params.yaml</code></button></div>
+<div class="row"><button class="btn" type="button" id="tsl"><code>ros2 service list</code></button><button class="btn" type="button" id="tst"><code>ros2 service type …/set_parameters</code></button><button class="btn" type="button" id="tsc"><code>ros2 service call …/set_parameters</code></button><button class="btn" type="button" id="tis"><code>ros2 interface show …/ParameterType</code></button></div>
+<div class="term" id="tl4" aria-live="polite"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="callback">
+<style>
+#cbcap{min-height:3.2em}
+.cbg{display:grid;gap:14px;margin-top:12px}
+@media(min-width:980px){.cbg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Parameter callbacks</h2>
+<p>A parameter callback runs whenever a parameter's value changes, so the code gets the new value. It saves you a service for every small setting: the camera driver's device name can change through the parameter services that every node already has.</p>
+<p>In Python, register it in the constructor with <code>self.add_post_set_parameters_callback(self.parameters_callback)</code>, and import <code>Parameter</code> from <code>rclpy.parameter</code> for the type hint. The callback receives a list of <code>Parameter</code> objects, each with a name, a value and a type. Loop over them, and copy the values you care about into your attributes.</p>
+<p>In C++, <code>add_post_set_parameters_callback()</code> takes a bound method and returns a handle. Keep the handle in an attribute, <code>param_callback_handle_</code>: the callback stays registered only as long as the handle lives. The callback gets a <code>std::vector&lt;rclcpp::Parameter&gt;</code>; check <code>get_name()</code> and read the value with <code>as_int()</code>.</p>
+<p>Not every parameter needs one: some settings should stay fixed while the node runs. And mind what the callback actually handles. The book's version only copies <code>number</code>, so a new <code>publish_period</code> is stored but never reaches the timer.</p>
+<p>The book uses just one kind of callback and leaves the rest for later. Jazzy has three: a <b>pre-set</b> callback can adjust the list before it's checked, an <b>on-set</b> callback can refuse a value, a negative number say, by returning a failed <code>SetParametersResult</code>, and the <b>post-set</b> callback, the book's, runs once the values are set. The book suggests validating values; a refusal belongs in the on-set kind.</p>
+</div>
+<figure class="stick">
+<div class="row" style="margin-bottom:10px"><label class="chk"><input type="checkbox" id="cbon" checked>post-set callback registered</label><label>number<input type="text" id="cbv" value="3" style="width:5em"></label><button class="btn" type="button" id="cbgo"><code>ros2 param set /number_publisher number …</code></button></div>
+<div class="sheet"><svg id="cbfig" viewBox="0 0 440 330" role="img" aria-label="What happens on ros2 param set: the request reaches the node's set_parameters service, the type is checked, the parameter is stored, then the post-set callback copies the value into self.number_, and the next message carries it. Without the callback, the chain stops at the stored parameter."></svg></div>
+<p class="cap" id="cbcap" aria-live="polite"></p>
+</figure>
+</div>
+<div class="cbg">
+<div><p class="tl">Python: the callback in number_publisher.py</p><div class="code" id="cbpy"></div></div>
+<div><p class="tl">C++: the callback in number_publisher.cpp</p><div class="code" id="cbcpp"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="challenge">
+<style>
+.chg{display:grid;gap:12px}
+@media(min-width:620px){.chg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#ct{height:150px}
+#ccap{min-height:3.2em}
+.chb .btn{margin-bottom:8px}
+input[type=color]{width:56px;height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--deep);padding:3px;cursor:pointer}
+#ccmd{font:12.5px/1.6 var(--mono);color:var(--acc);overflow-wrap:anywhere;margin:6px 0 0;min-height:3.2em}
+#cyaml{margin-top:6px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Challenge: a configurable turtle</h2>
+<p>The turtle controller from Chapters 5 and 6 drives the turtle in circles, faster on the right half, and changes the pen color each time it crosses the middle. The challenge turns its hardcoded values into three parameters:</p>
+<ul>
+<li><code>color_1</code>: the pen color on the right side, an integer list <code>[r, g, b]</code>, default <code>[255, 0, 0]</code>;</li>
+<li><code>color_2</code>: the color on the left side, default <code>[0, 255, 0]</code>;</li>
+<li><code>turtle_velocity</code>: a float, default <code>1.0</code>. The left half drives at this speed, the right half at twice it, in place of the old 1.0 and 2.0.</li>
+</ul>
+<p>Declare the three at the top of the constructor, with defaults equal to the old values so the turtle behaves as before when you give none. Get them into attributes; in Python, mind the <code>.value</code>, a common source of exceptions at start. Then use them in the pose callback. The logs become "Set color 1." and "Set color 2.", since the colors could now be anything. The pen calls pass the three numbers of the list, <code>self.color_1_[0]</code>, <code>[1]</code> and <code>[2]</code>, without changing <code>call_set_pen()</code>.</p>
+<p>Run it with your own values, as a command or as <code>turtle_params.yaml</code>. The challenge skips the parameter callback, so a value set on a running controller changes nothing until you restart it.</p>
+</div>
+<figure>
+<div class="row"><label>color_1 (right)<input type="color" id="c1" value="#000000"></label><label>color_2 (left)<input type="color" id="c2" value="#ffffff"></label><label>turtle_velocity<input type="text" id="cv" value="1.5" style="width:5em"></label><div class="seg" id="cmode" role="group" aria-label="How to pass the values" style="margin:0"><button class="btn" type="button" data-m="p" aria-pressed="true">-p values</button><button class="btn" type="button" data-m="y" aria-pressed="false">YAML file</button></div></div>
+<p id="ccmd" aria-live="polite"></p>
+<div class="code nn" id="cyaml" hidden></div>
+<div class="row chb" style="margin-top:10px"><button class="btn" type="button" id="cts"><code>ros2 run turtlesim turtlesim_node</code></button><button class="btn" type="button" id="ctc">Run turtle_controller</button><button class="btn" type="button" id="cps" disabled><code>ros2 param set /turtle_controller turtle_velocity 3.0</code></button></div>
+<div class="chg">
+<div class="sheet"><svg id="csim" viewBox="0 0 300 300" role="img" aria-label="The turtlesim window with a dashed line at x = 5.5. The turtle drives in a circle, faster on the right; its pen takes color_1 on the right side and color_2 on the left."></svg></div>
+<div><div class="stat" id="cst" aria-live="off"></div><p class="tl" style="margin-top:6px">turtle_controller's terminal</p><div class="term" id="ct" aria-live="polite"></div></div>
+</div>
+<p class="tl" style="margin-top:10px">Terminal 3</p>
+<div class="term" id="ct3" style="height:76px" aria-live="polite"></div>
+<p class="cap" id="ccap" aria-live="polite">Pick two colors and a velocity, start turtlesim, then the controller.</p>
+<p class="tl" style="margin-top:12px">turtle_controller/turtle_controller.py</p>
+<div class="code" id="ccode"></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="recap">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--faint)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+td small{color:var(--mute);font-size:13px}
+td code{display:block;margin:2px 0;font-size:13px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--faint)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+</style>
+<div class="wrap">
+<h2>Recap: parameters in one table</h2>
+<p>For each parameter: declare it with a default value, which also sets its type; get its value into an attribute; use it in the code. Give values when you start the node, on the command line or in a YAML file. If a value may change while the node runs, add a parameter callback.</p>
+<table class="stack">
+<thead><tr><th>Step</th><th>Python</th><th>C++</th></tr></thead>
+<tbody>
+<tr><td data-l="Step"><b>Declare</b><small>in the constructor, first</small></td><td data-l="Python"><code>self.declare_parameter("number", 2)</code><code>self.declare_parameter("publish_period", 1.0)</code></td><td data-l="C++"><code>this-&gt;declare_parameter("number", 2);</code><code>this-&gt;declare_parameter("publish_period", 1.0);</code></td></tr>
+<tr><td data-l="Step"><b>Get</b></td><td data-l="Python"><code>self.get_parameter("number").value</code></td><td data-l="C++"><code>this-&gt;get_parameter("number").as_int()</code><code>this-&gt;get_parameter("publish_period").as_double()</code></td></tr>
+<tr><td data-l="Step"><b>Values at start</b></td><td data-l="Python and C++" colspan="2"><code>ros2 run my_py_pkg number_publisher --ros-args -p number:=3 -p publish_period:=0.5</code><code>ros2 run my_py_pkg number_publisher --ros-args -r __node:=num_pub1 -p number:=3</code></td></tr>
+<tr><td data-l="Step"><b>YAML file</b></td><td data-l="Python and C++" colspan="2"><small>number_params.yaml: node name, ros__parameters, values</small><code>/number_publisher:</code><code>&nbsp;&nbsp;ros__parameters:</code><code>&nbsp;&nbsp;&nbsp;&nbsp;number: 7</code><code>ros2 run my_py_pkg number_publisher --ros-args --params-file ~/number_params.yaml</code></td></tr>
+<tr><td data-l="Step"><b>Inspect</b></td><td data-l="Python and C++" colspan="2"><code>ros2 param list</code><code>ros2 param get /number_publisher number</code><code>ros2 param dump /number_publisher</code></td></tr>
+<tr><td data-l="Step"><b>Change while running</b></td><td data-l="Python and C++" colspan="2"><code>ros2 param set /number_publisher number 3</code><code>ros2 param load /number_publisher ~/number_params.yaml</code><code>ros2 service call /number_publisher/set_parameters rcl_interfaces/srv/SetParameters "{parameters: [{name: 'number', value: {type: 2, integer_value: 3}}]}"</code></td></tr>
+<tr><td data-l="Step"><b>Parameter callback</b></td><td data-l="Python"><code>self.add_post_set_parameters_callback(self.parameters_callback)</code><code>def parameters_callback(self, params: list[Parameter]):</code></td><td data-l="C++"><code>param_callback_handle_ = this-&gt;add_post_set_parameters_callback(std::bind(&amp;NumberPublisherNode::parametersCallback, this, _1));</code></td></tr>
+<tr><td data-l="Step"><b>Types</b></td><td data-l="Python and C++" colspan="2"><small>bool, integer, double, string, and lists of those. The default sets the type: -p x:=1 is an integer, -p x:=1.0 a double.</small></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Chapter 9 brings launch files, to start many nodes, with their parameters, from one command.</p>
+<p class="cap">The text paraphrases Chapter 8 of <i>ROS 2 from Scratch</i> (Packt, 2024). The code listings and YAML files are the book's own files from the ch8 folder of its GitHub repository, <a href="https://github.com/PacktPublishing/ROS-2-from-Scratch">PacktPublishing/ROS-2-from-Scratch</a> (MIT License, © 2024 Packt). Terminal output follows the book's and ROS 2 Jazzy's own messages, simplified. The drawings and the warehouse cell are an original illustration.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+function dynFig(el,still){return{el,vis:false,still,draw(){this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)}}}
+function nrFig(el,still,W,N){const g=dynFig(el,still);g.draw=function(){this.nr=(this.el.clientWidth||440)<460;const[VW,VH]=this.nr?N:W;this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};return g}
+
+/* helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+const line=(q,extra='')=>`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"${extra}/>`;
+const arrow=(q,s=8)=>line(q)+`<path class="ahd" d="${ahd(...q,s)}"/>`;
+const arrow2=(q,s=8)=>arrow(q,s)+`<path class="ahd" d="${ahd(q[2],q[3],q[0],q[1],s)}"/>`;
+const at=(q,u)=>[lerp(q[0],q[2],u),lerp(q[1],q[3],u)];
+const ellN=(x,y,hw,hh,label,fs,extra='')=>`<ellipse class="pt" cx="${f(x)}" cy="${f(y)}" rx="${f(hw)}" ry="${f(hh)}"${extra}/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px">${esc(label)}</text>`;
+const pill=(x,y,hw,hh,name,iface,fs)=>`<rect class="tb" x="${f(x-hw)}" y="${f(y-hh)}" width="${f(hw*2)}" height="${f(hh*2)}" rx="6"/><text class="tg" x="${f(x)}" y="${f(iface?y-fs*.5:y)}" style="font-size:${f(fs)}px;fill:var(--acc)">${esc(name)}</text>`+(iface?`<text class="lab" x="${f(x)}" y="${f(y+fs*.78)}" font-size="${f(fs*.82)}" text-anchor="middle" dominant-baseline="central">${esc(iface)}</text>`:'');
+const COL={acc:'var(--acc)',cf:'var(--cf)',bad:'var(--bad)'};
+function env(x,y,txt,col,fs){const w=txt.length*fs*.6+fs*1.3,h=fs*1.7;return`<g transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="4" fill="var(--term)" stroke="${COL[col]}" stroke-width="1.8" vector-effect="non-scaling-stroke"/><text class="tg" x="0" y="0" style="font-size:${f(fs)}px;fill:${COL[col]}">${esc(txt)}</text></g>`}
+function termSet(el,lines){el.innerHTML=lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+function Term(el,max=120){const L=[];return{set(a){L.length=0;L.push(...a);termSet(el,L)},push(...a){L.push(...a);while(L.length>max)L.shift();termSet(el,L)}}}
+let lastUs=0;
+function stamp(){let us=Date.now()*1000+Math.floor(Math.random()*1000);if(us<=lastUs)us=lastUs+20+Math.floor(Math.random()*80);lastUs=us;return Math.floor(us/1e6)+'.'+String(us%1e6).padStart(6,'0')+String(Math.floor(Math.random()*1000)).padStart(3,'0')}
+const info=(node,text)=>['',`[INFO] [${stamp()}] [${node}]: ${text}`];
+const warn=(node,text)=>['w',`[WARN] [${stamp()}] [${node}]: ${text}`];
+const HLRE={py:/(#.*$)|("[^"]*"|'[^']*')|\b(import|from|class|def|if|elif|else|for|in|while|not|and|pass|return|None|True|False|self|super)\b/g,cpp:/(\/\/.*$)|("[^"]*")|(#include)|\b(class|public|private|int|double|char|auto|void|return|this|using|namespace|const|true|false|if|else|for|while)\b/g,cm:/(#.*$)|("[^"]*")|\b(find_package|add_executable|ament_target_dependencies|install|TARGETS|DESTINATION|REQUIRED|rosidl_generate_interfaces)\b/g,srv:/(#.*$)|(^---$)|\b(bool|int64|uint8|string|float64)\b/g,mix:/(^#.*$)|(^\$.*$)|(<\/?[a-z_]+>)/g,yaml:/(#.*$)|("[^"]*"|'[^']*')|(^\s*[\w\/]+:)/g};
+function hlLine(s,lang){const re=HLRE[lang];re.lastIndex=0;let out='',i=0,m;while((m=re.exec(s))){if(!m[0].length){re.lastIndex++;continue}out+=esc(s.slice(i,m.index));out+=`<span class="${m[1]?'c':m[2]?'s':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}return out+esc(s.slice(i))}
+const codeHTML=(lines,lang)=>lines.map((s,i)=>`<span class="l" data-n="${i+1}">${hlLine(s,lang)}</span>`).join('');
+function mark(el,ns,cls='hl'){for(const l of el.querySelectorAll('.l')){l.classList.toggle(cls,ns.includes(+l.dataset.n));if(cls==='hl')l.classList.remove('bd')}}
+function seg2(el,attr,fn){for(const b of $$(`[${attr}]`,el))b.addEventListener('click',()=>{for(const x of $$(`[${attr}]`,el))x.setAttribute('aria-pressed',String(x===b));fn(b.getAttribute(attr))})}
+const SRC={"np_py": ["#!/usr/bin/env python3", "import rclpy", "from rclpy.node import Node", "from example_interfaces.msg import Int64", "from rclpy.parameter import Parameter", "", "class NumberPublisherNode(Node):", "    def __init__(self):", "        super().__init__(\"number_publisher\")", "", "        self.declare_parameter(\"number\", 2)", "        self.declare_parameter(\"publish_period\", 1.0)", "", "        self.number_ = self.get_parameter(\"number\").value", "        self.timer_period_ = self.get_parameter(\"publish_period\").value", "", "        self.add_post_set_parameters_callback(self.parameters_callback)", "", "        self.number_publisher_ = self.create_publisher(Int64, \"number\", 10)", "        self.number_timer_ = self.create_timer(self.timer_period_, self.publish_number)", "        self.get_logger().info(\"Number publisher has been started.\")", "", "    def publish_number(self):", "        msg = Int64()", "        msg.data = self.number_", "        self.number_publisher_.publish(msg)", "", "    def parameters_callback(self, params: list[Parameter]):", "        for param in params:", "            if param.name == \"number\":", "                self.number_ = param.value", "", "", "def main(args=None):", "    rclpy.init(args=args)", "    node = NumberPublisherNode()", "    rclpy.spin(node)", "    rclpy.shutdown()", "", "", "if __name__ == \"__main__\":", "    main()"], "np_cpp": ["#include \"rclcpp/rclcpp.hpp\"", "#include \"example_interfaces/msg/int64.hpp\"", "", "using namespace std::placeholders;", "", "class NumberPublisherNode : public rclcpp::Node", "{", "public:", "    NumberPublisherNode() : Node(\"number_publisher\")", "    {", "        this->declare_parameter(\"number\", 2);", "        this->declare_parameter(\"publish_period\", 1.0);", "        number_ = this->get_parameter(\"number\").as_int();", "        double timer_period = this->get_parameter(\"publish_period\").as_double();", "", "        param_callback_handle_ = this->add_post_set_parameters_callback(", "            std::bind(&NumberPublisherNode::parametersCallback, this, _1));", "", "        number_publisher_ = this->create_publisher<example_interfaces::msg::Int64>(\"number\", 10);", "        number_timer_ = this->create_wall_timer(", "            std::chrono::duration<double>(timer_period),", "            std::bind(&NumberPublisherNode::publishNumber, this));", "        RCLCPP_INFO(this->get_logger(), \"Number publisher has been started.\");", "    }", "", "private:", "    void publishNumber()", "    {", "        auto msg = example_interfaces::msg::Int64();", "        msg.data = number_;", "        number_publisher_->publish(msg);", "    }", "", "    void parametersCallback(const std::vector<rclcpp::Parameter> & parameters)", "    {", "        for (const auto &param: parameters) {", "            if (param.get_name() == \"number\") {", "                number_ = param.as_int();", "            }", "        }", "    }", "", "    int number_;", "    rclcpp::Publisher<example_interfaces::msg::Int64>::SharedPtr number_publisher_;", "    rclcpp::TimerBase::SharedPtr number_timer_;", "    PostSetParametersCallbackHandle::SharedPtr param_callback_handle_;", "};", "", "int main(int argc, char **argv)", "{", "    rclcpp::init(argc, argv);", "    auto node = std::make_shared<NumberPublisherNode>();", "    rclcpp::spin(node);", "    rclcpp::shutdown();", "    return 0;", "}"], "tc_py": ["#!/usr/bin/env python3", "import rclpy", "from rclpy.node import Node", "from geometry_msgs.msg import Twist", "from turtlesim.msg import Pose", "from turtlesim.srv import SetPen", "from my_robot_interfaces.srv import ActivateTurtle", "", "", "class TurtleControllerNode(Node):", "    def __init__(self):", "        super().__init__(\"turtle_controller\")", "        self.declare_parameter(\"color_1\", [255, 0, 0])", "        self.declare_parameter(\"color_2\", [0, 255, 0])", "        self.declare_parameter(\"turtle_velocity\", 1.0)", "        self.color_1_ = self.get_parameter(\"color_1\").value", "        self.color_2_ = self.get_parameter(\"color_2\").value", "        self.turtle_velocity_ = self.get_parameter(\"turtle_velocity\").value", "", "        self.is_active_ = True", "        self.previous_x_ = 0.0", "        self.set_pen_client_ = self.create_client(SetPen, \"/turtle1/set_pen\")", "        self.activate_turtle_service_ = self.create_service(ActivateTurtle, \"activate_turtle\", self.callback_activate_turtle)", "        self.cmd_vel_pub_ = self.create_publisher(Twist, \"/turtle1/cmd_vel\", 10)", "        self.pose_sub_ = self.create_subscription(Pose, \"/turtle1/pose\", self.callback_pose, 10)", "", "    def callback_pose(self, pose: Pose):", "        if self.is_active_:", "            cmd = Twist()", "            if pose.x < 5.5:", "                cmd.linear.x = self.turtle_velocity_", "                cmd.angular.z = self.turtle_velocity_", "            else:", "                cmd.linear.x = self.turtle_velocity_ * 2.0", "                cmd.angular.z = self.turtle_velocity_ * 2.0", "            self.cmd_vel_pub_.publish(cmd)", "", "            if pose.x > 5.5 and self.previous_x_ <= 5.5:", "                self.previous_x_ = pose.x", "                self.get_logger().info(\"Set color 1.\")", "                self.call_set_pen(self.color_1_[0], self.color_1_[1], self.color_1_[2])", "            elif pose.x <= 5.5 and self.previous_x_ > 5.5:", "                self.previous_x_ = pose.x", "                self.get_logger().info(\"Set color 2.\")", "                self.call_set_pen(self.color_2_[0], self.color_2_[1], self.color_2_[2])", "", "    def call_set_pen(self, r, g, b):", "        while not self.set_pen_client_.wait_for_service(1.0):", "            self.get_logger().warn(\"Waiting for service...\")", "        request = SetPen.Request()", "        request.r = r", "        request.g = g", "        request.b = b", "        future = self.set_pen_client_.call_async(request)", "        future.add_done_callback(self.callback_set_pen_response)", "", "    def callback_set_pen_response(self, future):", "        self.get_logger().info(\"Successfully changed pen color\")", "", "    def callback_activate_turtle(self, request: ActivateTurtle.Request, response: ActivateTurtle.Response):", "        self.is_active_ = request.activate", "        if request.activate:", "            response.message = \"Starting the turtle\"", "        else:", "            response.message = \"Stopping the turtle\"", "        return response", "", "", "def main(args=None):", "    rclpy.init(args=args)", "    node = TurtleControllerNode()", "    rclpy.spin(node)", "    rclpy.shutdown()", "", "", "if __name__ == \"__main__\":", "    main()"]};
+/* ---------- chapter 8 ---------- */
+const NP='number_publisher';
+const fmtD=v=>Number.isInteger(v)?v.toFixed(1):String(Math.round(v*1000)/1000);
+const LN=(a,s,from=0)=>{const i=a.findIndex((x,k)=>k>=from&&x.includes(s));if(i<0)throw new Error('line not found: '+s);return i+1};
+const LR=(a,s1,s2)=>{const i=LN(a,s1),j=LN(a,s2,i-1);return Array.from({length:j-i+1},(_,k)=>i+k)};
+/* how a value typed after := or after ros2 param set is read: YAML rules */
+function ptype(s){s=String(s).trim();if(/^(true|True|TRUE|false|False|FALSE)$/.test(s))return['BOOL',/^t/i.test(s)];if(/^[-+]?\d+$/.test(s))return['INTEGER',parseInt(s,10)];if(/^[-+]?(\d+\.\d*|\.\d+|\d+(\.\d*)?[eE][-+]?\d+)$/.test(s))return['DOUBLE',parseFloat(s)];return['STRING',s]}
+const pyVal=(t,v)=>t==='BOOL'?(v?'True':'False'):t==='DOUBLE'&&Number.isInteger(v)?v.toFixed(1):String(v);
+const typeErr=(name,raw,got,want)=>[['','…'],['e','    raise InvalidParameterTypeException('],['e',`rclpy.exceptions.InvalidParameterTypeException: Trying to set parameter '${name}' to '${pyVal(got,ptype(raw)[1])}' of type '${got}', expecting type '${want}': ${name}`],['e','[ros2run]: Process exited with failure 1']];
+const ICON={usbcam:'<rect class="ln" x="-15" y="-10" width="30" height="20" rx="5"/><circle class="ln" cx="0" cy="0" r="6"/><circle class="pk" cx="0" cy="0" r="2"/><path class="ln" d="M0,10V20"/>'};
+const icon=(k,x,y,s)=>k?`<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})">${ICON[k]}</g>`:'';
+
+/* hero: the book's camera driver over the cell's conveyor */
+const KEYS=[['d','device_name','string'],['f','fps','integer'],['s','simulation_mode','bool']];
+const D0='/dev/ttyUSB0',D1='/dev/ttyUSB1';
+const HS=[
+{name:'Hardcoded',P:8,title:'camera_driver.py',lines:['# in the constructor','self.device_name_ = "/dev/ttyUSB0"','self.fps_ = 60','self.simulation_mode_ = False','','# a second camera is on /dev/ttyUSB1:','# edit the code and build again?','# or copy the whole node?'],show:[{l:5,t:2.4},{l:6,t:3},{l:7,t:3.6}],hl:[{t0:0,t1:8,ls:[1,2,3],bad:1}],
+nodes:[{id:'c',name:'camera_driver',t0:0,vals:{d:D0,f:60,s:false},org:{d:'in the code',f:'in the code',s:'in the code'}}],q:2.4},
+{name:'Declare parameters',P:8,title:'camera_driver.py',lines:['# in the constructor','self.declare_parameter(','    "device_name", "/dev/ttyUSB0")','self.declare_parameter("fps", 60)','self.declare_parameter(','    "simulation_mode", False)','','self.device_name_ = self.get_parameter(','    "device_name").value','self.fps_ = self.get_parameter("fps").value','self.simulation_mode_ = self.get_parameter(','    "simulation_mode").value'],hl:[{t0:.3,t1:2.6,ls:[1,2,3,4,5]},{t0:2.8,t1:5,ls:[7,8,9,10,11]}],
+nodes:[{id:'c',name:'camera_driver',t0:0,vals:{d:D0,f:60,s:false},org:{d:'default',f:'default',s:'default'},fly:[{k:'d',t:.6,l:2},{k:'f',t:1.2,l:3},{k:'s',t:1.8,l:5}]}]},
+{name:'Values at start',P:9,title:'Terminal',lines:['$ ros2 run cell_cameras camera_driver','  --ros-args -p device_name:=/dev/ttyUSB1','  -p fps:=30'],typing:[{ls:[0,1,2],t0:.2,t1:2.2}],
+nodes:[{id:'c',name:'camera_driver',t0:2.5,vals:{d:D1,f:30,s:false},org:{d:'-p',f:'-p',s:'default'},fly:[{k:'d',t:2.6,l:1},{k:'f',t:3,l:2}]}]},
+{name:'Two nodes, one program',P:11,title:'Terminals 1 and 2',lines:['# Terminal 1','$ ros2 run cell_cameras camera_driver','  --ros-args -r __node:=camera_inbound','  -p device_name:=/dev/ttyUSB0 -p fps:=30','','# Terminal 2','$ ros2 run cell_cameras camera_driver','  --ros-args -r __node:=camera_outbound','  -p device_name:=/dev/ttyUSB1 -p fps:=60'],typing:[{ls:[0,1,2,3],t0:.2,t1:2},{ls:[5,6,7,8],t0:3,t1:4.8}],
+nodes:[{id:'a',name:'camera_inbound',t0:2.2,vals:{d:D0,f:30,s:false},org:{d:'-p',f:'-p',s:'default'},fly:[{k:'d',t:2.3,l:3},{k:'f',t:2.6,l:3}]},{id:'b',name:'camera_outbound',t0:5,vals:{d:D1,f:60,s:false},org:{d:'-p',f:'-p',s:'default'},fly:[{k:'d',t:5.1,l:8},{k:'f',t:5.4,l:8}]}]},
+{name:'A YAML file',P:11,title:'~/cell_cameras.yaml, then Terminal 1',lines:['/camera_inbound:','  ros__parameters:','    device_name: /dev/ttyUSB0','    fps: 30','/camera_outbound:','  ros__parameters:','    device_name: /dev/ttyUSB1','    fps: 60','','$ ros2 run cell_cameras camera_driver','  --ros-args -r __node:=camera_inbound','  --params-file ~/cell_cameras.yaml','(Terminal 2: the same for camera_outbound)'],typing:[{ls:[9,10,11],t0:.3,t1:1.9}],show:[{l:12,t:3.6}],hl:[{t0:2.1,t1:3.4,ls:[0,1,2,3]},{t0:4.1,t1:5.4,ls:[4,5,6,7]}],
+nodes:[{id:'a',name:'camera_inbound',t0:2.1,vals:{d:D0,f:30,s:false},org:{d:'YAML',f:'YAML',s:'default'},fly:[{k:'d',t:2.2,l:2},{k:'f',t:2.5,l:3}]},{id:'b',name:'camera_outbound',t0:4.1,vals:{d:D1,f:60,s:false},org:{d:'YAML',f:'YAML',s:'default'},fly:[{k:'d',t:4.2,l:6},{k:'f',t:4.5,l:7}]}]},
+{name:'Change while running',P:10,title:'Terminal 3, and the callback',lines:['$ ros2 param set /camera_outbound fps 15','Set parameter successful','','# camera_driver.py: the parameter callback','def parameters_callback(self, params):','    for param in params:','        if param.name == "fps":','            self.fps_ = param.value','            self.destroy_timer(self.timer_)','            self.timer_ = self.create_timer(','                1.0 / self.fps_,','                self.publish_image)'],typing:[{ls:[0],t0:.4,t1:1.8}],show:[{l:1,t:2.2}],hl:[{t0:2.6,t1:4.4,ls:[4,5,6,7,8,9,10,11]}],
+nodes:[{id:'a',name:'camera_inbound',t0:0,vals:{d:D0,f:30,s:false},org:{d:'YAML',f:'YAML',s:'default'}},{id:'b',name:'camera_outbound',t0:0,vals:{d:D1,f:60,s:false},org:{d:'YAML',f:'YAML',s:'default'},set:[{t:2.2,k:'f',v:15,o:'param set'}],flyset:[{k:'f',t:1.8,l:0}],rate:[{t:0,fps:60},{t:3.4,fps:15}]}]},
+{name:'Values live in the node',P:12,title:'Terminals 2 and 3',lines:['# Terminal 2','^C','$ ros2 run cell_cameras camera_driver','  --ros-args -r __node:=camera_outbound','','# Terminal 3','$ ros2 param get /camera_outbound','  device_name','String value is: /dev/ttyUSB0'],show:[{l:0,t:.6},{l:1,t:1},{l:4,t:0},{l:5,t:5.4},{l:8,t:7.4}],typing:[{ls:[2,3],t0:2.4,t1:3.8},{ls:[6,7],t0:5.6,t1:7}],
+nodes:[{id:'a',name:'camera_inbound',t0:0,vals:{d:D0,f:30,s:false},org:{d:'YAML',f:'YAML',s:'default'}},{id:'b',name:'camera_outbound',t0:0,stop:1.2,vals:{d:D1,f:60,s:false},org:{d:'YAML',f:'YAML',s:'default'},restart:{t:4.1,vals:{d:D0,f:60,s:false},org:{d:'default',f:'default',s:'default'}}}]}];
+const HC=['A camera driver for the cell, with its settings written in the code: the USB device, 60 frames per second, simulation mode off. Then a second camera arrives, on /dev/ttyUSB1. To use it, you\'d have to edit the code and build again, or copy the whole node. Hardcoded settings don\'t reuse well.','Make each setting a parameter. Declare it with a name and a default value, which also sets its type: a string, an integer, a boolean. Then get each value into an attribute. With no values given at start, the node runs exactly as before, on the defaults.','Now the values come from the command line: --ros-args once, then -p name:=value for each parameter. This node reads the second camera at 30 FPS, with no change to the code. simulation_mode, not given, keeps its default.','The same program, started twice. Each copy gets a new name with -r __node:=…, since two nodes can\'t share one, and its own values: camera_inbound reads /dev/ttyUSB0 at 30 FPS, camera_outbound /dev/ttyUSB1 at 60. One program, two configurations, nothing rebuilt.','With many parameters, put them in a YAML file: a section per node, under ros__parameters. Both nodes get the same file with --params-file, and each loads only the section under its own name.','Values can change while a node runs. ros2 param set gives camera_outbound 15 FPS, and a parameter callback in the code applies it, so the images slow down. Without a callback, the parameter would change, but the code would keep its old 60.','A parameter\'s value lives in its node. Stop camera_outbound and its settings are gone. Start it again without them, and it\'s back to the defaults: /dev/ttyUSB0, the camera camera_inbound already reads. Settings belong in the command, or better, in a YAML file.'];
+function hLay(W){if(W<640)return{nr:1,VW:520,VH:916,fs:clamp(13*520/W,14,20),card:[16,16,504,332],nx:[16,336],slot:{c:[356,606],a:[350,560],b:[572,782]},lane:[350,504],belt:[16,872,504,904],cams:[[140,830],[380,830]],V:80,k:1};
+return{nr:0,VW:1200,VH:580,fs:clamp(15*1200/W,15,21),card:[24,24,404,556],nx:[440,800],slot:{c:[150,400],a:[24,280],b:[300,556]},lane:[820,1176],belt:[820,520,1180,556],cams:[[900,466],[1080,466]],V:150,k:clamp(1120/W,1,1.3)}}
+function devLab(L,y){return L.nr?[y+L.fs*1.75,L.fs*.62]:[y+22+12*L.k,11.5*L.k]}
+function nodeAt(n,t){if(t<n.t0)return null;if(n.restart&&t>=n.restart.t)return{run:1,vals:n.restart.vals,org:n.restart.org,since:n.restart.t,restart:1};if(n.stop!=null&&t>=n.stop)return{run:0};return{run:1,vals:n.vals,org:n.org,since:n.t0}}
+const H={el:$('#hero'),vis:true,still:6,st:0,s0:0};
+H.draw=function(){const el=this.el,L=hLay(el.clientWidth||900);el.setAttribute('viewBox',`0 0 ${L.VW} ${L.VH}`);el.style.aspectRatio=`${L.VW} / ${L.VH}`;this.L=L;const[cx0,cy0,cx1,cy1]=L.card,[bx0,by0,bx1,by1]=L.belt;
+let s=`<rect x="${cx0}" y="${cy0}" width="${cx1-cx0}" height="${cy1-cy0}" rx="10" fill="var(--term)" stroke="var(--faint)" vector-effect="non-scaling-stroke"/>`;
+s+=`<rect x="${bx0}" y="${by0}" width="${bx1-bx0}" height="${by1-by0}" rx="6" fill="rgba(7,31,77,.6)" stroke="var(--line)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;
+for(const[x,y]of L.cams){const[yl,fz]=devLab(L,y);for(const[a,b]of[[y+12,yl-fz*.78-3],[yl+fz*.25+3,by0]])if(b>a)s+=`<line x1="${x}" y1="${f(a)}" x2="${x}" y2="${f(b)}" stroke="var(--line)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`}
+s+='<g class="dyn"></g>';el.innerHTML=s;this.d=$('.dyn',el)};
+H.tick=function(T){if(!this.d)return;const L=this.L,nr=L.nr,fs=L.fs,S=HS[this.st],t=(((T-this.s0)%S.P)+S.P)%S.P,[cx0,cy0,cx1,cy1]=L.card;let s='';
+/* the card: code, terminal or YAML */
+const fz=nr?fs*.78:13,lh=nr?fs*1.16:19.5,y0=cy0+(nr?fs*2.3:42),lineY=i=>y0+i*lh;
+s+=`<text class="lab" x="${cx0+12}" y="${cy0+(nr?fs*1.2:22)}" font-size="${nr?f(fs*.74):12.5}" style="fill:var(--acc)">${esc(S.title)}</text>`;
+const typed=new Map();for(const ty of S.typing||[]){const tot=ty.ls.reduce((a,i)=>a+S.lines[i].length,0);let n=t<ty.t0?0:Math.floor(tot*clamp((t-ty.t0)/(ty.t1-ty.t0),0,1));for(const i of ty.ls){const k=Math.min(n,S.lines[i].length);typed.set(i,k);n-=k}}
+for(const h of S.hl||[])if(t>=h.t0&&t<h.t1)for(const i of h.ls)s+=`<rect x="${cx0+6}" y="${f(lineY(i)-lh*.72)}" width="${cx1-cx0-12}" height="${f(lh)}" fill="${h.bad?'rgba(255,107,107,.18)':'rgba(255,210,63,.2)'}"/>`;
+S.lines.forEach((ln,i)=>{const sh=(S.show||[]).find(x=>x.l===i);if(sh&&t<sh.t)return;let tx=ln;if(typed.has(i)){tx=ln.slice(0,typed.get(i));if(!tx)return}const col=/^\$/.test(ln)?'var(--acc)':/^#|^\(/.test(ln)?'var(--mute)':/^\^C|^Set |^String /.test(ln)?'var(--cf)':'var(--ink)';s+=`<text x="${cx0+12}" y="${f(lineY(i))}" style="font:${f(fz)}px var(--mono);fill:${col};white-space:pre" xml:space="preserve">${esc(tx)}</text>`});
+/* conveyor */
+const[bx0,by0,bx1,by1]=L.belt,bw=bx1-bx0;for(let k=0;k<6;k++){const x=bx0+((t*(nr?24:32)+k*(bw+40)/6)%(bw+40))-30;if(x>bx0-2&&x<bx1-30)s+=`<rect x="${f(x)}" y="${by0+(by1-by0)/2-11}" width="30" height="22" rx="2" fill="var(--deep)" stroke="var(--line)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M${f(x)},${by0+(by1-by0)/2}h30" stroke="var(--faint)"/>`}
+/* nodes */
+const readers=[[],[]],lanes=[];
+for(const n of S.nodes){const st=nodeAt(n,t);if(!st)continue;const[ny0,ny1]=L.slot[n.id],[nx0,nx1]=L.nx,dot=n.id==='b'?'var(--cf)':'var(--acc)',rowH=(ny1-ny0-(nr?60:68))/3;
+s+=`<rect class="pt" x="${nx0}" y="${ny0}" width="${nx1-nx0}" height="${ny1-ny0}" rx="12"${st.run?'':' style="opacity:.45"'}/><circle cx="${nx0+18}" cy="${ny0+(nr?fs*1.3:26)}" r="6" fill="${dot}"/><text class="tg" x="${nx0+32}" y="${f(ny0+(nr?fs*1.3:26))}" style="font-size:${nr?f(fs*.84):f(15*Math.min(L.k,1.15))}px;text-anchor:start">${esc(n.name)}</text><text class="lab" x="${nx1-14}" y="${f(ny0+(nr?fs*1.3:26)+4)}" font-size="${nr?f(fs*.66):f(11.5*L.k)}" text-anchor="end" style="fill:${st.run?'var(--cf)':'#ffb0b0'}">${st.run?(st.restart?'restarted':'running'):'stopped: values gone'}</text>`;
+KEYS.forEach(([k,nm,ty],i)=>{const ry=ny0+(nr?60:68)+rowH*i+rowH*.35,vx0=nx0+(nr?168:192),vx1=nx1-(nr?10:14),fl=(n.fly||[]).find(x=>x.k===k&&!st.restart);let v=st.run?st.vals[k]:null,o=st.run?st.org[k]:'',hot=false;
+for(const c of n.set||[])if(st.run&&!st.restart&&t>=c.t&&c.k===k){v=c.v;o=c.o;hot=t-c.t<.8}
+if(fl&&t<fl.t+.5)v=null;if(fl&&t>=fl.t+.5&&t<fl.t+1.2)hot=true;if(st.restart&&t<st.since+.8)hot=true;
+s+=`<text class="tg" x="${nx0+14}" y="${f(ry-4)}" style="font-size:${nr?f(fs*.76):f(13.5*L.k)}px;text-anchor:start">${nm}</text><text class="lab" x="${nx0+14}" y="${f(ry+(nr?fs*.82:15*L.k))}" font-size="${nr?f(fs*.62):f(11*L.k)}">${ty}</text><rect x="${vx0}" y="${f(ry-17)}" width="${vx1-vx0}" height="28" rx="6" fill="var(--term)" stroke="${hot?'var(--acc)':'var(--faint)'}" stroke-width="${hot?2.2:1.2}" vector-effect="non-scaling-stroke"/>`;
+if(v!=null)s+=`<text class="tg" x="${f((vx0+vx1)/2)}" y="${f(ry-3)}" style="font-size:${nr?f(fs*.72):f(13.5*L.k)}px;fill:${hot?'var(--acc)':'var(--ink)'}">${esc(k==='s'?String(v):String(v))}</text><text class="lab" x="${f((vx0+vx1)/2)}" y="${f(ry+(nr?fs*1.04:11+13*L.k))}" font-size="${nr?f(fs*.58):f(10.5*L.k)}" text-anchor="middle"${o==='param set'?' style="fill:var(--acc)"':''}>${esc(o)}</text>`});
+for(const fl of[...(n.fly||[]),...(n.flyset||[])]){if(st.restart||t<fl.t||t>=fl.t+.5)continue;const i=KEYS.findIndex(x=>x[0]===fl.k),ry=ny0+(nr?60:68)+rowH*i+rowH*.35,u=(t-fl.t)/.5,sx=cx1-16,sy=lineY(fl.l)-lh*.3,tx=(nx0+(nr?168:192)+nx1-(nr?10:14))/2,v=fl.k==='f'&&n.set?n.set[0].v:n.vals[fl.k];s+=env(lerp(sx,tx,u),lerp(sy,ry-3,u),String(v),'acc',nr?fs*.62:11*L.k)}
+if(st.run){const dev=(()=>{let v=st.vals.d;for(const c of n.set||[])if(!st.restart&&t>=c.t&&c.k==='d')v=c.v;return v})(),fl=(n.fly||[]).find(x=>x.k==='d'),ready=st.restart||!fl||t>=fl.t+.5;if(ready){readers[dev===D1?1:0].push([n.name,dot]);
+let rates=n.rate||[{t:st.since,fps:st.vals.f}];if(st.restart)rates=[{t:st.since,fps:st.vals.f}];const ff=(n.fly||[]).find(x=>x.k==='f');const tStart=Math.max(st.since,ff&&!st.restart?ff.t+.5:st.since);lanes.push({ny0,ny1,rates,tStart,dot})}}}
+/* image lanes */
+for(const ln of lanes){const y=(ln.ny0+ln.ny1)/2-(nr?24:30),[lx0,lx1]=L.lane,V=L.V,cur=ln.rates.filter(r=>r.t<=t).pop()||ln.rates[0];s+=`<line x1="${lx0}" y1="${y+10}" x2="${lx1}" y2="${y+10}" stroke="var(--faint)" stroke-dasharray="3 5"/><text class="lab" x="${lx0}" y="${y-14}" font-size="${nr?f(fs*.62):f(12*L.k)}">images · ${cur.fps} FPS</text>`;
+const segs=ln.rates.map((r,i)=>[Math.max(r.t,ln.tStart),i+1<ln.rates.length?ln.rates[i+1].t:1e9,r.fps]);for(const[a,b,fps]of segs){const dt=10/fps;for(let te=a;te<Math.min(b,t);te+=dt){const x=lx0+(t-te)*V;if(x<lx1-24)s+=`<rect x="${f(x)}" y="${f(y)}" width="24" height="17" rx="2" fill="var(--term)" stroke="${ln.dot}" stroke-width="1.4" vector-effect="non-scaling-stroke"/><path d="M${f(x+3)},${f(y+14)}l6,-6l4,4l3,-3l5,5" fill="none" stroke="${ln.dot}" stroke-width="1" vector-effect="non-scaling-stroke"/>`}}}
+/* cameras */
+const labs=L.cams.map((c,i)=>{const r=readers[i];return r.length?(r.length>1?'two drivers on one camera!':'read by '+r[0][0]):'unused'}),kc=nr?1:clamp((2*(L.cams[1][0]-L.cams[0][0]-12)-labs.filter((l,i)=>readers[i].length===1).length*18)/((labs[0].length+labs[1].length)*11.5*.52),1,L.k);
+L.cams.forEach(([x,y],i)=>{const r=readers[i],two=r.length>1,[yl,dz]=devLab(L,y);s+=icon('usbcam',x,y,nr?1:1.1)+`<text class="lab" x="${x}" y="${f(yl)}" font-size="${f(dz)}" text-anchor="middle">${i?D1:D0}</text>`;
+const lab=labs[i],lz=nr?fs*.62:11.5*kc,ly=y-(nr?fs*1.1:22),dw=r.length===1?18:0,w=lab.length*lz*.52+dw;let cx=x+dw/2;if(!nr&&i===0&&cx-w/2<L.lane[0]-8)cx=L.lane[0]-8+w/2;s+=`<text class="lab" x="${f(cx)}" y="${f(ly)}" font-size="${f(lz)}" text-anchor="middle" style="fill:${two?'#ffb0b0':r.length?'var(--ink)':'var(--mute)'}">${esc(lab)}</text>`;if(r.length===1)s+=`<circle cx="${f(cx-lab.length*lz*.26-9)}" cy="${f(ly-lz*.33)}" r="${nr?4:5}" fill="${r[0][1]}"/>`});
+if(S.q!=null&&t>=S.q){const[x,y]=L.cams[1];s+=`<g transform="translate(${f(x+(nr?36:42))} ${f(y-(nr?34:40))})"><circle r="${nr?13:15}" fill="var(--bad)"/><text x="0" y="${nr?5:6}" text-anchor="middle" style="font:700 ${nr?16:18}px Barlow,sans-serif;fill:#0b2a63">?</text></g>`}
+this.d.innerHTML=s};
+$('#hsteps').innerHTML=HS.map((h,i)=>`<button class="btn" type="button" data-h="${i}" aria-pressed="${i===0}">${i+1} · ${h.name}</button>`).join('');
+const hCap=()=>{$('#hcap').textContent=HC[H.st]};
+seg2($('#hsteps'),'data-h',v=>{H.st=+v;H.s0=T;paint(H);hCap()});hCap();
+
+/* declare, get, use: number_publisher with -p */
+const NPPY=SRC.np_py,NPC=SRC.np_cpp;
+$('#npcode').innerHTML=codeHTML(NPPY,'py');
+const CBL=[LN(NPPY,'from rclpy.parameter import Parameter'),LN(NPPY,'add_post_set_parameters_callback'),...LR(NPPY,'def parameters_callback','self.number_ = param.value')];
+for(const n of CBL)$(`#npcode .l[data-n="${n}"]`).classList.add('dm');
+const L_DECL=[LN(NPPY,'declare_parameter("number"'),LN(NPPY,'declare_parameter("publish_period"')],L_GET=[LN(NPPY,'self.number_ = self.get_parameter'),LN(NPPY,'self.timer_period_ =')],L_USE=[LN(NPPY,'self.number_timer_ ='),LN(NPPY,'msg.data = self.number_')];
+const DT={1:null,2:null},DTT={1:Term($('#dt1'),60),2:Term($('#dt2'),60)},DTE=Term($('#dte'),80);
+function dArgs(){const nm=$('#dnode').value,nu=$('#dnum').value.trim(),pe=$('#dper').value.trim(),a=[];if(nm)a.push('-r __node:='+nm);if(nu)a.push('-p number:='+nu);if(pe)a.push('-p publish_period:='+pe);return{nm:nm||NP,nu,pe,cmd:'$ ros2 run my_py_pkg number_publisher'+(a.length?' --ros-args '+a.join(' '):'')}}
+const dCap=t=>{$('#dcap').textContent=t};
+function dUI(){$('#dcmd').textContent=dArgs().cmd;for(const k of[1,2]){$('#drun'+k).disabled=!!DT[k];$('#dk'+k).disabled=!DT[k]}}
+function dStop(k,quiet){const r=DT[k];if(!r)return;clearInterval(r.iv);DT[k]=null;if(!quiet)DTT[k].push(['d','^C'],['p','$ ']);dUI()}
+function dRun(k,a=dArgs()){if(DT[k])return;const other=DT[k===1?2:1],el=$('#npcode');
+if(other&&other.name===a.nm){dCap(`A node named ${a.nm} already runs in the other terminal. Two nodes shouldn't share a name: rename this one with -r __node:=…`);return}
+DTT[k].set([['p',a.cmd]]);
+if(a.nu){const[ty]=ptype(a.nu);if(ty!=='INTEGER'){DTT[k].push(...typeErr('number',a.nu,ty,'INTEGER'));mark(el,[L_DECL[0]],'bd');dCap(`number was declared with the integer 2, so it's an integer parameter. ${a.nu} reads as ${ty==='DOUBLE'?'a float':ty==='BOOL'?'a boolean':'a string'}, and the node stops at start.`);DTT[k].push(['p','$ ']);return}}
+if(a.pe){const[ty]=ptype(a.pe);if(ty!=='DOUBLE'){DTT[k].push(...typeErr('publish_period',a.pe,ty,'DOUBLE'));mark(el,[L_DECL[1]],'bd');dCap(ty==='INTEGER'?`publish_period was declared with 1.0, a float. ${a.pe} reads as an integer, so the node refuses it: write ${a.pe}.0.`:`publish_period expects a float, and ${a.pe} isn't one.`);DTT[k].push(['p','$ ']);return}}
+const num=a.nu?parseInt(a.nu,10):2,per=a.pe?parseFloat(a.pe):1;if(per<.1||per>5){dCap('This page keeps publish_period between 0.1 and 5 seconds.');DTT[k].push(['d','(not started: choose a period from 0.1 to 5 s)'],['p','$ ']);return}
+DTT[k].push(info(a.nm,'Number publisher has been started.'));mark(el,[...L_DECL,...L_GET,L_USE[0]]);setTimeout(()=>mark(el,[]),1600);
+const r={name:a.nm,num,per};r.iv=setInterval(()=>{DTE.push(['',`data: ${r.num}`],['d','---'])},per*1000);DT[k]=r;dUI();
+const parts=[];parts.push(a.nu?`number ${num}`:'number 2 (default)');parts.push(a.pe?`publish_period ${fmtD(per)}`:'publish_period 1.0 (default)');dCap(`${a.nm} runs with ${parts.join(' and ')}: data ${num} every ${fmtD(per)} s on /number.`+(DT[1]&&DT[2]?' Two nodes from the same code, publishing on the same topic.':''))}
+for(const k of[1,2]){$('#drun'+k).addEventListener('click',()=>dRun(k));$('#dk'+k).addEventListener('click',()=>{dStop(k);dCap('Stopped.')})}
+for(const i of['#dnode','#dnum','#dper'])$(i).addEventListener('input',dUI);
+const setB=(nm,nu,pe)=>{$('#dnode').value=nm;$('#dnum').value=nu;$('#dper').value=pe;dUI()};
+const freeT=()=>!DT[1]?1:!DT[2]?2:0;
+for(const b of $$('[data-dp]'))b.addEventListener('click',()=>{const p=b.dataset.dp;
+if(p==='2'){dStop(1,1);dStop(2,1);setB('num_pub1','3','0.5');dRun(1);setB('num_pub2','4','1.0');dRun(2);return}
+const v={b:['','3','0.5'],f:['','3.14',''],i:['','','1']}[p];dStop(1,1);dStop(2,1);DTT[2].set([['p','$ ']]);setB(...v);dRun(1)});
+DTT[1].set([['p','$ ']]);DTT[2].set([['p','$ ']]);DTE.set([['p','$ ros2 topic echo /number']]);dUI();dCap('Build a command, or try a preset.');
+
+/* c++: side by side */
+$('#cpy').innerHTML=codeHTML(NPPY,'py');$('#ccp').innerHTML=codeHTML(NPC,'cpp');
+const CH=[['decl','Declare',L_DECL,[LN(NPC,'declare_parameter("number"'),LN(NPC,'declare_parameter("publish_period"')],'The same method, name and default. In C++ too, the default sets the type: 2 makes an integer, 1.0 a double.'],
+['get','Get the value',L_GET,[LN(NPC,'number_ = this->get_parameter'),LN(NPC,'double timer_period =')],'Python reads .value, whatever the type. C++ calls the method that matches it: as_int() for number, as_double() for publish_period.'],
+['use','Use it',[L_USE[1],L_USE[0]],[LN(NPC,'msg.data = number_'),...LR(NPC,'number_timer_ = this->create_wall_timer','std::bind(&NumberPublisherNode::publishNumber')],'The number goes in each message, the period into the timer. C++ wraps the period in a std::chrono::duration<double> for create_wall_timer().'],
+['attr','Attributes',[L_GET[0],L_GET[1]],[LN(NPC,'int number_;'),LN(NPC,'PostSetParametersCallbackHandle::SharedPtr')],'Python creates its attributes by assigning them. C++ declares them at the end of the class, the callback handle included; the period is only a local variable here.'],
+['reg','Register the callback',[LN(NPPY,'from rclpy.parameter import Parameter'),LN(NPPY,'add_post_set_parameters_callback')],[...LR(NPC,'param_callback_handle_ = this->add_post_set_parameters_callback','std::bind(&NumberPublisherNode::parametersCallback'),LN(NPC,'PostSetParametersCallbackHandle::SharedPtr')],'Both register a post-set callback in the constructor. C++ keeps the handle it returns in an attribute: the callback stays registered only as long as the handle lives.'],
+['cb','The callback',LR(NPPY,'def parameters_callback','self.number_ = param.value'),LR(NPC,'void parametersCallback','number_ = param.as_int();'),'For each changed parameter, check the name and copy the value: param.name and param.value in Python, get_name() and as_int() in C++.']];
+$('#cmpc').innerHTML=CH.map(([k,l])=>`<button class="btn" type="button" data-m="${k}" aria-pressed="false">${l}</button>`).join('');$('#cmpcap').textContent='Pick an idea to light it up in both files.';
+seg2($('#cmpc'),'data-m',k=>{const r=CH.find(x=>x[0]===k);mark($('#cpy'),r[2]);mark($('#ccp'),r[3]);$('#cmpcap').textContent=r[4]});
+
+/* yaml: which section a node loads */
+const YT=Term($('#yt'),40);let ySecs=[];
+function yLines(){const first=$('#yname').value;return[first+':','  ros__parameters:','    number: 7','    publish_period: 0.8','','/num_pub1:','  ros__parameters:','    number: 3','    publish_period: 0.5','','/num_pub2:','  ros__parameters:','    number: 4','    publish_period: 1.0']}
+function yRender(){const ls=yLines();$('#ycode').innerHTML=codeHTML(ls,'yaml');ySecs=[{name:ls[0].slice(0,-1),l:[1,2,3,4],v:[7,.8]},{name:'/num_pub1',l:[6,7,8,9],v:[3,.5]},{name:'/num_pub2',l:[11,12,13,14],v:[4,1]}]}
+function yRun(nm){const node=nm||NP,abs='/'+node,sec=ySecs.find(s=>s.name===abs||s.name===node);YT.set([['p',`$ ros2 run my_py_pkg number_publisher --ros-args${nm?' -r __node:='+nm:''} --params-file ~/number_params.yaml`],info(node,'Number publisher has been started.')]);
+const v=sec?sec.v:[2,1];YT.push(['p',`$ ros2 param get /${node} number`],['',`Integer value is: ${v[0]}`],['p',`$ ros2 param get /${node} publish_period`],['',`Double value is: ${fmtD(v[1])}`]);mark($('#ycode'),sec?sec.l:[]);
+const first=$('#yname').value;let msg;if(sec&&sec.name===node)msg=`Without the leading slash, ros2 run still matched ${node} and loaded its section: number ${v[0]}, publish_period ${fmtD(v[1])}. The book keeps the slash anyway, since other commands may not match it.`;
+else if(sec)msg=`${node} found the section under its name: number ${v[0]}, publish_period ${fmtD(v[1])}. The other sections are ignored.`;
+else if(node===NP&&first==='/number_pub')msg='The first section is named /number_pub, not /number_publisher: nothing matches, so the node runs on its defaults, 2 and 1.0. No error, no warning.';
+else msg=`The file has no section for /${node}, so the node runs on its defaults, 2 and 1.0, without a word.`;$('#yres').textContent=msg}
+$('#yname').addEventListener('change',()=>{yRender();YT.set([['p','$ ']]);$('#yres').textContent='Pick a node: the section it loads lights up.'});
+for(const b of $$('[data-yr]'))b.addEventListener('click',()=>yRun(b.dataset.yr));yRender();YT.set([['p','$ ']]);
+
+/* tools lab: ros2 param on a running number_publisher */
+const TN={run:false,cb:false,echo:false,iv:0,p:{number:2,publish_period:1,start_type_description_service:true,use_sim_time:false},a:{number_:2,timer_period_:1}};
+const TNT=Term($('#tnt'),60),TET=Term($('#tet'),80),TL4=Term($('#tl4'),200);
+const PT={number:'INTEGER',publish_period:'DOUBLE',use_sim_time:'BOOL',start_type_description_service:'BOOL'};
+const pShow=(k,v)=>PT[k]==='BOOL'?(v?'True':'False'):PT[k]==='DOUBLE'?fmtD(v):String(v);
+const yShow=(k,v)=>PT[k]==='BOOL'?(v?'true':'false'):PT[k]==='DOUBLE'?fmtD(v):String(v);
+const tlCap=t=>{$('#tlcap').textContent=t};
+function tTick(){clearInterval(TN.iv);if(!TN.run||TN.p.use_sim_time)return;TN.iv=setInterval(()=>{if(TN.echo)TET.push(['',`data: ${TN.a.number_}`],['d','---'])},TN.a.timer_period_*1000)}
+function tUI(){$('#tnr').textContent=TN.run?'Ctrl+C':'Run';$('#ter').textContent=TN.echo?'Ctrl+C':'Run';$('#tcb').disabled=TN.run;paint(TF)}
+function tApply(k,v){TN.p[k]=v;if(TN.cb&&k==='number')TN.a.number_=v;if(k==='use_sim_time')tTick()}
+function tState(){const n=TN.p.number,a=TN.a.number_;if(!TN.run)return tlCap('Start number_publisher, and the echo in Terminal 2.');
+if(TN.p.use_sim_time)return tlCap('use_sim_time is now true: the node\'s clock waits for a simulator\'s /clock topic. Nothing publishes it, so time stands still and the timer never fires.');
+if(n!==a)return tlCap(`The parameter number is ${n}, but the code still publishes ${a}: nothing copies the new value into self.number_. That's the job of a parameter callback.`);
+if(TN.p.publish_period!==TN.a.timer_period_)return tlCap(`publish_period is ${fmtD(TN.p.publish_period)} now, but the timer still runs every ${fmtD(TN.a.timer_period_)} s: the book's callback only handles number, and the timer was created at start.`);
+tlCap(TN.cb?'The callback copies each new number into self.number_, so the echo follows. Try ros2 param set, load, or the service call.':'Parameter and code agree, for now. Change number with ros2 param set and watch the echo.')}
+$('#tnr').addEventListener('click',()=>{if(TN.run){TN.run=false;clearInterval(TN.iv);TNT.push(['d','^C'],['p','$ '])}else{TN.run=true;TN.cb=$('#tcb').checked;TN.p={number:2,publish_period:1,start_type_description_service:true,use_sim_time:false};TN.a={number_:2,timer_period_:1};TNT.set([['p','$ ros2 run my_py_pkg number_publisher'+(TN.cb?'   # with the callback':'   # no callback')],info(NP,'Number publisher has been started.')]);tTick()}tUI();tState()});
+$('#ter').addEventListener('click',()=>{TN.echo=!TN.echo;if(TN.echo)TET.set([['p','$ ros2 topic echo /number']]);else TET.push(['d','^C'],['p','$ ']);tUI()});
+const nf=()=>{TL4.push(['e','Node not found']);return true},cmd=c=>TL4.push(['p','$ '+c]);
+$('#tpl').addEventListener('click',()=>{cmd('ros2 param list');if(TN.run)TL4.push(['',`/${NP}:`],...['number','publish_period','start_type_description_service','use_sim_time'].map(x=>['','  '+x]))});
+$('#tpg').addEventListener('click',()=>{const k=$('#tpp').value;cmd(`ros2 param get /${NP} ${k}`);if(!TN.run)return nf();const lb={INTEGER:'Integer value is:',DOUBLE:'Double value is:',BOOL:'Boolean value is:'}[PT[k]];TL4.push(['',`${lb} ${pShow(k,TN.p[k])}`])});
+$('#tpd').addEventListener('click',()=>{cmd(`ros2 param dump /${NP}`);if(!TN.run)return nf();TL4.push(['',`/${NP}:`],['','  ros__parameters:'],...['number','publish_period','start_type_description_service','use_sim_time'].map(k=>['',`    ${k}: ${yShow(k,TN.p[k])}`]))});
+$('#tps').addEventListener('click',()=>{const k=$('#tpp').value,raw=$('#tpv').value.trim();if(!raw)return;cmd(`ros2 param set /${NP} ${k} ${raw}`);if(!TN.run)return nf();const[ty,v]=ptype(raw);
+if(ty!==PT[k]){TL4.push(['e',`Setting parameter failed: Wrong parameter type, expected 'Type.${PT[k]}' got 'Type.${ty}'`]);tlCap(`${k} is ${PT[k]==='INTEGER'?'an integer':PT[k]==='DOUBLE'?'a float':'a boolean'} parameter, and ${raw} reads as ${ty==='INTEGER'?'an integer':ty==='DOUBLE'?'a float':ty==='BOOL'?'a boolean':'a string'}: refused.${PT[k]==='DOUBLE'&&ty==='INTEGER'?` Write ${raw}.0.`:''}`);return}
+TL4.push(['','Set parameter successful']);tApply(k,v);paint(TF);tState()});
+$('#tpld').addEventListener('click',()=>{cmd(`ros2 param load /${NP} ~/number_params.yaml`);if(!TN.run)return nf();TL4.push(['','Set parameter number successful'],['','Set parameter publish_period successful']);tApply('number',7);tApply('publish_period',.8);paint(TF);tState()});
+$('#tsl').addEventListener('click',()=>{cmd('ros2 service list');if(TN.run)TL4.push(...['describe_parameters','get_parameter_types','get_parameters','get_type_description','list_parameters','set_parameters','set_parameters_atomically'].map(x=>['',`/${NP}/${x}`]))});
+$('#tst').addEventListener('click',()=>{cmd(`ros2 service type /${NP}/set_parameters`);if(TN.run)TL4.push(['','rcl_interfaces/srv/SetParameters'])});
+$('#tsc').addEventListener('click',()=>{const raw=$('#tpv').value.trim(),[ty,v]=ptype(raw);if(ty!=='INTEGER'){tlCap('type: 2 means an integer: put an integer in the Value box for the service call.');return}
+cmd(`ros2 service call /${NP}/set_parameters rcl_interfaces/srv/SetParameters "{parameters: [{name: 'number', value: {type: 2, integer_value: ${v}}}]}"`);if(!TN.run){TL4.push(['','waiting for service to become available...']);return}
+TL4.push(['','waiting for service to become available...'],['',`requester: making request: rcl_interfaces.srv.SetParameters_Request(parameters=[rcl_interfaces.msg.Parameter(name='number', value=rcl_interfaces.msg.ParameterValue(type=2, bool_value=False, integer_value=${v}, double_value=0.0, string_value='', byte_array_value=[], bool_array_value=[], integer_array_value=[], double_array_value=[], string_array_value=[]))])`],['',''],['','response:'],['',"rcl_interfaces.srv.SetParameters_Response(results=[rcl_interfaces.msg.SetParametersResult(successful=True, reason='')])"]);tApply('number',v);paint(TF);tState()});
+$('#tis').addEventListener('click',()=>{cmd('ros2 interface show rcl_interfaces/msg/ParameterType');TL4.push(...['NOT_SET=0','BOOL=1','INTEGER=2','DOUBLE=3','STRING=4','BYTE_ARRAY=5','BOOL_ARRAY=6','INTEGER_ARRAY=7','DOUBLE_ARRAY=8','STRING_ARRAY=9'].map(x=>['','uint8 PARAMETER_'+x]))});
+const TF=nrFig($('#tlfig'),0,[440,210],[340,250]);
+TF.tick=function(T){if(!this.d)return;const nr=this.nr,W=nr?340:440,bw=nr?118:150,xl=nr?10:16,xr=W-(nr?10:16)-bw,rows=[['number','self.number_',TN.p.number,TN.a.number_,v=>String(v)],['publish_period','timer period',TN.p.publish_period,TN.a.timer_period_,v=>fmtD(v)+(nr?'':' s')]],y0=nr?46:40,dy=nr?100:84;
+let s=`<text class="lab" x="${xl+bw/2}" y="${nr?18:20}" font-size="12" text-anchor="middle">the parameters</text><text class="lab" x="${xr+bw/2}" y="${nr?18:20}" font-size="12" text-anchor="middle">what the code uses</text>`;
+rows.forEach(([pn,an,pv,av,fm],i)=>{const y=y0+i*dy,same=pv===av,live=TN.run&&TN.cb&&i===0;s+=`<rect class="pt" x="${xl}" y="${y}" width="${bw}" height="52" rx="8"${TN.run?'':' opacity=".45"'}/><text class="tg" x="${xl+bw/2}" y="${y+17}" style="font-size:11px">${pn}</text><text class="tg" x="${xl+bw/2}" y="${y+37}" style="font-size:15px;fill:var(--acc)">${TN.run?fm(pv):'–'}</text>`+`<rect class="pt" x="${xr}" y="${y}" width="${bw}" height="52" rx="8"${TN.run?'':' opacity=".45"'}/><text class="tg" x="${xr+bw/2}" y="${y+17}" style="font-size:11px">${an}</text><text class="tg" x="${xr+bw/2}" y="${y+37}" style="font-size:15px;fill:${TN.run&&!same?'#ffb0b0':'var(--cf)'}">${TN.run?fm(av):'–'}</text>`;
+const ax0=xl+bw+6,ax1=xr-6,ym=y+26;if(live)s+=arrow([ax0,ym,ax1,ym],7)+`<text class="lab" x="${(ax0+ax1)/2}" y="${ym-8}" font-size="11" text-anchor="middle" style="fill:var(--cf)">callback</text>`+`<circle class="cy" cx="${f(lerp(ax0,ax1,((T/1.4)%1+1)%1))}" cy="${ym}" r="4"/>`;
+else s+=`<line x1="${ax0}" y1="${ym}" x2="${ax1}" y2="${ym}" stroke="${TN.run&&!same?'var(--bad)':'var(--faint)'}" stroke-dasharray="4 5" vector-effect="non-scaling-stroke"/><text class="lab" x="${(ax0+ax1)/2}" y="${ym-8}" font-size="11" text-anchor="middle"${TN.run&&!same?' style="fill:#ffb0b0"':''}>${TN.run?(same?'same value':'out of sync'):''}</text>`});
+this.d.innerHTML=s};
+TNT.set([['p','$ ']]);TET.set([['p','$ ']]);TL4.set([['p','$ ']]);tState();
+
+/* parameter callback: the chain of a set request */
+const CB={st:0,t0:0,v:3,ok:true,on:true,old:2,cur:2,seq:0};
+const CBF=nrFig($('#cbfig'),0,[440,330],[340,400]);
+const CBS=['ros2 param set /number_publisher number N','service /number_publisher/set_parameters','declared? right type?','parameter stored: number = N','post-set callback: self.number_ = N','publish_number(): data: N'];
+CBF.tick=function(T){if(!this.d)return;const nr=this.nr,W=nr?340:440,bw=W-(nr?20:40),x0=(W-bw)/2,bh=nr?40:36,gap=nr?24:18,y0=10,st=CB.st,a=playing?clamp((performance.now()-CB.t0)/1000,0,9):9;let s='';
+CBS.forEach((tx0,i)=>{const y=y0+i*(bh+gap),reached=st>0&&a>=i*.55,fail=!CB.ok&&i>=3,skip=CB.ok&&!CB.on&&i===4,hot=st>0&&a>=i*.55&&a<(i+1)*.55;
+let tx=tx0.replace('N',String(CB.v));if(i===5)tx=`publish_number(): data: ${CB.ok&&CB.on&&st>0&&a>=5*.55?CB.v:CB.cur}`;if(skip)tx=`no callback: self.number_ stays ${CB.cur}`;if(i===2&&st>0&&!CB.ok&&a>=2*.55)tx=nr?`refused: expected INTEGER, got ${CB.ty}`:`refused: ${CB.why}`;
+const col=fail&&reached?'var(--faint)':i===2&&!CB.ok&&reached?'var(--bad)':skip&&reached?'var(--bad)':reached?(hot?'var(--acc)':'var(--line)'):'var(--faint)';
+s+=`<rect x="${x0}" y="${y}" width="${bw}" height="${bh}" rx="8" fill="var(--deep)" stroke="${col}" stroke-width="${hot?2.2:1.4}" vector-effect="non-scaling-stroke"${fail&&reached?' opacity=".4"':''}/><text class="tg" x="${W/2}" y="${y+bh/2}" style="font-size:${nr?11:12}px;fill:${i===2&&!CB.ok&&reached||skip&&reached?'#ffb0b0':'var(--ink)'}">${esc(tx)}</text>`;
+if(i<CBS.length-1)s+=arrow([W/2,y+bh+2,W/2,y+bh+gap-2],6)});
+if(st>0&&playing){const k=Math.floor(a/.55),u=(a%.55)/.55,lim=!CB.ok?2:!CB.on?4:5;if(k<lim){const y=y0+k*(bh+gap)+bh+2+u*(gap-4);s+=`<circle class="pk" cx="${W/2}" cy="${f(y)}" r="5"/>`}}
+this.d.innerHTML=s};
+$('#cbpy').innerHTML=codeHTML(['from rclpy.parameter import Parameter','…','# in the constructor','self.add_post_set_parameters_callback(self.parameters_callback)','…','def parameters_callback(self, params: list[Parameter]):','    for param in params:','        if param.name == "number":','            self.number_ = param.value'],'py');
+$('#cbcpp').innerHTML=codeHTML(['// in the constructor','param_callback_handle_ = this->add_post_set_parameters_callback(','    std::bind(&NumberPublisherNode::parametersCallback, this, _1));','…','void parametersCallback(const std::vector<rclcpp::Parameter> & parameters)','{','    for (const auto &param: parameters) {','        if (param.get_name() == "number") {','            number_ = param.as_int();','        }','    }','}','…','PostSetParametersCallbackHandle::SharedPtr param_callback_handle_;'],'cpp');
+const cbCap=t=>{$('#cbcap').textContent=t};
+$('#cbon').addEventListener('change',e=>{CB.on=e.target.checked;CB.st=0;CB.cur=2;paint(CBF);cbCap(CB.on?'Callback registered. Send a value.':'No callback: send a value and see where the chain stops.')});
+$('#cbgo').addEventListener('click',()=>{const raw=$('#cbv').value.trim();if(!raw)return;const[ty,v]=ptype(raw),id=++CB.seq;CB.ok=ty==='INTEGER';CB.ty=ty;CB.why=`expected 'Type.INTEGER' got 'Type.${ty}'`;CB.v=CB.ok?v:raw;CB.st=1;CB.t0=performance.now();paint(CBF);mark($('#cbpy'),[]);mark($('#cbcpp'),[]);
+setTimeout(()=>{if(id!==CB.seq)return;if(!CB.ok){cbCap(`Refused before anything is stored: ${raw} isn't an integer. ros2 param set prints "Setting parameter failed: Wrong parameter type, ${CB.why}".`);return}
+if(CB.on){mark($('#cbpy'),[6,7,8,9]);mark($('#cbcpp'),[5,6,7,8,9]);CB.cur=v;cbCap(`Stored, then the post-set callback copied ${v} into self.number_: the next message carries ${v}.`)}else cbCap(`Stored: ros2 param get now says ${v}. But with no callback, self.number_ keeps ${CB.cur}, and that's what keeps being published.`)},playing?2400:0)});
+cbCap('Send a value through the chain, with and without the callback.');
+
+/* challenge: the configurable turtle */
+const TCPY=SRC.tc_py;$('#ccode').innerHTML=codeHTML(TCPY,'py');
+const C_DECL=LR(TCPY,'self.declare_parameter("color_1"','self.turtle_velocity_ = self.get_parameter'),C_VEL=LR(TCPY,'if pose.x < 5.5:','cmd.angular.z = self.turtle_velocity_ * 2.0'),C_C1=LR(TCPY,'if pose.x > 5.5 and self.previous_x_ <= 5.5:','self.call_set_pen(self.color_1_[0]'),C_C2=LR(TCPY,'elif pose.x <= 5.5 and self.previous_x_ > 5.5:','self.call_set_pen(self.color_2_[0]');
+const hex2=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const CC={mode:'p',sim:false,ctl:false,c1:[0,0,0],c2:[255,255,255],v:1.5,pen:[179,184,255],prev:0,t:null,p:{}};
+const CT=Term($('#ct'),60),CT3=Term($('#ct3'),20);
+function cIn(){return{c1:hex2($('#c1').value),c2:hex2($('#c2').value),raw:$('#cv').value.trim()}}
+function cCmd(){const{c1,c2,raw}=cIn(),yl=['/turtle_controller:','  ros__parameters:',`    color_1: [${c1.join(', ')}]`,`    color_2: [${c2.join(', ')}]`,`    turtle_velocity: ${raw}`];$('#cyaml').hidden=CC.mode!=='y';$('#cyaml').innerHTML='<span class="l" style="color:var(--acc)">~/turtle_params.yaml</span>'+codeHTML(yl,'yaml');
+return CC.mode==='y'?'$ ros2 run turtle_controller turtle_controller --ros-args --params-file ~/turtle_params.yaml':`$ ros2 run turtle_controller turtle_controller --ros-args -p color_1:=[${c1.join(',')}] -p color_2:=[${c2.join(',')}] -p turtle_velocity:=${raw}`}
+function cUI(){$('#ccmd').textContent=cCmd();$('#cts').innerHTML=CC.sim?'Ctrl+C (turtlesim)':'<code>ros2 run turtlesim turtlesim_node</code>';$('#ctc').textContent=CC.ctl?'Ctrl+C (controller)':'Run turtle_controller';$('#cps').disabled=!CC.ctl;paint(CS)}
+const ccap=t=>{$('#ccap').textContent=t};
+const WS=11.08889,MID=5.544445,wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<=-Math.PI)a+=2*Math.PI;return a};
+function turtle(x,y,s,rot){return`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})"><ellipse class="pt" cx="13" cy="0" rx="5" ry="4.2"/><ellipse class="pt" cx="-6" cy="-11" rx="3.6" ry="2.4" transform="rotate(-35 -6 -11)"/><ellipse class="pt" cx="-6" cy="11" rx="3.6" ry="2.4" transform="rotate(35 -6 11)"/><ellipse class="pt" cx="6" cy="-11" rx="3.6" ry="2.4" transform="rotate(35 6 -11)"/><ellipse class="pt" cx="6" cy="11" rx="3.6" ry="2.4" transform="rotate(-35 6 11)"/><path class="pt" d="M-12,0L-17,-2.5L-17,2.5Z"/><ellipse class="pt" cx="0" cy="0" rx="12" ry="10"/><path class="ln" d="M-4,-5H4L7,0L4,5H-4L-7,0Z"/></g>`}
+const cReset=()=>{CC.t={x:MID,y:MID,th:0,v:0,w:0,until:-1,pen:[]}};cReset();
+let chl=0;const cMark=(ns,ms=700)=>{mark($('#ccode'),ns);clearTimeout(chl);chl=setTimeout(()=>mark($('#ccode'),[]),ms)};
+const CS=dynFig($('#csim'),0);
+CS.step=function(T,dt){if(!CC.sim)return;const t=CC.t;if(CC.ctl){const v=CC.p.v,right=t.x>=5.5;t.v=right?2*v:v;t.w=right?2*v:v;t.until=T+1;
+if(t.x>5.5&&CC.prev<=5.5){CC.prev=t.x;CT.push(info('turtle_controller','Set color 1.'));cMark(C_C1);const c=CC.p.c1;setTimeout(()=>{CC.pen=c;CT.push(info('turtle_controller','Successfully changed pen color'))},60)}
+else if(t.x<=5.5&&CC.prev>5.5){CC.prev=t.x;CT.push(info('turtle_controller','Set color 2.'));cMark(C_C2);const c=CC.p.c2;setTimeout(()=>{CC.pen=c;CT.push(info('turtle_controller','Successfully changed pen color'))},60)}}
+if(T<t.until){t.th=wrapA(t.th+t.w*dt);const nx=clamp(t.x+t.v*Math.cos(t.th)*dt,0,WS),ny=clamp(t.y+t.v*Math.sin(t.th)*dt,0,WS);if(t.v){const col=CC.pen.join(',');if(!t.pen.length||t.pen[t.pen.length-1][2]!==col)t.pen.push([t.x,t.y,col]);t.pen.push([nx,ny,col]);if(t.pen.length>1800)t.pen.shift()}t.x=nx;t.y=ny}};
+CS.tick=function(T){if(!this.d)return;if(!CC.sim){this.d.innerHTML='<rect width="300" height="300" fill="#071f4d"/><text x="150" y="150" text-anchor="middle" dominant-baseline="central" style="font:500 26px Barlow,sans-serif;fill:var(--mute)">not running</text>';return}
+const X=x=>f(x/WS*300),Y=y=>f(300-y/WS*300),t=CC.t;let s=`<rect width="300" height="300" fill="rgb(69,86,255)"/><line x1="${X(5.5)}" y1="0" x2="${X(5.5)}" y2="300" stroke="#fff" stroke-opacity=".6" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><text x="${f(+X(5.5)+5)}" y="16" style="font:500 12px var(--mono);fill:#fff">x = 5.5</text>`;
+let run=[],col=null;const flush=()=>{if(run.length>1)s+=`<polyline points="${run.join(' ')}" fill="none" stroke="rgb(${col})" stroke-width="2.6"/>`};for(const p of t.pen){if(p[2]!==col){flush();run=run.length?[run[run.length-1]]:[];col=p[2]}run.push(X(p[0])+','+Y(p[1]))}flush();
+s+=turtle(+X(t.x),+Y(t.y),.95,-t.th*D);this.d.innerHTML=s;
+if(Math.floor(T*4)!==this.q){this.q=Math.floor(T*4);$('#cst').innerHTML=CC.ctl?`<span class="ok">left: ${fmtD(CC.p.v)}</span><span class="ok">right: ${fmtD(CC.p.v*2)}</span><span style="border-color:rgb(${CC.p.c1})">color_1 [${CC.p.c1}]</span><span style="border-color:rgb(${CC.p.c2})">color_2 [${CC.p.c2}]</span>`:'<span>no controller</span>'}};
+$('#cts').addEventListener('click',()=>{CC.sim=!CC.sim;cReset();CC.pen=[179,184,255];CC.prev=0;ccap(CC.sim?(CC.ctl?'Both running.':'turtlesim is up. Now the controller.'):'turtlesim stopped.');cUI()});
+$('#ctc').addEventListener('click',()=>{if(CC.ctl){CC.ctl=false;CT.push(['d','^C'],['p','$ ']);ccap('Controller stopped: change the values and run it again.');cUI();return}
+const{c1,c2,raw}=cIn(),[ty,v]=ptype(raw),cmd=cCmd();CT.set([['p',cmd]]);
+if(ty!=='DOUBLE'){CT.push(...typeErr('turtle_velocity',raw,ty,'DOUBLE'));CT.push(['p','$ ']);cMark(C_DECL,2400);ccap(ty==='INTEGER'?`turtle_velocity defaults to 1.0, a float, and ${raw} reads as an integer: write ${raw}.0.`:'turtle_velocity must be a float, like 1.5.');return}
+if(v<.2||v>3){ccap('This page keeps turtle_velocity between 0.2 and 3.');CT.push(['d','(not started: choose a velocity from 0.2 to 3.0)'],['p','$ ']);return}
+CC.p={c1,c2,v};CC.ctl=true;CC.prev=0;cMark(C_DECL,1800);CT3.set([['p','$ ']]);ccap(CC.sim?`Running with color_1 [${c1}], color_2 [${c2}] and turtle_velocity ${fmtD(v)}: ${fmtD(v)} on the left, ${fmtD(v*2)} on the right.`:'The controller waits for turtlesim\'s /turtle1/pose: start turtlesim.');cUI()});
+$('#cps').addEventListener('click',()=>{CT3.set([['p','$ ros2 param set /turtle_controller turtle_velocity 3.0'],['','Set parameter successful']]);ccap('The parameter is now 3.0, but the turtle keeps its speed: the challenge has no parameter callback, so the code never sees the change. Restart the controller to use a new value.')});
+for(const i of['#c1','#c2','#cv'])$(i).addEventListener('input',cUI);seg2($('#cmode'),'data-m',m=>{CC.mode=m;cUI()});
+CT.set([['p','$ ']]);CT3.set([['p','$ ']]);cUI();
+
+/* controls and the animation clock */
+const pbs=$$('.pausebtn');
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,TF,CBF,CS])add(g);
+tUI();setPlay(playing);
+function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(playing){T+=dt;for(const g of figs){try{if(typeof g.step==='function')g.step(T,dt);if(g.vis)g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 13 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--cf:#7fe0ff;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.stick{position:sticky;top:76px}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}.btn[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.btn code{font-size:.9em}
+select,input[type=text],input[type=number]{font:15px var(--mono);color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}select{font-family:Barlow,sans-serif;font-size:16px}input[type=number]{width:6.4em}input:disabled{opacity:.55}input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.ph{font-weight:600;margin:0 0 6px}.tl{font:600 14px Barlow,sans-serif;color:var(--mute);margin:0 0 4px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.row>label:not(.chk){display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+.term{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;margin:0;overflow-y:auto}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .w{color:#ffd9a0}.term .d{color:var(--mute)}.term .ok{color:var(--acc);font-weight:500}
+.code{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:8px 0;margin:0;overflow-x:auto;color:var(--ink)}.code .l{display:block;white-space:pre;padding:0 14px 0 46px;position:relative;min-height:1.6em;transition:background .2s}.code .l::before{content:attr(data-n);position:absolute;left:0;width:32px;text-align:right;color:rgba(188,203,238,.45)}
+.code .hl{background:rgba(255,210,63,.24);box-shadow:inset 3px 0 0 var(--acc)}.code .bd{background:rgba(255,107,107,.2);box-shadow:inset 3px 0 0 var(--bad)}.code .c{color:var(--mute);font-style:italic}.code .s{color:#ffe08a}.code .k{color:#a9c8ff}.code.nn .l{padding-left:14px}.code.nn .l::before{content:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips .btn{padding:0 14px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.stat span{font:500 13px var(--mono);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;color:var(--mute)}.stat .ok{border-color:var(--acc);color:var(--acc)}.stat .no{border-color:var(--bad);color:#ffb0b0}
+.card{border:1px solid var(--faint);border-radius:8px;padding:12px;background:rgba(7,31,77,.35)}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .fb{fill:var(--line)}svg .cy{fill:var(--cf)}
+svg .tb{fill:var(--term);stroke:var(--line);stroke-width:1.6;vector-effect:non-scaling-stroke}svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 13 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,460px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:21ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.herofig{margin-top:20px}
+#hcap{min-height:4.8em}
+.rules{display:grid;gap:8px 32px;margin:14px 0 0;padding-left:1.2em;max-width:none}
+@media(min-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.top h2{font-size:clamp(24px,2.6vw,30px);margin:34px 0 0}
+svg.v3{touch-action:pan-y;cursor:grab}
+.term .c{color:var(--cf)}
+.panel{border:1px solid var(--faint);border-radius:10px;background:var(--deep);padding:10px 12px}
+.panel h4{margin:0 0 6px;font:700 17px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.panel .chk{min-height:32px;font-size:14px}
+.fig{display:grid;gap:10px}
+.fig .row{margin:0}
+.codebox{max-height:420px;overflow:auto}
+.pair{display:grid;gap:10px}
+@media(min-width:620px){.pair{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pair .code{font-size:12.5px;margin:0}
+.rvp{font:500 13px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.rvp .k{color:var(--mute)}
+.rvp .e{color:#ffb0b0}
+.rvp .ok{color:var(--acc)}
+.tree{font:500 13px/1.6 var(--mono);white-space:pre;overflow-x:auto;margin:0;padding:10px 12px;background:var(--term);border:1px solid var(--faint);border-radius:10px;color:var(--ink)}
+.tree .n{color:var(--acc);font-weight:600}
+.tree .d{color:#a9c8ff}
+.tree .m{color:var(--mute)}
+.tree .x{color:#ffb0b0}
+.tbtn .btn{padding:0 12px;min-height:40px;font-size:14px}
+.chkgrid{display:flex;flex-wrap:wrap;gap:0 18px}
+.chkgrid .chk{flex:1 1 15em}
+.duo{display:grid;gap:10px}
+@media(min-width:560px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.duo .tl{margin:0 0 4px}
+.keys{display:grid;grid-template-columns:repeat(3,48px);gap:6px}
+.keys .btn{min-height:44px;padding:0;font:600 16px var(--mono)}
+.keys .btn[aria-pressed=true]{background:var(--cf);border-color:var(--cf);color:#0b2a63}
+.kpad{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center}
+.kpad .tl{margin:0}
+.readout{font:500 13px/1.6 var(--mono);color:var(--mute);margin:0}
+.readout b{color:var(--ink);font-weight:500}
+.readout .ok{color:var(--acc)}
+.readout .e{color:#ffb0b0}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>Put the robot in Gazebo, then drive it</h1>
+<p class="lede">Chapter 13 of <i>ROS 2 from Scratch</i> by Edouard Renard finishes the robot project with a simulation. Gazebo gets the robot's physics from two new tags in the URDF, spawns it next to <code>robot_state_publisher</code>, then moves its wheels and reports their state through plugins that a bridge connects to ROS 2. This page animates each step with the book's mobile robot. You can drop a box, check the inertia, break the URDF and drive the robot yourself.</p>
+</div>
+<div>
+<p class="ph">From an empty world to a robot you drive</p>
+<div class="chips" id="hsteps"></div>
+<div class="row"><button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button></div>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 640" role="img" aria-label="Commands and files on the left. On the right, a diagram of Gazebo and ROS 2 joined by ros_gz_bridge, above 3D views of Gazebo and RViz. Step by step: Gazebo on its own, dropping a box; the inertia and collision shapes checked in RViz; the robot spawned in Gazebo; the missing joint states; the two Gazebo systems and the bridge's three topics; and the robot driving in a circle in Gazebo and in RViz."></svg></div>
+<figcaption class="cap" id="hcap" aria-live="polite"></figcaption>
+<p class="cap" style="margin-top:4px">The robot is the book's mobile robot from Chapters 11 and 12. Commands, files and logs follow the book's <code>ch13</code> code, ROS 2 Jazzy and Gazebo Harmonic. Long lines are shortened with … to fit.</p>
+</figure>
+<h2>Chapter 13 in six points</h2>
+<ul class="rules">
+<li><b>Gazebo simulates, RViz shows.</b> Gazebo's physics engine handles gravity, friction and collisions. RViz only draws what gets published. With Gazebo standing in for the real robot, you keep RViz either way.</li>
+<li><b>Gazebo stands on its own.</b> It isn't part of ROS 2 and has its own topics. <code>ros_gz_sim</code> starts it and spawns robots, and <code>ros_gz_bridge</code> connects its topics to ROS 2 topics.</li>
+<li><b>Each physical link needs two more tags:</b> <code>&lt;inertial&gt;</code> (mass, origin, inertia matrix) and <code>&lt;collision&gt;</code> (a simple shape). Check both in RViz.</li>
+<li><b>Spawning takes three commands:</b> <code>robot_state_publisher</code> with the URDF, Gazebo, and <code>create -topic robot_description</code>. A <code>my_robot_bringup</code> package holds the launch file.</li>
+<li><b>Systems</b>, also called plugins, simulate the hardware. DiffDrive turns the wheels from a velocity command and publishes odometry. JointStatePublisher publishes the wheels' states.</li>
+<li><b>A YAML file configures the bridge</b> for three topics: <code>/cmd_vel</code> into Gazebo, and the joint states and the odom TF back out. Then you can drive the robot and watch it in RViz too.</li>
+</ul>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 10px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#gazebo">Gazebo vs RViz</a><a href="#urdf">Inertia and collision</a><a href="#spawn">Spawn</a><a href="#bringup">A bringup package</a><a href="#bridge">Systems, bridge, drive</a><a href="#recap">Recap</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="gazebo">
+<style>
+#gcap{min-height:4.8em}
+#gt{height:auto;max-height:260px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Gazebo simulates, RViz shows</h2>
+<p>RViz is a visualization tool. It draws the URDF, the TFs and the data from topics, which is great for checking your work, but it doesn't simulate anything. When RViz shows a TF, something else published it on <code>/tf</code>: RViz only subscribes and draws.</p>
+<p>Gazebo is a 3D simulator. Its physics engine gives a robot gravity, friction and its other physical properties, as if it were in the real world. Its control plugins can simulate the hardware too, and even publish the joint states and TFs. That opens up a lot: working on a robot that doesn't exist yet, testing extreme cases without breaking anything, building environments you can't visit every day, working from home.</p>
+<p>So the choice isn't Gazebo or RViz. It's Gazebo or the real robot, with RViz either way: real robot and RViz, or Gazebo and RViz. This chapter uses the second pair, and what RViz shows will mirror what happens in Gazebo.</p>
+<p class="cap">From here on, the book strongly recommends Ubuntu 24.04 on a dual boot. VirtualBox handles 3D simulation poorly. Some readers get by with VMware Workstation or WSL 2, but a dual boot will likely give you fewer bugs.</p>
+<h3>Gazebo on its own</h3>
+<p>The <code>ros-&lt;distro&gt;-desktop</code> install doesn't include everything for Gazebo. Install one more package, then source your environment. On Ubuntu 24.04 with Jazzy, this brings Gazebo Harmonic.</p>
+<pre class="code"><span class="l" data-n="$">sudo apt install ros-jazzy-ros-gz</span></pre>
+<p>Gazebo is a separate project from ROS 2. You could run it, even install it, without any ROS 2 package. Start it by itself first: <code>gz sim</code> opens a quick-start menu where Empty loads an empty world, or you can name a world file directly. Gazebo describes worlds in SDF files, a format quite close to URDF.</p>
+<pre class="code"><span class="l" data-n="$">gz sim empty.sdf</span></pre>
+<p>Time doesn't run yet: press play at the bottom left. The percentage at the bottom right is the real-time factor, a quick test of your computer. At 98%, the book's figure, 100 seconds of real time are 98 seconds in Gazebo. Then add a box from the shapes at the top, lift it along z with the translation tool, and let go. It falls, because Gazebo applies gravity to it. Try it on the right, and see what a paused simulation does.</p>
+<p class="cap">Gazebo can crash, even on a powerful computer. If Ctrl+C doesn't stop it, or it won't start again, look for leftover processes with <code>ps aux | grep gz</code> and stop each one with <code>kill -9 &lt;pid&gt;</code>. If nothing works, restart the computer.</p>
+<h3>Two separate worlds</h3>
+<p>Gazebo has topics and services too, but they aren't ROS 2's. <code>gz topic -l</code> lists plenty of them, <code>ros2 topic list</code> shows none of those, and <code>ros2 node list</code> shows no node at all. Starting Gazebo from a ROS 2 launch file gives the same result:</p>
+<pre class="code"><span class="l" data-n="$">ros2 launch ros_gz_sim gz_sim.launch.py gz_args:=empty.sdf</span></pre>
+<p>This <code>ros_gz_sim</code> launch file is handy, because your own launch file can include it. But Gazebo stays independent. To connect topics, or services, you need a bridge: <code>ros_gz_bridge</code>.</p>
+<p>The plan, which works for almost any robot: first give the URDF what Gazebo needs, then spawn the robot, then add plugins and bridge them to your ROS 2 application. That application stays the same, whether it runs a simulation or a real robot.</p>
+</div>
+<figure class="fig">
+<div><p class="tl">Start Gazebo with</p><div class="seg" id="gstart" style="margin:0"></div></div>
+<div class="sheet"><svg id="g3" class="v3" viewBox="0 0 460 300" role="img" aria-label="Gazebo's empty world in 3D, with a gray box on the ground plane. While the simulation runs, a lifted box falls back to the ground. While it's paused, it stays in the air."></svg></div>
+<div class="row"><button class="btn" type="button" id="gplay" aria-pressed="false">▶ Play</button><button class="btn" type="button" id="glift">Lift the box 1 m</button><button class="btn" type="button" id="greset">Reset</button></div>
+<p class="readout" id="gread" aria-live="polite"></p>
+<div><p class="tl">Terminal 2</p><div class="chips tbtn" id="gcmd" style="margin:0 0 6px"></div><div class="term" id="gt" aria-live="polite"></div></div>
+<p class="cap" id="gcap" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="urdf">
+<style>
+#acap{min-height:4.8em}
+.acode{font-size:12.5px;max-height:330px}
+#ams{display:grid;grid-template-columns:auto minmax(0,1fr) 4.4em;gap:8px;align-items:center;font:500 13px var(--mono)}
+#ams input{width:100%;accent-color:var(--acc)}
+#ams output{text-align:right;color:var(--acc)}
+#alinks .btn,#ashape .btn{padding:0 12px;min-height:40px;font-size:14px}
+</style>
+<div class="wrap two">
+<div>
+<h2>What Gazebo needs in the URDF</h2>
+<p>Spawn the robot as it is and Gazebo can't simulate it properly. The URDF lacks two things: inertial properties and collision properties. Each link that is a physical part gets an <code>&lt;inertial&gt;</code> tag and a <code>&lt;collision&gt;</code> tag. <code>base_footprint</code>, a virtual link, gets neither. You'll edit the URDF in <code>my_robot_description</code> and use its <code>display.launch.xml</code> to check the result in RViz.</p>
+<h3>Inertial: mass, origin, inertia matrix</h3>
+<p>An <code>&lt;inertial&gt;</code> tag holds three things: the mass in kg; an origin, in meters and radians; and the inertia tensor in kg·m². The tensor is a 3×3 matrix, but it's symmetric, so you give six values: <code>ixx</code>, <code>ixy</code>, <code>ixz</code>, <code>iyy</code>, <code>iyz</code> and <code>izz</code>. For a box, a cylinder or a sphere, only the three diagonal ones aren't zero. Computing the matrix is the hard part. CAD software such as SolidWorks can export these values. Without it, use the standard formulas, for example from Wikipedia's list of moments of inertia. There's no real robot to weigh, so the masses are picked to make sense: 5 kg for the base, 1 kg per wheel, 0.5 kg for the caster.</p>
+<p>The formulas go once into <code>common_properties.xacro</code>, as three macros you can reuse in any project: <code>box_inertia</code>, <code>cylinder_inertia</code> and <code>sphere_inertia</code>, each with an origin. Wikipedia names the box's sides w, d and h; the macro takes x, y and z instead, because that's what you have at hand when you call it. Design an interface for whoever calls it. One trick avoids mix-ups: each component uses the two other dimensions, so <code>ixx</code> uses y and z.</p>
+<pre class="code" style="white-space:pre;overflow-x:auto"><span class="l" data-n="1">&lt;xacro:macro name="box_inertia" params="m x y z o_xyz o_rpy"&gt;</span><span class="l" data-n="2">    &lt;inertial&gt;</span><span class="l" data-n="3">        &lt;mass value="${m}" /&gt;</span><span class="l" data-n="4">        &lt;origin xyz="${o_xyz}" rpy="${o_rpy}" /&gt;</span><span class="l" data-n="5">        &lt;inertia ixx="${(m/12) * (z*z + y*y)}" ixy="0" ixz="0"</span><span class="l" data-n="6">                 iyy="${(m/12) * (x*x + z*z)}" iyz="0"</span><span class="l" data-n="7">                 izz="${(m/12) * (x*x + y*y)}" /&gt;</span><span class="l" data-n="8">    &lt;/inertial&gt;</span><span class="l" data-n="9">&lt;/xacro:macro&gt;</span></pre>
+<p>The cylinder uses its radius and length, and the sphere only its radius. Then, in <code>mobile_base.xacro</code>, call the matching macro inside each link, after <code>&lt;visual&gt;</code> and never inside it. (One list in the book calls this file <code>mobile_robot.xacro</code>; it's <code>mobile_base.xacro</code>.) A macro can be called inside another macro, so one call in <code>wheel_link</code> covers both wheels. For the origin, use the same values as the visual: <code>0 0 ${base_height / 2.0}</code> for the base. The wheels take <code>rpy="${pi / 2.0} 0 0"</code>, because the cylinder formula assumes the axis is z and the wheels' visual is turned 90° around x.</p>
+<h3>Check the inertia in RViz</h3>
+<p>Build, source, then <code>ros2 launch my_robot_description display.launch.xml</code>. In RobotModel, uncheck Visual Enabled, open Mass Properties and check Inertia. Each link gets a red box. It's the box of uniform density with the same inertia, so for the base it's the base itself. A wheel gets a square 0.17 m wide and 0.05 m thick, standing upright like the wheel. A box in the wrong place, or lying flat, means a wrong origin. Try both mistakes on the right.</p>
+<h3>Collision: a simple shape</h3>
+<p>The visual is only something to look at, in RViz or Gazebo. To compute contacts with the ground, between parts, with other robots or with a wall, Gazebo needs a <code>&lt;collision&gt;</code> tag. Without one, the robot falls through the ground and keeps falling. With one, it lands, and it bumps into a wall instead of going through it.</p>
+<p>A collision has a <code>&lt;geometry&gt;</code> and an <code>&lt;origin&gt;</code>, like a visual, but use a simpler shape when you can: the more complex the shape, the more computing power each contact costs, and the slower the simulation. A light STL or Collada file can replace a heavy mesh. A box, a cylinder or a sphere works when the part is close to one. To see how real robots do it, look up a robot's <code>_description</code> package on GitHub, for example TurtleBot 3, and read its collision tags.</p>
+<p>The base is already a box, so copy its visual, minus the material. The caster touches the floor, so it keeps its sphere rather than a box, which would add friction. The wheels are the special case. A box would make square wheels. A cylinder touches the floor along a line and can add unwanted friction later. A sphere touches it at one point. The book admits this is a Gazebo hack, learned the hard way, and gives it to you up front. Check Collision Enabled in RViz to see the spheres. They stick into the base, but Gazebo ignores collisions between links joined by a joint.</p>
+</div>
+<figure class="fig">
+<div class="panel"><h4>RViz: RobotModel</h4><div class="chkgrid"><label class="chk"><input type="checkbox" id="avis" checked> <span>Visual Enabled</span></label><label class="chk"><input type="checkbox" id="acol"> <span>Collision Enabled</span></label><label class="chk"><input type="checkbox" id="amass"> <span>Mass Properties: Mass</span></label><label class="chk"><input type="checkbox" id="ain"> <span>Mass Properties: Inertia</span></label></div></div>
+<div class="sheet"><svg id="a3" class="v3" viewBox="0 0 460 320" role="img" aria-label="The robot in RViz in 3D, with the displays chosen above: its visual, its collision shapes, red mass spheres and red inertia boxes. Tap a part to pick its link."></svg></div>
+<p class="cap" id="acap" aria-live="polite" style="margin:0"></p>
+<div><p class="tl">Link (or tap a part)</p><div class="chips" id="alinks" style="margin:0"></div></div>
+<div id="ams"><span>mass</span><input type="range" id="amr" min="0.1" max="10" step="0.1" value="5"><output id="amo">5.0 kg</output></div>
+<div class="panel"><h4>Try a mistake</h4><label class="chk"><input type="checkbox" id="abase"> <span>base_link: <code>o_xyz="0 0 0"</code></span></label><label class="chk"><input type="checkbox" id="awheel"> <span>wheels: <code>o_rpy="0 0 0"</code></span></label></div>
+<div><p class="tl">Wheels' collision shape</p><div class="seg" id="ashape" style="margin:0"></div></div>
+<div><p class="tl" id="al1">mobile_base.xacro</p><div class="code codebox acode" id="asrc"></div></div>
+<div><p class="tl">After xacro</p><div class="code codebox acode" id="aout"></div></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="spawn">
+<style>
+#bcap{min-height:4.8em}
+.tbox{display:grid;gap:6px}
+.tbox .term{height:auto;min-height:0;max-height:180px}
+.trow{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.trow .tl{margin:0}
+</style>
+<div class="wrap two">
+<div>
+<h2>Spawn the robot</h2>
+<p>With the URDF complete and checked in RViz, the robot can go into Gazebo. That takes three steps: run <code>robot_state_publisher</code> with the URDF, start Gazebo, spawn the robot. As usual, run each one in its own terminal first, so you know exactly what the launch file needs.</p>
+<p>Terminal 1 is <code>robot_state_publisher</code>, as in Chapter 12, and usually the first thing you start in any ROS 2 application. It subscribes to <code>/joint_states</code>, publishes <code>/tf</code>, and publishes the URDF on <code>/robot_description</code>. To check that in <code>rqt_graph</code>, uncheck Dead sinks and Leaf topics.</p>
+<pre class="code" style="white-space:pre-wrap"><span class="l" data-n="$" style="white-space:pre-wrap;overflow-wrap:anywhere">ros2 run robot_state_publisher robot_state_publisher --ros-args -p robot_description:="$(xacro /home/&lt;user&gt;/my_robot_ws/src/my_robot_description/urdf/my_robot.urdf.xacro)"</span></pre>
+<p>Terminal 2 starts Gazebo with the empty world. Time is stopped at start unless you add <code>-r</code>, so you don't have to press play. Terminals 1 and 2 can start in either order.</p>
+<pre class="code"><span class="l" data-n="$">ros2 launch ros_gz_sim gz_sim.launch.py gz_args:="empty.sdf -r"</span></pre>
+<p>Terminal 3 spawns the robot with the <code>create</code> executable from <code>ros_gz_sim</code>. It needs the URDF, and <code>robot_state_publisher</code> already publishes it, so pass the topic with <code>-topic</code>:</p>
+<pre class="code"><span class="l" data-n="$">ros2 run ros_gz_sim create -topic robot_description</span></pre>
+<p>The robot appears in Gazebo. An error in any terminal most likely means a mistake in the URDF: go back to the Xacro files and check everything.</p>
+<p class="cap"><code>create</code> doesn't mind waiting. It asks Gazebo for its worlds every 5 seconds until Gazebo answers, then waits for the URDF on <code>robot_description</code>, so a late Terminal 1 or 2 is fine. It names the model after the URDF's robot, <code>my_robot</code>, and puts it in the world that <code>empty.sdf</code> defines, named <code>empty</code>. Both names come back later in Gazebo's topics.</p>
+<h3>Why both tags matter</h3>
+<p>The book suggests an experiment. Comment out the wheels' <code>&lt;inertial&gt;</code> and run the three commands again: the wheels are missing. Put it back and comment out their <code>&lt;collision&gt;</code>: the wheels appear, but they go into the ground. Try both on the right.</p>
+<p class="cap">Gazebo converts the URDF to SDF when it spawns the robot, and the converter drops any link without a mass, along with its joint. The warnings appear in Gazebo's terminal, while <code>create</code> still reports success. The same converter merges links joined by fixed joints, so in Gazebo, <code>base_link</code> and the caster become part of <code>base_footprint</code>, and only the two wheel joints are left.</p>
+</div>
+<figure class="fig">
+<div class="tbox" id="bterms"></div>
+<div class="sheet"><svg id="b3" class="v3" viewBox="0 0 460 300" role="img" aria-label="Gazebo's empty world in 3D. Once the three commands run, the robot appears on the ground. Without the wheels' inertia, the wheels are missing; without their collision, the wheels sink into the ground and the robot tips back."></svg></div>
+<div class="panel"><h4>Comment out, then start again</h4><label class="chk"><input type="checkbox" id="bnoin"> <span>the wheels' <code>&lt;inertial&gt;</code></span></label><label class="chk"><input type="checkbox" id="bnocol"> <span>the wheels' <code>&lt;collision&gt;</code></span></label></div>
+<p class="cap" id="bcap" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="bringup">
+<style>
+#pcap{min-height:3.6em}
+#pt{height:auto;max-height:300px}
+</style>
+<div class="wrap two">
+<div>
+<h2>A bringup package and a launch file</h2>
+<p>As in Chapter 9, launch and configuration files go into a package of their own, named after the robot or the application plus <code>_bringup</code>. <code>display.launch.xml</code> was the exception: it only shows the URDF while you develop, so it stays next to the URDF in <code>my_robot_description</code>. This launch file, and any later one, goes into <code>my_robot_bringup</code>.</p>
+<p class="cap">Don't confuse it with the <code>my_robot_bringup</code> package from Part 2. That one lives in <code>ros2_ws</code>; this one is a different package, in <code>my_robot_ws</code>.</p>
+<pre class="code"><span class="l" data-n="$">cd ~/my_robot_ws/src/</span><span class="l" data-n="$">ros2 pkg create my_robot_bringup --build-type ament_cmake</span><span class="l" data-n="$">cd my_robot_bringup/</span><span class="l" data-n="$">rm -r include/ src/</span><span class="l" data-n="$">mkdir launch config</span></pre>
+<p>In <code>CMakeLists.txt</code>, install both folders with <code>install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME}/)</code>. <code>config</code> stays empty for now; the bridge's configuration goes there later.</p>
+<h3>my_robot.launch.xml</h3>
+<p>The main launch file takes the robot's name. Its start matches <code>display.launch.xml</code>: a <code>&lt;let&gt;</code> for the URDF path, then <code>robot_state_publisher</code> with <code>$(command 'xacro $(var urdf_path)')</code>. Then an <code>&lt;include&gt;</code> of <code>gz_sim.launch.py</code> from <code>ros_gz_sim</code>, with <code>gz_args</code> set to <code>empty.sdf -r</code>. Last, the <code>create</code> node with <code>args="-topic robot_description"</code>. The bridge and RViz come later in the chapter; switch to the final version on the right to see them.</p>
+<h3>Dependencies</h3>
+<p>The launch file uses files, nodes and launch files from other packages, so list those packages in <code>package.xml</code>, after <code>&lt;buildtool_depend&gt;</code>: <code>my_robot_description</code>, <code>robot_state_publisher</code> and <code>ros_gz_sim</code>, and later <code>ros_gz_bridge</code>. The tag is <code>&lt;exec_depend&gt;</code> rather than the stricter <code>&lt;depend&gt;</code>: you need these packages to run the launch file, not to compile anything.</p>
+<p class="cap">The book says that a missing package would then make <code>colcon build</code> fail. It doesn't: colcon only uses these tags to order the packages of your workspace, and in a quick test, a package with a made-up <code>exec_depend</code> built fine. rosdep is the tool that reads them. <code>rosdep install --from-paths src --ignore-src -y</code> installs what's missing and complains about any name it doesn't know. It would catch a slip in the book's repository, whose final <code>package.xml</code> lists <code>rviz</code>: the ROS 2 package is <code>rviz2</code>.</p>
+<p>Save, build, source, check that no Gazebo is still running, then launch. You get the same result as with the three terminals.</p>
+<pre class="code"><span class="l" data-n="$">ros2 launch my_robot_bringup my_robot.launch.xml</span></pre>
+</div>
+<figure class="fig">
+<div class="seg" id="pver" style="margin:0"></div>
+<div class="code codebox" id="pcode"></div>
+<div><p class="tl">The package</p><pre class="tree" id="ptree"></pre></div>
+<div><p class="tl">package.xml, the dependencies</p><div class="code" id="pdeps"></div></div>
+<div class="row"><button class="btn" type="button" id="prun">Run: ros2 launch my_robot_bringup my_robot.launch.xml</button></div>
+<div class="term" id="pt" aria-live="polite"></div>
+<p class="cap" id="pcap" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="bridge">
+<style>
+#ccap{min-height:4.8em}
+#ct{height:auto;max-height:280px}
+#ccmd .btn,#cfile .btn,#cff .btn{padding:0 12px;min-height:40px;font-size:14px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Systems, a bridge, and a robot you can drive</h2>
+<p>The robot sits in Gazebo, but nothing controls it. List nodes, topics, services or actions: nothing you can use. <code>view_frames</code> has no TF for the wheels, and RViz, started with the saved configuration, reports <code>No transform from [left_wheel_link]</code> and the same for the right wheel:</p>
+<pre class="code" style="white-space:pre-wrap"><span class="l" data-n="$" style="white-space:pre-wrap;overflow-wrap:anywhere">ros2 run rviz2 rviz2 -d ~/my_robot_ws/src/my_robot_description/rviz/urdf_config.rviz</span></pre>
+<p>Nobody publishes <code>/joint_states</code>. No fake slider window this time. On a real robot, a hardware driver would offer a topic, service or action to move the wheels, and would publish the encoders' positions and velocities on <code>/joint_states</code>. That closes the loop. Gazebo does the same without hardware: plugins, also called systems, simulate it, and a bridge connects them to ROS 2.</p>
+<h3>Gazebo systems</h3>
+<p>A system simulates one piece of hardware: a camera that publishes images, a battery's state, two driven wheels. Many already exist, including the two this robot needs. For Gazebo Harmonic, they're in the <code>gz-sim8</code> branch of <code>gz-sim</code> on GitHub, under <code>src/systems</code>. The documentation is thin, so read each system's <code>.hh</code> file for its XML tags, and sometimes the <code>.cc</code> file too. "Plugin" and "system" mean the same thing, and you add a system with a <code>&lt;plugin&gt;</code> tag.</p>
+<p>The systems go into the URDF, in a fourth file of <code>my_robot_description</code>, <code>mobile_base_gazebo.xacro</code>, which <code>my_robot.urdf.xacro</code> includes after the other two. Remove that include and you have the URDF without Gazebo. Everything for Gazebo sits in <code>&lt;gazebo&gt;</code> tags.</p>
+<ul>
+<li><b>DiffDrive</b> drives two wheels, one on each side: <code>filename="gz-sim-diff-drive-system"</code>, <code>name="gz::sim::systems::DiffDrive"</code>. It takes the exact names of the two wheel joints, and <code>frame_id</code> <code>odom</code>, short for odometry, the position the robot started from. <code>child_frame_id</code> is <code>base_footprint</code>, the root link. <code>wheel_separation</code> is 0.45: the base is 0.4 wide, plus half of each wheel's 0.05 length, since each wheel's origin is at its center. <code>wheel_radius</code> is 0.1. Optional velocity and acceleration limits can keep it from accepting a dangerous command.</li>
+<li><b>Caster friction.</b> The caster is a fixed sphere that rubs on the floor, slowing the robot a bit, so RViz wouldn't match later on. So, before the drive system, <code>&lt;gazebo reference="caster_wheel_link"&gt;</code> sets <code>mu1</code> and <code>mu2</code> to 0.1. You could go even lower.</li>
+<li><b>JointStatePublisher</b>, <code>gz-sim-joint-state-publisher-system</code>: DiffDrive alone doesn't publish joint states. Without any <code>&lt;joint_name&gt;</code> tag, this system publishes every joint. On a robot with many joints, you might list only the ones you need.</li>
+</ul>
+<p class="cap">The names follow a pattern: the filename is <code>gz-sim-&lt;name-with-dashes&gt;-system</code>, and the name is <code>gz::sim::systems::&lt;UpperCamelCase&gt;</code>, also found at the bottom of the system's <code>.cc</code> file. The wheel values matter. Leave them out and DiffDrive falls back on its defaults, a 1.0 m separation and a 0.2 m radius. Try it on the right: the robot drives at half the speed, and its odometry no longer matches.</p>
+<h3>Which topics to bridge</h3>
+<p>Build, source and launch again, then run <code>gz topic -l</code>. Among many topics, three matter: <code>/model/my_robot/cmd_vel</code> takes velocity commands, <code>/world/empty/model/my_robot/joint_state</code> carries both wheels' states, and <code>/model/my_robot/tf</code> carries the TF from <code>odom</code> to <code>base_footprint</code>. <code>ros2 topic list</code> has no <code>/cmd_vel</code>. It lists <code>/joint_states</code> and <code>/tf</code> only because <code>robot_state_publisher</code> subscribes and publishes there; <code>ros2 topic echo</code> shows nothing arrives.</p>
+<p>The <code>parameter_bridge</code> node from <code>ros_gz_bridge</code> connects them, with a configuration file. Create <code>gazebo_bridge.yaml</code> in the <code>config</code> folder of <code>my_robot_bringup</code>, with one entry per topic:</p>
+<pre class="code" style="white-space:pre;overflow-x:auto"><span class="l" data-n="1">- ros_topic_name: "/cmd_vel"</span><span class="l" data-n="2">  gz_topic_name: "/model/my_robot/cmd_vel"</span><span class="l" data-n="3">  ros_type_name: "geometry_msgs/msg/Twist"</span><span class="l" data-n="4">  gz_type_name: "gz.msgs.Twist"</span><span class="l" data-n="5">  direction: ROS_TO_GZ</span></pre>
+<ul>
+<li><code>ros_topic_name</code>: the name on the ROS 2 side. Choose one if the topic doesn't exist yet, like <code>/cmd_vel</code>. Match an existing one exactly, like <code>/joint_states</code> and <code>/tf</code>.</li>
+<li><code>gz_topic_name</code>: the name on the Gazebo side, from <code>gz topic -l</code>.</li>
+<li><code>ros_type_name</code> and <code>gz_type_name</code>: the interface on each side. <code>gz topic -i -t &lt;topic&gt;</code> gives Gazebo's.</li>
+<li><code>direction</code>: <code>ROS_TO_GZ</code> for <code>/cmd_vel</code>, published in ROS 2 and subscribed in Gazebo. <code>GZ_TO_ROS</code> for <code>/joint_states</code>, from <code>gz.msgs.Model</code>, and for <code>/tf</code>, from <code>gz.msgs.Pose_V</code>. <code>BIDIRECTIONAL</code> when both sides publish and subscribe.</li>
+</ul>
+<p>The <code>config</code> folder is already installed. In <code>my_robot.launch.xml</code>, add a <code>&lt;let&gt;</code> for <code>gazebo_config_path</code>, then, after <code>create</code>, the <code>parameter_bridge</code> node with the file in a <code>config_file</code> parameter. Add <code>ros_gz_bridge</code> as an <code>exec_depend</code>.</p>
+<h3>Drive, then check the TFs</h3>
+<p>Build, source and launch. <code>ros2 topic list</code> now shows <code>/cmd_vel</code>, with the same Twist interface you used for Turtlesim in Part 2. Send a command:</p>
+<pre class="code" style="white-space:pre-wrap"><span class="l" data-n="$" style="white-space:pre-wrap">ros2 topic pub /cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5}}"</span></pre>
+<p>The robot drives in Gazebo, so the bridge and DiffDrive both work. Send the same command with <code>x: 0.0</code> to stop. For more tests, this node turns your keys into <code>/cmd_vel</code> commands. For another topic name, add a remapping with <code>--ros-args -r</code>.</p>
+<pre class="code"><span class="l" data-n="$">ros2 run teleop_twist_keyboard teleop_twist_keyboard</span></pre>
+<p>Then check the TFs. <code>/joint_states</code> carries both wheels, <code>/tf</code> carries all the TFs, and <code>ros2 run tf2_tools view_frames</code> draws the tree, with a new <code>odom</code> frame above <code>base_footprint</code>. If a topic's data is missing, check the Gazebo side first with <code>gz topic</code>. If the data is right there, the bridge is wrong; if it isn't, start with the system.</p>
+<p>Last, start RViz from the launch file. Add a <code>&lt;let&gt;</code> for <code>rviz_config_path</code> pointing to <code>urdf_config.rviz</code> in <code>my_robot_description</code>, or install a new configuration in <code>my_robot_bringup</code>. Then add the <code>rviz2</code> node with <code>-d</code>, after all the others. The TF errors are gone. In Global Options, set Fixed Frame to <code>odom</code>, and the robot leaves its starting point in RViz as it does in Gazebo. The loop is closed. With a real robot, you'd drop Gazebo and keep RViz to check that everything still works.</p>
+</div>
+<figure class="fig">
+<div class="sheet"><svg id="cg" viewBox="0 0 600 236" role="img" aria-label="Gazebo and ROS 2 joined by ros_gz_bridge: DiffDrive and JointStatePublisher in Gazebo, the three Gazebo topics, the three bridge entries and their directions, and the ROS 2 topics and nodes. Anything missing is dimmed or marked."></svg></div>
+<div class="duo">
+<div class="panel"><h4>mobile_base_gazebo.xacro</h4><label class="chk"><input type="checkbox" id="cdd" checked> <span>DiffDrive</span></label><label class="chk"><input type="checkbox" id="cjsp" checked> <span>JointStatePublisher</span></label><label class="chk"><input type="checkbox" id="cdef"> <span>leave out the wheel values</span></label></div>
+<div class="panel"><h4>gazebo_bridge.yaml</h4><label class="chk"><input type="checkbox" id="ccmdv" checked> <span><code>/cmd_vel</code> entry</span></label><label class="chk"><input type="checkbox" id="cjs" checked> <span><code>/joint_states</code> entry</span></label><label class="chk"><input type="checkbox" id="ctf" checked> <span><code>/tf</code> entry</span></label></div>
+</div>
+<div class="kpad"><div><p class="tl">teleop_twist_keyboard</p><div class="keys" id="ckeys"></div></div><div style="display:grid;gap:8px;flex:1 1 14em"><p class="readout" id="ctw" aria-live="polite"></p><div><button class="btn" type="button" id="creset">Launch again</button></div></div></div>
+<div class="duo"><div class="sheet"><svg id="cgz" class="v3" viewBox="0 0 340 280" role="img" aria-label="Gazebo: the robot on the ground plane, driven by the keys. The camera follows the robot; a cross marks where it started."></svg></div><div class="sheet"><svg id="crv" class="v3" viewBox="0 0 340 280" role="img" aria-label="RViz: the robot and its frames as the TFs describe them, with the chosen Fixed Frame. Missing TFs show as errors and white wheels."></svg></div></div>
+<div><p class="tl">RViz: Global Options, Fixed Frame</p><div class="seg" id="cff" style="margin:0"></div></div>
+<p class="readout" id="cread" aria-live="polite"></p>
+<p class="cap" id="ccap" aria-live="polite" style="margin:0"></p>
+<div><p class="tl">Another terminal</p><div class="chips tbtn" id="ccmd" style="margin:0 0 6px"></div><div class="term" id="ct" aria-live="polite"></div></div>
+<div><div class="seg" id="cfile" style="margin:0 0 6px"></div><div class="code codebox" id="ccode"></div></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="recap">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--faint)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+td small{color:var(--mute);font-size:13px}
+td code{display:block;margin:2px 0;font-size:13px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--faint)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+.rtwo{display:grid;gap:24px;align-items:start}
+@media(min-width:980px){.rtwo{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}}
+</style>
+<div class="wrap">
+<h2>Recap: the process, for this robot and the next</h2>
+<div class="rtwo">
+<table class="stack">
+<thead><tr><th>Piece</th><th>What it does</th><th>How you use it</th></tr></thead>
+<tbody>
+<tr><td data-l="Piece"><b>Gazebo</b></td><td data-l="What it does">A 3D simulator with physics, separate from ROS 2, with its own topics. RViz still shows what's published.</td><td data-l="How you use it"><code>sudo apt install ros-jazzy-ros-gz</code><code>gz sim empty.sdf</code><code>gz topic -l</code></td></tr>
+<tr><td data-l="Piece"><b>&lt;inertial&gt;</b></td><td data-l="What it does">Mass, origin and inertia matrix of each physical link. Check it in RViz: Mass Properties, Inertia.</td><td data-l="How you use it"><code>&lt;xacro:box_inertia m="5.0" x=… o_xyz=… o_rpy=… /&gt;</code><small>cylinder_inertia and sphere_inertia too</small></td></tr>
+<tr><td data-l="Piece"><b>&lt;collision&gt;</b></td><td data-l="What it does">A simple shape for contacts. Wheels that touch the floor get a sphere. Check it in RViz: Collision Enabled.</td><td data-l="How you use it"><code>&lt;sphere radius="${wheel_radius}" /&gt;</code></td></tr>
+<tr><td data-l="Piece"><b>Spawn</b></td><td data-l="What it does">robot_state_publisher, Gazebo, then create, which reads the URDF from the topic.</td><td data-l="How you use it"><code>ros2 launch ros_gz_sim gz_sim.launch.py gz_args:="empty.sdf -r"</code><code>ros2 run ros_gz_sim create -topic robot_description</code></td></tr>
+<tr><td data-l="Piece"><b>Systems</b></td><td data-l="What it does">Simulate the hardware: DiffDrive and JointStatePublisher, in <code style="display:inline">mobile_base_gazebo.xacro</code>.</td><td data-l="How you use it"><code>&lt;plugin filename="gz-sim-diff-drive-system" …&gt;</code><code>&lt;plugin filename="gz-sim-joint-state-publisher-system" …&gt;</code></td></tr>
+<tr><td data-l="Piece"><b>Bridge</b></td><td data-l="What it does">Maps Gazebo topics to ROS 2 topics, one YAML entry each.</td><td data-l="How you use it"><code>parameter_bridge</code><small>with a <code style="display:inline">config_file</code> parameter</small><code>direction: ROS_TO_GZ | GZ_TO_ROS</code></td></tr>
+<tr><td data-l="Piece"><b>_bringup package</b></td><td data-l="What it does">The application's launch file and configuration.</td><td data-l="How you use it"><code>ros2 launch my_robot_bringup my_robot.launch.xml</code></td></tr>
+<tr><td data-l="Piece"><b>Drive and check</b></td><td data-l="What it does">Commands on /cmd_vel; joint states and the odom TF back. In RViz, Fixed Frame odom.</td><td data-l="How you use it"><code>ros2 run teleop_twist_keyboard teleop_twist_keyboard</code><code>ros2 run tf2_tools view_frames</code></td></tr>
+</tbody>
+</table>
+<div><p class="tl" style="margin-top:8px">The two packages</p><pre class="tree"><span class="m">~/my_robot_ws/src/</span>
+<span class="n">my_robot_description</span>
+├── CMakeLists.txt
+├── package.xml
+├── <span class="d">launch/</span>
+│   ├── display.launch.py
+│   └── display.launch.xml
+├── <span class="d">rviz/</span>
+│   └── urdf_config.rviz
+└── <span class="d">urdf/</span>
+    ├── common_properties.xacro
+    ├── mobile_base.xacro
+    ├── mobile_base_gazebo.xacro
+    └── my_robot.urdf.xacro
+<span class="n">my_robot_bringup</span>
+├── CMakeLists.txt
+├── package.xml
+├── <span class="d">config/</span>
+│   └── gazebo_bridge.yaml
+└── <span class="d">launch/</span>
+    └── my_robot.launch.xml</pre>
+<p class="cap">The same steps work for your next robot: a URDF, inertial and collision tags checked in RViz, a spawn, then systems and a bridge.</p></div>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Chapter 14 wraps up the book, with resources and tips for going further with ROS 2.</p>
+<p class="cap">The text paraphrases Chapter 13 of <i>ROS 2 from Scratch</i> (Packt, 2024). Commands and files come from the book and its <code>ch13</code> code. Log lines, topic names and default values follow the Jazzy and Harmonic sources of <code>ros_gz</code>, <code>gz-sim</code>, <code>sdformat</code>, RViz and <code>teleop_twist_keyboard</code>. The drawings and the simple physics are an original illustration, not Gazebo's engine.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+function dynFig(el,still){return{el,vis:false,still,draw(){this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)}}}
+function nrFig(el,still,W,N){const g=dynFig(el,still);g.draw=function(){this.nr=(this.el.clientWidth||440)<460;const[VW,VH]=this.nr?N:W;this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};return g}
+
+/* helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+const line=(q,extra='')=>`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"${extra}/>`;
+const arrow=(q,s=8)=>line(q)+`<path class="ahd" d="${ahd(...q,s)}"/>`;
+const arrow2=(q,s=8)=>arrow(q,s)+`<path class="ahd" d="${ahd(q[2],q[3],q[0],q[1],s)}"/>`;
+const at=(q,u)=>[lerp(q[0],q[2],u),lerp(q[1],q[3],u)];
+const ellN=(x,y,hw,hh,label,fs,extra='')=>`<ellipse class="pt" cx="${f(x)}" cy="${f(y)}" rx="${f(hw)}" ry="${f(hh)}"${extra}/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px">${esc(label)}</text>`;
+const pill=(x,y,hw,hh,name,iface,fs)=>`<rect class="tb" x="${f(x-hw)}" y="${f(y-hh)}" width="${f(hw*2)}" height="${f(hh*2)}" rx="6"/><text class="tg" x="${f(x)}" y="${f(iface?y-fs*.5:y)}" style="font-size:${f(fs)}px;fill:var(--acc)">${esc(name)}</text>`+(iface?`<text class="lab" x="${f(x)}" y="${f(y+fs*.78)}" font-size="${f(fs*.82)}" text-anchor="middle" dominant-baseline="central">${esc(iface)}</text>`:'');
+const COL={acc:'var(--acc)',cf:'var(--cf)',bad:'var(--bad)'};
+function env(x,y,txt,col,fs){const w=txt.length*fs*.6+fs*1.3,h=fs*1.7;return`<g transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="4" fill="var(--term)" stroke="${COL[col]}" stroke-width="1.8" vector-effect="non-scaling-stroke"/><text class="tg" x="0" y="0" style="font-size:${f(fs)}px;fill:${COL[col]}">${esc(txt)}</text></g>`}
+function termSet(el,lines){el.innerHTML=lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+function Term(el,max=120){const L=[];return{set(a){L.length=0;L.push(...a);termSet(el,L)},push(...a){L.push(...a);while(L.length>max)L.shift();termSet(el,L)}}}
+let lastUs=0;
+function stamp(){let us=Date.now()*1000+Math.floor(Math.random()*1000);if(us<=lastUs)us=lastUs+20+Math.floor(Math.random()*80);lastUs=us;return Math.floor(us/1e6)+'.'+String(us%1e6).padStart(6,'0')+String(Math.floor(Math.random()*1000)).padStart(3,'0')}
+const info=(node,text)=>['',`[INFO] [${stamp()}] [${node}]: ${text}`];
+const warn=(node,text)=>['w',`[WARN] [${stamp()}] [${node}]: ${text}`];
+const HLRE={py:/(#.*$)|("[^"]*"|'[^']*')|\b(import|from|class|def|if|elif|else|for|in|while|not|and|pass|return|None|True|False|self|super)\b/g,cpp:/(\/\/.*$)|("[^"]*")|(#include)|\b(class|public|private|int|double|char|auto|void|return|this|using|namespace|const|true|false|if|else|for|while)\b/g,cm:/(#.*$)|("[^"]*")|\b(cmake_minimum_required|project|find_package|install|DIRECTORY|DESTINATION|REQUIRED|ament_package|if|endif|add_compile_options)\b/g,srv:/(#.*$)|(^---$)|\b(bool|int64|uint8|string|float64)\b/g,mix:/(^#.*$)|(^\$.*$)|(<\/?[a-z_]+>)/g,yaml:/(#.*$)|("[^"]*"|'[^']*')|(^\s*[\w\/]+:)/g,xml:/(<!--.*?-->)|("[^"]*")|(<\?[\w-]+|\?>|<\/?[\w:-]+|\/?>)/g};
+function hlLine(s,lang){const re=HLRE[lang];re.lastIndex=0;let out='',i=0,m;while((m=re.exec(s))){if(!m[0].length){re.lastIndex++;continue}out+=esc(s.slice(i,m.index));out+=`<span class="${m[1]?'c':m[2]?'s':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}return out+esc(s.slice(i))}
+const codeHTML=(lines,lang)=>lines.map((s,i)=>`<span class="l" data-n="${i+1}">${hlLine(s,lang)}</span>`).join('');
+function mark(el,ns,cls='hl'){for(const l of el.querySelectorAll('.l')){l.classList.toggle(cls,ns.includes(+l.dataset.n));if(cls==='hl')l.classList.remove('bd')}}
+function seg2(el,attr,fn){for(const b of $$(`[${attr}]`,el))b.addEventListener('click',()=>{for(const x of $$(`[${attr}]`,el))x.setAttribute('aria-pressed',String(x===b));fn(b.getAttribute(attr))})}
+/* ---------- chapter 13 ---------- */
+const txt=(x,y,s,fz,extra='',cls='lab')=>`<text class="${cls}" x="${f(x)}" y="${f(y)}" font-size="${f(fz)}"${extra}>${esc(s)}</text>`;
+const mono=(x,y,s,fz,fill='var(--ink)',anchor='start',extra='')=>`<text x="${f(x)}" y="${f(y)}" style="font:500 ${f(fz)}px var(--mono);fill:${fill};white-space:pre" xml:space="preserve" text-anchor="${anchor}"${extra}>${esc(s)}</text>`;
+const XRE=/(<!--.*?-->)|("[^"]*")|(<\?[\w-]+|\?>|<\/?[\w:-]+|\/?>)/g;
+function monoX(x,y,s,fz){let o='',i=0,m;XRE.lastIndex=0;while((m=XRE.exec(s))){if(m.index>i)o+=esc(s.slice(i,m.index));o+=`<tspan style="fill:${m[1]?'#bccbee':m[2]?'#ffe08a':'#a9c8ff'}">${esc(m[0])}</tspan>`;i=m.index+m[0].length}o+=esc(s.slice(i));return`<text x="${f(x)}" y="${f(y)}" style="font:500 ${f(fz)}px var(--mono);fill:var(--ink);white-space:pre" xml:space="preserve">${o}</text>`}
+const AXC=['#ff6b6b','#4ade80','#5aa2ff'];
+const easeIO=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,ramp=(t,a,b)=>easeIO(clamp((t-a)/(b-a),0,1));
+const wrapA=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
+const nf=v=>{const r=Math.round(v*1e4)/1e4;return Object.is(r,-0)||r===0?'0':String(r)},vs3=a=>a.map(nf).join(' ');
+
+/* ===== a tiny 3D toolbox: vectors, rotations, transforms, projection ===== */
+const v3={a:(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]],s:(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],k:(p,k)=>[p[0]*k,p[1]*k,p[2]*k],d:(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],x:(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],n:p=>{const l=Math.hypot(p[0],p[1],p[2])||1;return[p[0]/l,p[1]/l,p[2]/l]}};
+const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]),mt=A=>[0,1,2].map(i=>[A[0][i],A[1][i],A[2][i]]),I3=[[1,0,0],[0,1,0],[0,0,1]];
+function rpyM(r,p,y){const cr=Math.cos(r),sr=Math.sin(r),cp=Math.cos(p),sp=Math.sin(p),cy=Math.cos(y),sy=Math.sin(y);return[[cy*cp,cy*sp*sr-sy*cr,cy*sp*cr+sy*sr],[sy*cp,sy*sp*sr+cy*cr,sy*sp*cr-cy*sr],[-sp,cp*sr,cp*cr]]}
+function axM(u,a){const[x,y,z]=u,c=Math.cos(a),s=Math.sin(a),t=1-c;return[[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]]}
+const TF3=(R,p)=>({R,p}),tc=(A,B)=>({R:mm(A.R,B.R),p:v3.a(mv(A.R,B.p),A.p)}),ti=A=>{const Rt=mt(A.R);return{R:Rt,p:v3.k(mv(Rt,A.p),-1)}},tp=(A,p)=>v3.a(mv(A.R,p),A.p),ID=TF3(I3,[0,0,0]);
+function cam3(az,el,s,cx,cy){const c=[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)],r=[-Math.sin(az),Math.cos(az),0],u=v3.x(c,r);return{c,r,u,s,cx,cy,P:p=>[cx+s*v3.d(p,r),cy-s*v3.d(p,u)],D:p=>v3.d(p,c)}}
+/* solids: box, cylinder (axis = local z, as in URDF), sphere */
+function solid(g,T,tag){const M=tc(T,TF3(g.rpy?rpyM(...g.rpy):I3,g.o||[0,0,0]));
+if(g.t==='sph')return{sph:1,c:M.p,r:g.r,tag};const W=p=>tp(M,p),N=n=>mv(M.R,n),f2=[];
+if(g.t==='box'){const[a,b,c]=g.s.map(v=>v/2),q=(x,y,z)=>W([x*a,y*b,z*c]);for(const[n,vs]of[[[1,0,0],[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[[-1,0,0],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]],[[0,1,0],[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]]],[[0,-1,0],[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]],[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1]]]])f2.push({n:N(n),v:vs.map(p=>q(...p))})}
+else{const n=20,r=g.r,h=g.l/2,ring=z=>Array.from({length:n},(_,i)=>W([r*Math.cos(i/n*2*Math.PI),r*Math.sin(i/n*2*Math.PI),z]));const top=ring(h),bot=ring(-h);f2.push({n:N([0,0,1]),v:top},{n:N([0,0,-1]),v:[...bot].reverse()});for(let i=0;i<n;i++){const j=(i+1)%n,a=(i+.5)/n*2*Math.PI;f2.push({n:N([Math.cos(a),Math.sin(a),0]),v:[bot[i],bot[j],top[j],top[i]],side:1})}}
+return{f:f2,tag}}
+const LIT=v3.n([.35,-.5,.85]),RVRED=[.8,.1,.09],MATS={green:[0,.6,0,1],gray:[.7,.7,.7,1],red:[1,0,0,1],gzgreen:[0,.75,0,1],gzgray:[.875,.875,.875,1],gzbox:[.62,.66,.74,1]};
+const shade=(c,b)=>c.map(v=>Math.round(Math.min(255,255*v*(.32+.68*b)+14*b)));
+function clipZ(vs,zg,up){const o=[];for(let i=0;i<vs.length;i++){const a=vs[i],b=vs[(i+1)%vs.length],da=up?a[2]-zg:zg-a[2],db=up?b[2]-zg:zg-b[2];if(da>=0)o.push(a);if((da>=0)!==(db>=0)){const u=da/(da-db);o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u])}}return o.length>=3?o:null}
+/* painter's order by object: convex solids separated by a face plane are ordered exactly; solids that touch or cross are drawn face by face */
+function cen3(pr){if(pr.sph)return pr.c;let c=[0,0,0],k=0;for(const fc of pr.f)for(const p of fc.v){c=v3.a(c,p);k++}return v3.k(c,1/k)}
+function outside(B,n,d,eps=2e-3){if(B.sph)return v3.d(n,B.c)-d>=B.r-eps;for(const fc of B.f)for(const p of fc.v)if(v3.d(n,p)-d<-eps)return false;return true}
+function sepAB(A,B,C){if(!A.sph)for(const fc of A.f){if(outside(B,fc.n,v3.d(fc.n,fc.v[0])))return v3.d(fc.n,C.c)>0?1:-1}if(!B.sph)for(const fc of B.f){if(outside(A,fc.n,v3.d(fc.n,fc.v[0])))return v3.d(fc.n,C.c)>0?-1:1}
+if(A.sph&&B.sph){const dv=v3.s(B.c,A.c),L=Math.hypot(...dv);if(L>=A.r+B.r){const n=v3.k(dv,1/L);return v3.d(n,C.c)>0?1:-1}}return 0}
+function drawSolids(C,objs,sty,zg,up){const n=objs.length;if(!n)return'';const dep=objs.map(o=>C.D(cen3(o.pr))),par=[...Array(n).keys()],fd=i=>par[i]===i?i:(par[i]=fd(par[i])),rel=Array.from({length:n},()=>new Int8Array(n));
+for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=sepAB(objs[i].pr,objs[j].pr,C);rel[i][j]=r;rel[j][i]=-r;if(!r)par[fd(i)]=fd(j)}
+const cl={};for(let i=0;i<n;i++)(cl[fd(i)]=cl[fd(i)]||[]).push(i);const ks=Object.keys(cl),cd={},ind={},out={};for(const k of ks){cd[k]=Math.min(...cl[k].map(i=>dep[i]));ind[k]=0;out[k]=new Set()}
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(rel[i][j]!==1)continue;const a=String(fd(i)),b=String(fd(j));if(a===b||out[a].has(b))continue;out[a].add(b);ind[b]++}
+const order=[],done=new Set();while(order.length<ks.length){let c=ks.filter(k=>!done.has(k)&&ind[k]<=0);if(!c.length)c=ks.filter(k=>!done.has(k));c.sort((a,b)=>cd[a]-cd[b]);done.add(c[0]);order.push(c[0]);for(const b of out[c[0]])ind[b]--}
+let s='';for(const k of order){const its=[];let mk='';for(const i of cl[k]){const pr=objs[i].pr,st=sty(pr.tag);
+if(pr.sph){if(zg==null||(pr.c[2]>=zg)===up)its.push({d:C.D(pr.c),pr,st})}else for(const fc of pr.f){if(v3.d(fc.n,C.c)<=1e-4)continue;let v=fc.v;if(zg!=null){v=clipZ(v,zg,up);if(!v)continue}let d=0;for(const p of v)d+=C.D(p);its.push({d:d/v.length,v,fc,pr,st})}
+for(const[p,q,op]of objs[i].marks||[]){if(zg!=null&&((p[2]+q[2])/2>=zg)!==up)continue;const a=C.P(p),b=C.P(q);mk+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#3a4356" stroke-width="2.6" stroke-linecap="round" opacity="${f(op)}" pointer-events="none"/>`}}
+if(cl[k].length>1)its.sort((a,b)=>a.d-b.d);s+=paint3(C,its)+mk}return s}
+function paint3(C,it){let s='';for(const x of it){const st=x.st,op=st.op??1,rgb=st.rgb||[.15,.35,.8],dp=st.pick?` data-p="${st.pick}"`:'';
+if(x.pr.sph){const[cx,cy]=C.P(x.pr.c),r=x.pr.r*C.s,c1=st.flat?[238,240,244]:st.hot?[255,226,120]:shade(rgb,1),c2=st.flat?[238,240,244]:st.hot?[150,122,40]:shade(rgb,.36);s+=`<g${dp} opacity="${op}"><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="rgb(${c2})" stroke="${st.hot?'var(--acc)':'rgba(255,255,255,.45)'}" stroke-width="1" vector-effect="non-scaling-stroke"/><circle cx="${f(cx-r*.24)}" cy="${f(cy-r*.28)}" r="${f(r*.6)}" fill="rgb(${c1})" opacity=".55"/></g>`;continue}
+const b=.28+.72*Math.max(0,v3.d(x.fc.n,LIT)),col=st.flat?[238,240,244]:st.hot?[Math.round(96+130*b),Math.round(82+112*b),Math.round(26+40*b)]:shade(rgb,b);
+s+=`<polygon${dp} points="${x.v.map(p=>C.P(p).map(f).join(',')).join(' ')}" fill="rgb(${col.join(',')})" fill-opacity="${op}" stroke="${st.hot?'var(--acc)':x.fc.side?`rgba(${col.join(',')},1)`:'rgba(255,255,255,.42)'}" stroke-opacity="${Math.min(1,op+.1)}" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}return s}
+function ground(C,g){const{x0,x1,y0,y1,z}=g,st=g.st||.25,ox=g.ox||0;const q=[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]].map(p=>C.P(p).map(f).join(','));let s=g.fill?`<polygon points="${q.join(' ')}" fill="${g.fc||'rgba(8,40,104,.74)'}"/>`:'',l='';
+const k0=Math.ceil((x0-ox)/st-1e-9);for(let x=ox+k0*st;x<=x1+1e-9;x+=st){const a=C.P([x,y0,z]),b=C.P([x,y1,z]);l+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`}
+for(let y=y0;y<=y1+1e-9;y+=st){const a=C.P([x0,y,z]),b=C.P([x1,y,z]);l+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`}
+return s+`<g stroke="${g.lc||'rgba(230,238,255,.17)'}" stroke-width="1" vector-effect="non-scaling-stroke">${l}</g>`}
+function axes3(C,T,len,op=1,w=2.4){const o=C.P(T.p);let h='',s='';[0,1,2].forEach(i=>{const e=C.P(tp(T,[i===0?len:0,i===1?len:0,i===2?len:0]));h+=`<line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(e[0])}" y2="${f(e[1])}" stroke="#071f4d" stroke-width="${w+2.6}" stroke-linecap="round"/>`;s+=`<line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(e[0])}" y2="${f(e[1])}" stroke="${AXC[i]}" stroke-width="${w}" stroke-linecap="round"/>`});return`<g opacity="${op}">${h}${s}</g>`}
+function tfArrow(C,pc,pp,col='var(--acc)',op=1,w=1.8){const a=C.P(pc),b=C.P(pp),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<6)return'';const ux=dx/L,uy=dy/L,hx=b[0]-ux*9,hy=b[1]-uy*9;return`<g opacity="${op}"><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(hx)}" y2="${f(hy)}" stroke="${col}" stroke-width="${w}" stroke-dasharray="5 3"/><path d="M${f(b[0])},${f(b[1])}L${f(hx-uy*4.5)},${f(hy+ux*4.5)}L${f(hx+uy*4.5)},${f(hy-ux*4.5)}Z" fill="${col}"/></g>`}
+function labX(x,y,t,fz,anchor,x0,x1,style){const w=t.length*fz*.52;if(anchor==='end'&&x-w<x0)x=x0+w;if(anchor!=='end'&&x+w>x1)x=x1-w;return txt(x,y,t,fz,` text-anchor="${anchor==='end'?'end':'start'}" style="${style}"`)}
+const seg3=(C,p,q,col,w=1.6,dash='4 4',op=.95)=>{const a=C.P(p),b=C.P(q);return Math.hypot(b[0]-a[0],b[1]-a[1])<1.5?'':`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}"/>`};
+
+/* ===== a URDF model: links with visuals, joints; forward kinematics; the XML text ===== */
+function jLoc(j,v){let A=TF3(j.rpy?rpyM(...j.rpy):I3,j.xyz||[0,0,0]);const ax=v3.n(j.ax||[1,0,0]);if(j.ty==='prismatic')A=tc(A,TF3(I3,v3.k(ax,v)));else if(j.ty==='revolute'||j.ty==='continuous')A=tc(A,TF3(axM(ax,v),[0,0,0]));return A}
+function fkM(M,q={},root=ID){const T={},ch=new Set(M.joints.map(j=>j.c)),kids={};for(const j of M.joints)(kids[j.p]=kids[j.p]||[]).push(j);
+const walk=l=>{for(const j of kids[l]||[]){if(T[j.c])continue;T[j.c]=tc(T[l],jLoc(j,q[j.n]||0));walk(j.c)}};for(const l of M.links)if(!ch.has(l.n)){T[l.n]=root;walk(l.n)}return T}
+function uxml(M,ind=4){const I=' '.repeat(ind),I2=I+I,I3s=I2+I,I4=I3s+I,o=['<?xml version="1.0"?>','<robot name="my_robot">',''],R={};
+for(const[k,c]of Object.entries(M.mats||{}))o.push(`${I}<material name="${k}">`,`${I2}<color rgba="${c.map(nf).join(' ')}" />`,`${I}</material>`,'');
+for(const l of M.links){const a=o.length+1;if(!l.v)o.push(`${I}<link name="${l.n}" />`);else{const v=l.v,g=v.t==='box'?`<box size="${vs3(v.s)}" />`:v.t==='cyl'?`<cylinder radius="${nf(v.r)}" length="${nf(v.l)}" />`:`<sphere radius="${nf(v.r)}" />`;
+o.push(`${I}<link name="${l.n}">`,`${I2}<visual>`,`${I3s}<geometry>`,`${I4}${g}`,`${I3s}</geometry>`,`${I3s}<origin xyz="${vs3(v.xyz)}" rpy="${v.rpyS??vs3(v.rpy)}" />`,...(v.mat?[`${I3s}<material name="${v.mat}" />`]:[]),`${I2}</visual>`,`${I}</link>`)}R[l.n]=[a,o.length];o.push('')}
+for(const j of M.joints){const a=o.length+1;o.push(`${I}<joint name="${j.n}" type="${j.ty}">`,`${I2}<parent link="${j.p}" />`,`${I2}<child link="${j.cName||j.c}" />`,`${I2}<origin xyz="${vs3(j.xyz)}" rpy="${j.rpyS??vs3(j.rpy||[0,0,0])}" />`,...(j.ax?[`${I2}<axis xyz="${vs3(j.ax)}" />`]:[]),...(j.lim?[`${I2}<limit lower="${nf(j.lim[0])}" upper="${nf(j.lim[1])}" velocity="100" effort="100"/>`]:[]),`${I}</joint>`);R[j.n]=[a,o.length];o.push('')}
+o.push('</robot>');return{L:o,R}}
+/* lines of cur that are new or changed compared with prev (an LCS diff), 1-based */
+function diffNew(prev,cur){if(!prev)return[];const n=prev.length,m=cur.length,dp=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=prev[i]===cur[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+const out=[];let i=0,j=0;while(i<n&&j<m){if(prev[i]===cur[j]){i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else{out.push(j+1);j++}}while(j<m){out.push(j+1);j++}return out.filter(k=>cur[k-1].trim())}
+function showCode(el,lines,lang,hl=[],bd=[],scroll=true){el.innerHTML=codeHTML(lines,lang);mark(el,hl);if(bd.length)mark(el,bd,'bd');const first=Math.min(...hl,...bd);if(scroll&&isFinite(first)){const ln=el.querySelector(`.l[data-n="${first}"]`);if(ln&&el.scrollHeight>el.clientHeight+4)el.scrollTop=Math.max(0,el.scrollTop+ln.getBoundingClientRect().top-el.getBoundingClientRect().top-el.clientHeight*.25)}}
+const rangeN=r=>r?Array.from({length:r[1]-r[0]+1},(_,i)=>r[0]+i):[];
+/* the book's mobile robot, from the five properties of mobile_base.xacro */
+const P0={base_length:.6,base_width:.4,base_height:.2,wheel_radius:.1,wheel_length:.05};
+function mkRobot(P=P0,o={}){const H0=o.hard?P0:P,R1=o.x?Math.PI/2:1.57;
+const wheel=s=>{const bad=o.wrong&&s==='right';return{n:`${s}_wheel_link`,v:{t:'cyl',r:P.wheel_radius,l:P.wheel_length,xyz:[0,0,0],rpy:[bad?0:R1,0,0],rpyS:bad?'0 0 0':o.x?null:'1.57 0 0',mat:'gray',mk:1}}};
+return{mats:{green:MATS.green,gray:MATS.gray},links:[{n:'base_footprint'},{n:'base_link',v:{t:'box',s:[P.base_length,P.base_width,P.base_height],xyz:[0,0,H0.base_height/2],rpy:[0,0,0],mat:'green'}},wheel('right'),wheel('left'),{n:'caster_wheel_link',v:{t:'sph',r:H0.wheel_radius/2,xyz:[0,0,0],rpy:[0,0,0],mat:'gray'}}],
+joints:[{n:'base_joint',ty:'fixed',p:'base_footprint',c:'base_link',xyz:[0,0,H0.wheel_radius]},{n:'base_right_wheel_joint',ty:'continuous',p:'base_link',c:'right_wheel_link',xyz:[-H0.base_length/4,-(H0.base_width+H0.wheel_length)/2,0],rpy:o.wrong?[1.57,0,0]:[0,0,0],rpyS:o.wrong?'1.57 0 0':null,ax:[0,1,0]},{n:'base_left_wheel_joint',ty:'continuous',p:'base_link',c:'left_wheel_link',xyz:[-H0.base_length/4,(H0.base_width+H0.wheel_length)/2,0],ax:[0,1,0]},{n:'base_caster_wheel_joint',ty:'fixed',p:'base_link',c:'caster_wheel_link',xyz:[H0.base_length/3,0,-H0.wheel_radius/2]}]}}
+/* draw a model: ground, solids (split at the ground so what's under it looks under it), wheel marks, TFs, frames, names */
+function scene(C,M,o={}){const T=fkM(M,o.q||{},o.root||ID),rgb={};if(o.post)o.post(T);for(const l of M.links)rgb[l.n]=l.v&&l.v.mat&&M.mats&&M.mats[l.v.mat]?M.mats[l.v.mat].slice(0,3):RVRED;
+const opOf=tag=>(o.ghost&&o.ghost.has(tag)?.16:1)*(o.fade&&o.fade[tag]!=null?o.fade[tag]:1)*(o.op??1);
+const rc=T.base_link?T.base_link.p:[0,0,0],objs=[];for(const l of M.links){if(!l.v||!T[l.n]||(o.hide&&o.hide.has(l.n))||opOf(l.n)<=.001)continue;const ob={pr:solid({t:l.v.t,s:l.v.s,r:l.v.r,l:l.v.l,o:l.v.xyz,rpy:l.v.rpy},T[l.n],l.n),marks:[]};
+if(l.v.t==='cyl'&&l.v.mk&&o.marks!==false){const Mv=tc(T[l.n],TF3(rpyM(...l.v.rpy),l.v.xyz));for(const sg of[1,-1]){const n=mv(Mv.R,[0,0,sg]),c=tp(Mv,[0,0,sg*l.v.l/2]);if(v3.d(n,v3.s(c,rc))<=0||v3.d(n,C.c)<.08)continue;ob.marks.push([c,tp(Mv,[l.v.r*.8,0,sg*l.v.l/2]),opOf(l.n)])}}objs.push(ob)}
+const sty=tag=>({op:opOf(tag),rgb:rgb[tag],hot:o.hot&&o.hot.has(tag),flat:o.flat&&o.flat.has(tag),pick:o.pick?tag:null});let s='';const g=o.grid;
+const og=o.onGround?o.onGround(T):'';if(g&&g.fill)s+=drawSolids(C,objs,sty,g.z,false)+ground(C,g)+og+drawSolids(C,objs,sty,g.z,true);else{if(g)s+=ground(C,g);s+=og+drawSolids(C,objs,sty,null,true)}
+const on=n=>o.frames===true||(o.frames instanceof Set&&o.frames.has(n));s+='<g style="pointer-events:none">';
+if(o.arrows)for(const j of M.joints)if(T[j.c]&&T[j.p]&&on(j.c)&&on(j.p))s+=tfArrow(C,T[j.c].p,T[j.p].p,'rgba(255,210,63,.9)',1,1.5);
+if(o.frames)for(const l of M.links)if(T[l.n]&&on(l.n))s+=axes3(C,T[l.n],o.axLen?o.axLen(l.n):.12,1,o.axW||2.2);
+if(o.names)for(const l of M.links)if(T[l.n]&&on(l.n)){const p=C.P(T[l.n].p),dy=o.nameDy?o.nameDy(l.n):0;s+=txt(p[0]+7,p[1]-7+dy,l.n,o.nfz||11,o.hot&&o.hot.has(l.n)?' style="fill:var(--acc)"':'')}
+s+='</g>';return{s,T}}
+/* drag to turn around a 3D view; a tap without a drag picks a part */
+function orbit(g,onTap){let drag=null,moved=0;g.el.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0;g.el.setPointerCapture(e.pointerId);g.el.style.cursor='grabbing'});
+g.el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);g.az-=dx*.01;g.elv=clamp(g.elv+dy*.01,.05,1.45);drag=[e.clientX,e.clientY];paint(g)});
+const up=e=>{const tap=drag&&moved<6;drag=null;g.el.style.cursor='';if(tap&&onTap){const hit=document.elementFromPoint(e.clientX,e.clientY),p=hit&&hit.closest('[data-p]');onTap(p?p.getAttribute('data-p'):null)}};g.el.addEventListener('pointerup',up);g.el.addEventListener('pointercancel',()=>{drag=null;g.el.style.cursor=''})}
+function v3fig(el,W,N){const g={el,vis:false,still:0};g.draw=function(){const w=this.el.clientWidth||460;this.nr=w<460;const[VW,VH]=this.nr?N:W;this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};return g}
+/* a code card inside an SVG: rows of {s,k}, k = hl | e | m | ok | c */
+function cardRows(rows,x,y0,lh,fz,w){let s='';rows.forEach((r,i)=>{if(!r)return;const y=y0+i*lh;if(r.k==='hl')s+=`<rect x="${f(x-8)}" y="${f(y-lh*.78)}" width="${f(w)}" height="${f(lh)}" fill="rgba(255,210,63,.2)"/><rect x="${f(x-8)}" y="${f(y-lh*.78)}" width="3" height="${f(lh)}" fill="var(--acc)"/>`;
+s+=r.k==='e'?mono(x,y,r.s,fz,'#ffb0b0'):r.k==='m'?mono(x,y,r.s,fz,'var(--mute)'):r.k==='ok'?mono(x,y,r.s,fz,'var(--acc)'):r.k==='c'?mono(x,y,r.s,fz,'var(--cf)'):monoX(x,y,r.s,fz)});return s}
+/* the mobile robot's TF tree, view_frames style */
+const TREE=[['base_footprint',null,0,.5],['base_link','base_footprint',1,.5],['right_wheel_link','base_link',2,1/6],['left_wheel_link','base_link',2,.5],['caster_wheel_link','base_link',2,5/6]],TRATE={base_link:'10000.0',right_wheel_link:'10.2',left_wheel_link:'10.2',caster_wheel_link:'10000.0'};
+function treeSVG(x0,y0,x1,y1,fz,o={}){const W=x1-x0,Hh=y1-y0,ry=fz*1.05,P={};for(const[n,,lv,u]of TREE)P[n]=[x0+W*u,y0+ry+4+lv*((Hh-2*ry-8)/2)];let s='';
+for(const[n,p]of TREE){if(!p||(o.only&&!o.only.has(n)))continue;const[ax,ay]=P[p],[bx,by]=P[n],k=o.k?Math.min(o.k(n),o.k(p)):1;if(k<=0)continue;s+=`<path d="M${f(ax)},${f(ay+ry)}C${f(ax)},${f((ay+by)/2)} ${f(bx)},${f((ay+by)/2)} ${f(bx)},${f(by-ry)}" fill="none" stroke="var(--line)" stroke-width="1.2" opacity="${f(k)}" vector-effect="non-scaling-stroke"/>`;if(k>=1)s+=txt(bx+(bx<ax-4?-6:6),ay+ry+(by-ay-2*ry)*.42,TRATE[n],fz*.86,` text-anchor="${bx<ax-4?'end':'start'}" style="fill:${TRATE[n]==='10.2'?'var(--acc)':'var(--mute)'}"`)}
+for(const[n]of TREE){if(o.only&&!o.only.has(n))continue;const[x,y]=P[n],k=o.k?o.k(n):1;if(k<=0)continue;const w=n.length*fz*.6+16,sel=o.sel===n;s+=`<g${o.pick?` data-fr="${n}" tabindex="0" role="button" aria-label="${n}" style="cursor:pointer"`:''} opacity="${f(k)}"><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w/2)}" ry="${f(ry)}" fill="${sel?'rgba(255,210,63,.28)':'var(--term)'}" stroke="${sel?'var(--acc)':'var(--line)'}" stroke-width="${sel?2:1.3}" vector-effect="non-scaling-stroke"/>`+mono(x,y+fz*.36,n,fz,'var(--ink)','middle')+'</g>'}return s}
+
+
+
+/* ===== chapter 13: helpers shared by the figures ===== */
+/* a tag beside an edge, e.g. a message in flight */
+function tagAt(x,y,t2,fz,col='var(--cf)',anchor='middle'){const w=t2.length*fz*.6+12,hh=fz*1.6,x0=anchor==='middle'?x-w/2:anchor==='end'?x-w:x;return`<g><rect x="${f(x0)}" y="${f(y-hh*.72)}" width="${f(w)}" height="${f(hh)}" rx="4" fill="var(--term)" stroke="${col}" vector-effect="non-scaling-stroke"/>`+mono(x0+6,y,t2,fz,col)+'</g>'}
+function rowsSVG(rows,x,y0,lh,fz,w){let s='';rows.forEach((r,i)=>{if(!r)return;const y=y0+i*lh;if(r.h)s+=`<rect x="${f(x-8)}" y="${f(y-lh*.78)}" width="${f(w)}" height="${f(lh)}" fill="rgba(255,210,63,.17)"/><rect x="${f(x-8)}" y="${f(y-lh*.78)}" width="3" height="${f(lh)}" fill="var(--acc)"/>`;const c={e:'#ffb0b0',m:'var(--mute)',ok:'var(--acc)',c:'var(--cf)',n:'var(--acc)',d:'#a9c8ff'}[r.k];s+=r.k==='x'?monoX(x,y,r.s,fz):r.k==='y'?monoY(x,y,r.s,fz):mono(x,y,r.s,fz,c||'var(--ink)')});return s}
+/* rows [text, kind, appear time, highlight until]; new lines get a short highlight */
+const typed=(R,t)=>R.filter(r=>t>=r[2]).map(r=>({s:r[0],k:r[1],h:r[3]!=null?t<r[3]:(t-r[2]<.7&&r[0].trim()!==''&&r[1]!=='m')}));
+const r2=v=>Math.round(v*1000)/1000;
+const pyf=v=>{const s2=String(v);return /[.e]/.test(s2)?s2:s2+'.0'};
+
+const YRE=/(#.*$)|("[^"]*")|(^\s*-?\s*[\w\/]+:)/g;
+function monoY(x,y,s,fz){let o='',i=0,m;YRE.lastIndex=0;while((m=YRE.exec(s))){if(!m[0].length){YRE.lastIndex++;continue}if(m.index>i)o+=esc(s.slice(i,m.index));o+=`<tspan style="fill:${m[1]?'#bccbee':m[2]?'#ffe08a':'#a9c8ff'}">${esc(m[0])}</tspan>`;i=m.index+m[0].length}o+=esc(s.slice(i));return`<text x="${f(x)}" y="${f(y)}" style="font:500 ${f(fz)}px var(--mono);fill:var(--ink);white-space:pre" xml:space="preserve">${o}</text>`}
+
+/* ===== inertia: the book's three macros, RViz's equivalent box and mass sphere ===== */
+const PIH=Math.PI/2;
+function inert(t,m,d){if(t==='box'){const[x,y,z]=d;return[(m/12)*(z*z+y*y),(m/12)*(x*x+z*z),(m/12)*(x*x+y*y)]}if(t==='cyl'){const r=d[0],l=d[1];return[(m/12)*(3*r*r+l*l),(m/12)*(3*r*r+l*l),(m/2)*(r*r)]}const r=d[0];return[(2/5)*m*r*r,(2/5)*m*r*r,(2/5)*m*r*r]}
+const eqBox=(m,I)=>[Math.sqrt(6*(I[1]+I[2]-I[0])/m),Math.sqrt(6*(I[0]+I[2]-I[1])/m),Math.sqrt(6*(I[0]+I[1]-I[2])/m)];
+const massD=m=>2*Math.cbrt(.75*m/(Math.PI*11340));
+const LK=['base_link','right_wheel_link','left_wheel_link','caster_wheel_link'];
+function wcol(k){return k==='cyl'?{t:'cyl',r:.1,l:.05,xyz:[0,0,0],rpy:[PIH,0,0]}:k==='box'?{t:'box',s:[.2,.05,.2],xyz:[0,0,0],rpy:[0,0,0]}:{t:'sph',r:.1,xyz:[0,0,0],rpy:[0,0,0]}}
+/* collision and inertial tags of each link, as in the ch13 mobile_base.xacro; o: masses, wheel collision shape, mistakes */
+function linkData(o={}){const m=o.m||{},w=n=>({col:wcol(o.wc||'sph'),in:{t:'cyl',m:m[n]??1,d:[.1,.05],xyz:[0,0,0],rpy:o.badW?[0,0,0]:[PIH,0,0]}});
+return{base_link:{col:{t:'box',s:[.6,.4,.2],xyz:[0,0,.1],rpy:[0,0,0]},in:{t:'box',m:m.base_link??5,d:[.6,.4,.2],xyz:o.badB?[0,0,0]:[0,0,.1],rpy:[0,0,0]}},right_wheel_link:w('right_wheel_link'),left_wheel_link:w('left_wheel_link'),caster_wheel_link:{col:{t:'sph',r:.05,xyz:[0,0,0],rpy:[0,0,0]},in:{t:'sph',m:m.caster_wheel_link??.5,d:[.05],xyz:[0,0,0],rpy:[0,0,0]}}}}
+/* what RViz's RobotModel draws: visuals, collision shapes, red mass spheres and inertia boxes, as extra links on fixed joints */
+function rvModel(D,sh){const B=mkRobot(P0,{x:1}),M={mats:{...B.mats,red:MATS.red},links:[],joints:[...B.joints]};
+for(const l of B.links){M.links.push(sh.vis&&l.v?l:{n:l.n});const d=D[l.n];if(!d)continue;
+const put=(suf,v)=>{M.links.push({n:l.n+suf,v});M.joints.push({n:l.n+suf+'j',ty:'fixed',p:l.n,c:l.n+suf,xyz:[0,0,0]})};
+if(sh.col)put('#c',{...d.col,mat:l.v.mat,mk:d.col.t==='cyl'?1:0});
+if(sh.in){const I=inert(d.in.t,d.in.m,d.in.d),b=eqBox(d.in.m,I).map(v=>v*1.004);put('#i',{t:'box',s:b,xyz:d.in.xyz,rpy:d.in.rpy,mat:'red'})}
+if(sh.mass)put('#m',{t:'sph',r:massD(d.in.m)/2,xyz:d.in.xyz,rpy:[0,0,0],mat:'red'})}return M}
+/* where the wheels and the caster touch the floor; one hidden behind the base shows as a faint ring */
+function hull2(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function inPoly(q,H){let sg=0;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],c=(b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]);if(c!==0){if(sg===0)sg=Math.sign(c);else if(Math.sign(c)!==sg)return false}}return true}
+function contacts(C,T,wc){const B=T.base_link,cs=[];for(const x of[-.3,.3])for(const y of[-.2,.2])for(const z of[0,.2])cs.push(C.P(tp(B,[x,y,z])));const Hb=hull2(cs),bd=C.D(tp(B,[0,0,.1]));
+const hid=p=>{const q=C.P(p);return inPoly(q,Hb)&&C.D(p)<bd};let s='';
+const dot=p=>{const[a,b]=C.P(p);return hid(p)?`<circle cx="${f(a)}" cy="${f(b)}" r="4.4" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="2 2" opacity=".55"/>`:`<circle cx="${f(a)}" cy="${f(b)}" r="4.4" fill="var(--acc)" stroke="#071f4d" stroke-width="1.8"/>`};
+for(const n of['right_wheel_link','left_wheel_link']){const p=T[n].p,h=hid([p[0],p[1],0]);if(wc==='cyl'){const a=C.P([p[0],p[1]-.025,0]),b=C.P([p[0],p[1]+.025,0]);s+=h?`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="2 2" opacity=".55"/>`:`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#071f4d" stroke-width="8" stroke-linecap="round"/><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--acc)" stroke-width="4.5" stroke-linecap="round"/>`}
+else if(wc==='box'){const q=[[.1,.025],[.1,-.025],[-.1,-.025],[-.1,.025]].map(([dx,dy])=>C.P([p[0]+dx,p[1]+dy,0]).map(f).join(','));s+=h?`<polygon points="${q.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="2 2" opacity=".55"/>`:`<polygon points="${q.join(' ')}" fill="rgba(255,210,63,.75)" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>`}else s+=dot([p[0],p[1],0])}
+const c=T.caster_wheel_link.p;return`<g style="pointer-events:none">${s+dot([c[0],c[1],0])}</g>`}
+
+/* ===== Gazebo and RViz views ===== */
+const MGZ=(()=>{const M=mkRobot(P0,{x:1});M.mats={green:MATS.gzgreen,gray:MATS.gzgray};return M})();
+const TILT=Math.atan(.2);/* without wheels to hold it, the base tips back onto its rear edge: tan = 0.1 / 0.5 */
+function rootT(x,y,yaw,tilt=0){let A=TF3(rpyM(0,0,yaw),[x,y,0]);if(tilt){const R=rpyM(0,-tilt,0),c=[.2,0,0];A=tc(A,TF3(R,v3.s(c,mv(R,c))))}return A}
+function camAt(az,el,s,px,py,P=[0,0,0]){const C=cam3(az,el,s,0,0),a=C.P(P);return cam3(az,el,s,px-a[0],py-a[1])}
+const GZG={fc:'rgba(176,196,230,.34)',lc:'rgba(255,255,255,.26)'},RVG={fc:'rgba(8,40,104,.74)',lc:'rgba(230,238,255,.17)'};
+function gridAt(cx,cy,R,st,G){const x0=Math.floor((cx-R)/st)*st,x1=Math.ceil((cx+R)/st)*st,y0=Math.floor((cy-R)/st)*st,y1=Math.ceil((cy+R)/st)*st;return{x0,x1,y0,y1,z:0,st,fill:1,fc:G.fc,lc:G.lc}}
+/* a window frame: Gazebo panes are lighter, RViz panes darker; content is clipped */
+function pane(r,kind,label,body,cid,status){const[x0,y0,x1,y1]=r,fz=Math.max(11,Math.min(13,(x1-x0)/26));let s=`<rect x="${f(x0)}" y="${f(y0)}" width="${f(x1-x0)}" height="${f(y1-y0)}" rx="8" fill="${kind==='gz'?'#17509b':'#06204f'}"/><g clip-path="url(#${cid})">${body}</g>`;
+const w=label.length*fz*.6+14;s+=`<rect x="${f(x0+8)}" y="${f(y0+8)}" width="${f(w)}" height="${f(fz*1.7)}" rx="4" fill="rgba(7,31,77,.85)" stroke="${kind==='gz'?'var(--cf)':'var(--line)'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`+mono(x0+15,y0+8+fz*1.18,label,fz,kind==='gz'?'var(--cf)':'var(--ink)');
+if(status)s+=mono(x0+10,y1-10,status[0],fz,'var(--ink)')+mono(x1-10,y1-10,status[1],fz*.92,'var(--mute)','end');
+return s+`<rect x="${f(x0)}" y="${f(y0)}" width="${f(x1-x0)}" height="${f(y1-y0)}" rx="8" fill="none" stroke="var(--faint)" vector-effect="non-scaling-stroke"/>`}
+const clipR=(id,r)=>`<clipPath id="${id}"><rect x="${f(r[0])}" y="${f(r[1])}" width="${f(r[2]-r[0])}" height="${f(r[3]-r[1])}" rx="8"/></clipPath>`;
+function split(r,dir,gap=12){const[x0,y0,x1,y1]=r;if(dir==='v'){const m=(y0+y1)/2;return[[x0,y0,x1,m-gap/2],[x0,m+gap/2,x1,y1]]}const m=(x0+x1)/2;return[[x0,y0,m-gap/2,y1],[m+gap/2,y0,x1,y1]]}
+/* the robot in Gazebo: visuals with Gazebo's colors, no frames */
+function gzScene(C,o={}){const g=gridAt(o.gc?o.gc[0]:0,o.gc?o.gc[1]:0,o.R||3,o.st||.5,GZG);return scene(C,MGZ,{q:o.q||{},root:o.root||ID,grid:g,hide:o.hide||null,marks:true}).s}
+/* the robot in RViz: Alpha 0.8, TF frames and arrows; without joint states, white wheels at the fixed frame's origin */
+const FR5=['base_footprint','base_link','right_wheel_link','left_wheel_link','caster_wheel_link'];
+function rvScene(C,o={}){const M=mkRobot(P0,{x:1}),nojs=!!o.nojs,g=gridAt(o.gc?o.gc[0]:0,o.gc?o.gc[1]:0,o.R||1.2,o.st||.25,RVG);
+let s=scene(C,M,{q:o.q||{},root:o.root||ID,grid:g,op:.8,flat:nojs?new Set(['right_wheel_link','left_wheel_link']):null,post:nojs?T=>{T.right_wheel_link=ID;T.left_wheel_link=ID}:null,frames:new Set(nojs?['base_footprint','base_link','caster_wheel_link']:FR5),arrows:true,axLen:n=>n==='base_footprint'?.17:n==='base_link'?.14:.09,axW:2}).s;
+if(o.odom){const O=o.odom,b=o.root||ID,p=C.P(O.p);s+=tfArrow(C,b.p,O.p,'rgba(255,210,63,.9)',1,1.5)+axes3(C,O,.22,1,2.4)+txt(p[0]-8,p[1]+16,'odom',o.nfz||12,' text-anchor="end" style="fill:var(--acc)"')}
+return s}
+/* a 1 m box from Gazebo's shapes */
+const MBOX={mats:{b:MATS.gzbox},links:[{n:'box',v:{t:'box',s:[1,1,1],xyz:[0,0,0],rpy:[0,0,0],mat:'b'}}],joints:[]};
+function gizmo(C,p,len){const o=C.P(p),e=C.P([p[0],p[1],p[2]+len]);const dx=e[0]-o[0],dy=e[1]-o[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;return`<g style="pointer-events:none"><line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(e[0])}" y2="${f(e[1])}" stroke="#5aa2ff" stroke-width="3.2"/><path d="M${f(e[0]+ux*12)},${f(e[1]+uy*12)}L${f(e[0]-uy*6)},${f(e[1]+ux*6)}L${f(e[0]+uy*6)},${f(e[1]-ux*6)}Z" fill="#5aa2ff"/></g>`}
+
+/* ===== the diagram: Gazebo, ros_gz_bridge, ROS 2 (the book's Figure 13.2) ===== */
+const GZT=['/model/my_robot/cmd_vel','/world/empty/model/my_robot/joint_state','/model/my_robot/tf'],RST=['/cmd_vel','/joint_states','/tf'],DIRS=['ROS_TO_GZ','GZ_TO_ROS','GZ_TO_ROS'];
+function chipS(x,y,t2,fz,col,op=1){const w=t2.length*fz*.6+12,h=fz*1.75;return`<g opacity="${f(op)}"><rect x="${f(x)}" y="${f(y-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h/2)}" fill="var(--term)" stroke="${col}" stroke-width="1.3" vector-effect="non-scaling-stroke"/>${mono(x+6,y+fz*.36,t2,fz,col==='var(--line)'?'var(--ink)':col)}</g>`}
+function chipRows(items,w,fz,gap=6){let cx=0,n=1;for(const it of items||[]){if(!it||it.op<=.01)continue;const cw=it.t.length*fz*.6+12;if(cx+cw>w&&cx>0){cx=0;n++}cx+=cw+gap}return n}
+function flowChips(items,x,y,w,fz,gap=6){let s='',cx=x,cy=y;const h=fz*1.75;for(const it of items){if(!it||it.op<=.01)continue;const cw=it.t.length*fz*.6+12;if(cx+cw>x+w&&cx>x){cx=x;cy+=h+gap}s+=chipS(cx,cy,it.t,fz,it.col||'var(--line)',it.op);cx+=cw+gap}return s}
+const numC=(x,y,n,fz)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(fz*.62)}" fill="none" stroke="var(--mute)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`+mono(x,y+fz*.3,String(n),fz*.8,'var(--mute)','middle');
+function laneDots(p,q,T,rate,col){let s='';for(let j=0;j<2;j++){const u=((T*rate+j*.5)%1+1)%1;s+=`<circle cx="${f(lerp(p[0],q[0],u))}" cy="${f(lerp(p[1],q[1],u))}" r="3.6" fill="${col}"/>`}return s}
+function arrowLn(p,q,col,w=1.5,dash=''){const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,hx=q[0]-ux*8,hy=q[1]-uy*8;return`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(hx)}" y2="${f(hy)}" stroke="${col}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''} vector-effect="non-scaling-stroke"/><path d="M${f(q[0])},${f(q[1])}L${f(hx-uy*4.5)},${f(hy+ux*4.5)}L${f(hx+uy*4.5)},${f(hy-ux*4.5)}Z" fill="${col}"/>`}
+function gzDiag(x0,y0,x1,y1,o){const W=x1-x0,H=y1-y0,fz=o.fz||11.5,tf=fz*.84,v=x=>x==null||x===false?0:x===true?1:x;let s='';const vert=!!o.vert;
+const boxR=(a,b,c,d,ttl,sub)=>`<rect x="${f(a)}" y="${f(b)}" width="${f(c-a)}" height="${f(d-b)}" rx="10" fill="rgba(7,31,77,.62)" stroke="var(--line)" stroke-width="1.3" vector-effect="non-scaling-stroke"/><text x="${f(a+10)}" y="${f(b+fz*1.5)}" style="font:700 ${f(fz*1.3)}px 'Barlow Condensed',sans-serif;fill:var(--ink)">${esc(ttl)}</text>`+(sub?mono(c-10,b+fz*1.4,sub,fz*.78,'var(--mute)','end'):'');
+const gch=[];if(v(o.model)>0)gch.push({t:'my_robot',op:v(o.model)});if(o.sys){if(v(o.sys.dd)>0)gch.push({t:'DiffDrive',op:v(o.sys.dd),col:'var(--acc)'});if(v(o.sys.jsp)>0)gch.push({t:'JointStatePublisher',op:v(o.sys.jsp),col:'var(--acc)'})}
+const gzRow=(k,x,y,anchor)=>{const a=v(o.gzt&&o.gzt[k]);return a>0?`<g opacity="${f(a)}">${mono(x,y+tf*.35,GZT[k],tf,o.hot&&o.hot['g'+k]?'var(--acc)':'var(--ink)',anchor)}</g>`:''};
+const rsRow=(k,x,y)=>{const a=v(o.rst&&o.rst[k]);if(a<=0)return'';const note=o.rnote&&o.rnote[k];return`<g opacity="${f(a)}">${mono(x,y+tf*.35,RST[k],tf,note?'#ffb0b0':'var(--ink)')}${note?mono(x+RST[k].length*tf*.6+8,y+tf*.35,note,tf*.84,'#ffb0b0'):''}</g>`};
+if(!vert){const gx1=x0+W*(o.gw||.41),rx0=x1-W*(o.rw||.35),LY=[0,1,2].map(k=>y0+H*(.53+.16*k)),cy=y0+H*.31,xb=(gx1+rx0)/2;
+s+=boxR(x0,y0,gx1,y1,'Gazebo',o.world?'world: '+o.world:'')+boxR(rx0,y0,x1,y1,'ROS 2',o.rsub||'');
+if(gch.length)s+=flowChips(gch,x0+10,cy,gx1-x0-20,fz*.78);else if(o.phys)s+=mono(x0+10,cy+fz*.35,'gravity · friction · collisions',fz*.84,'var(--mute)');
+if(o.gzsample)o.gzsample.forEach((t2,i)=>{s+=mono(x0+10,LY[0]+i*(LY[1]-LY[0])*.62+tf*.35,t2,tf,i===0?'var(--acc)':'var(--ink)')});
+for(let k=0;k<3;k++)s+=gzRow(k,gx1-8,LY[k],'end');
+if(o.nodes)s+=flowChips(o.nodes,rx0+10,cy,x1-rx0-20,fz*.78);
+if(o.rossample)o.rossample.forEach((t2,i)=>{s+=mono(rx0+10,LY[0]+i*(LY[1]-LY[0])*.62+tf*.35,t2,tf,i===0||t2.startsWith('$')?'var(--acc)':t2.startsWith('#')?'var(--mute)':'var(--ink)')});
+for(let k=0;k<3;k++)s+=rsRow(k,rx0+10,LY[k]);
+const bk=v(o.bridge);if(bk>0){const bw=Math.min(rx0-gx1-20,128),bx0=xb-bw/2;s+=`<g opacity="${f(bk)}"><rect x="${f(bx0)}" y="${f(LY[0]-fz*2.3)}" width="${f(bw)}" height="${f(LY[2]-LY[0]+fz*3.3)}" rx="8" fill="rgba(255,210,63,.07)" stroke="var(--acc)" stroke-width="1.3" vector-effect="non-scaling-stroke"/>${mono(xb,LY[0]-fz*1.25,'ros_gz_bridge',fz*.82,'var(--acc)','middle')}</g>`}
+for(let k=0;k<3;k++){const a=v(o.lanes&&o.lanes[k]);if(a<=0)continue;const y=LY[k],p=k===0?[rx0,y]:[gx1,y],q=k===0?[gx1,y]:[rx0,y],col=o.hot&&o.hot['l'+k]?'var(--acc)':'var(--line)';s+=`<g opacity="${f(a)}">${arrowLn(p,q,col,1.5)}${bk>0?mono(xb,y-5,DIRS[k],fz*.6,'var(--mute)','middle'):''}</g>`;if(o.T!=null&&o.flow&&o.flow[k]&&a>=.99)s+=laneDots(p,q,o.T,k===0?.9:.7,'var(--cf)')}
+const sp=v(o.spawn);if(sp>0){const p=[rx0,cy],q=[gx1,cy];s+=`<g opacity="${f(sp)}">${arrowLn(p,q,'var(--acc)',1.6,'5 4')}${mono(xb,cy-7,'spawn',fz*.8,'var(--acc)','middle')}${mono(xb,cy+fz*1.15,'/world/empty/create',fz*.62,'var(--mute)','middle')}</g>`;if(o.T!=null&&sp>=.99)s+=laneDots(p,q,o.T,1.2,'var(--acc)')}
+if(o.gap)s+=mono(xb,y0+H*.69,o.gap,fz*.8,'var(--mute)','middle')}
+else{const bh=H*.4,gy1=y0+bh,ry0=y1-bh,mid=(gy1+ry0)/2,cyG=y0+fz*3.05,cyR=ry0+fz*3.05,ch=fz*.78*1.75+6,shG=(chipRows(gch,W-20,fz*.78)-1)*ch,shR=(chipRows(o.nodes,W-20,fz*.78)-1)*ch,RY=k=>fz*(4.85+1.45*k),LX=[.52,.69,.86].map(u=>x0+W*u);
+s+=boxR(x0,y0,x1,gy1,'Gazebo',o.world?'world: '+o.world:'')+boxR(x0,ry0,x1,y1,'ROS 2',o.rsub||'');
+if(gch.length)s+=flowChips(gch,x0+10,cyG,W-20,fz*.78);else if(o.phys)s+=mono(x0+10,cyG+fz*.35,'gravity · friction · collisions',fz*.84,'var(--mute)');
+if(o.gzsample)o.gzsample.forEach((t2,i)=>{s+=mono(x0+10,y0+RY(i)+tf*.35,t2,tf,i===0?'var(--acc)':'var(--ink)')});
+for(let k=0;k<3;k++){const a=v(o.gzt&&o.gzt[k]);if(a>0)s+=`<g opacity="${f(a)}">${numC(x0+18,y0+RY(k)+shG,k+1,fz)}</g>`+gzRow(k,x0+32,y0+RY(k)+shG,'start')}
+if(o.nodes)s+=flowChips(o.nodes,x0+10,cyR,W-20,fz*.78);
+if(o.rossample)o.rossample.forEach((t2,i)=>{s+=mono(x0+10,ry0+RY(i)+shR+tf*.35,t2,tf,i===0||t2.startsWith('$')?'var(--acc)':t2.startsWith('#')?'var(--mute)':'var(--ink)')});
+for(let k=0;k<3;k++){const a=v(o.rst&&o.rst[k]);if(a>0)s+=`<g opacity="${f(a)}">${numC(x0+18,ry0+RY(k)+shR,k+1,fz)}</g>`+rsRow(k,x0+32,ry0+RY(k)+shR)}
+const bk=v(o.bridge);if(bk>0)s+=`<g opacity="${f(bk)}"><rect x="${f(x0+W*.04)}" y="${f(mid-fz*1.05)}" width="${f(W*.92)}" height="${f(fz*2.1)}" rx="8" fill="rgba(255,210,63,.07)" stroke="var(--acc)" stroke-width="1.3" vector-effect="non-scaling-stroke"/>${mono(x0+W*.04+10,mid+fz*.3,'ros_gz_bridge',fz*.82,'var(--acc)')}</g>`;
+for(let k=0;k<3;k++){const a=v(o.lanes&&o.lanes[k]);if(a<=0)continue;const x=LX[k],p=k===0?[x,ry0]:[x,gy1],q=k===0?[x,gy1]:[x,ry0],col=o.hot&&o.hot['l'+k]?'var(--acc)':'var(--line)';s+=`<g opacity="${f(a)}">${arrowLn(p,q,col,1.5)}${numC(x+fz*.95,gy1+fz*.9,k+1,fz*.85)}</g>`;if(o.T!=null&&o.flow&&o.flow[k]&&a>=.99)s+=laneDots(p,q,o.T,k===0?.9:.7,'var(--cf)')}
+const sp=v(o.spawn);if(sp>0){const x=x0+W*.3,p=[x,ry0],q=[x,gy1];s+=`<g opacity="${f(sp)}">${arrowLn(p,q,'var(--acc)',1.6,'5 4')}${mono(x+10,mid-2,'spawn',fz*.8,'var(--acc)')}${mono(x+10,mid+fz*.95,'/world/empty/create',fz*.62,'var(--mute)')}</g>`;if(o.T!=null&&sp>=.99)s+=laneDots(p,q,o.T,1.2,'var(--acc)')}
+if(o.gap)s+=mono(x0+W*.7,mid+fz*.3,o.gap,fz*.8,'var(--mute)','middle')}
+return s}
+/* RViz's Displays panel, RobotModel part, drawn as a picture */
+function rmPanel(x0,y0,x1,y1,st,fz){const rows=[['▾ RobotModel',null,0],['Visual Enabled',st.vis,1],['Collision Enabled',st.col,1],['▾ Mass Properties',null,1],['Mass',st.mass,2],['Inertia',st.in,2]];
+let s=`<rect x="${f(x0)}" y="${f(y0)}" width="${f(x1-x0)}" height="${f(y1-y0)}" rx="10" fill="rgba(7,31,77,.62)" stroke="var(--line)" stroke-width="1.3" vector-effect="non-scaling-stroke"/><text x="${f(x0+10)}" y="${f(y0+fz*1.5)}" style="font:700 ${f(fz*1.3)}px 'Barlow Condensed',sans-serif;fill:var(--ink)">RViz · Displays</text>`;
+const lh=Math.min(fz*1.75,(y1-y0-fz*3.2)/rows.length);rows.forEach(([t2,val,ind],i)=>{const y=y0+fz*2.7+(i+.62)*lh,hot=st.hot===t2;if(hot)s+=`<rect x="${f(x0+4)}" y="${f(y-lh*.62)}" width="${f(x1-x0-8)}" height="${f(lh)}" rx="4" fill="rgba(255,210,63,.18)"/>`;s+=mono(x0+12+ind*fz*1.2,y+fz*.32,t2,fz*.9,hot?'var(--acc)':val==null?'var(--mute)':'var(--ink)');
+if(val!=null){const bx=x1-12-fz,by=y-fz*.5;s+=`<rect x="${f(bx)}" y="${f(by)}" width="${f(fz)}" height="${f(fz)}" rx="2" fill="${val?'var(--acc)':'none'}" stroke="${val?'var(--acc)':'var(--line)'}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`+(val?`<path d="M${f(bx+fz*.2)},${f(by+fz*.5)}l${f(fz*.22)},${f(fz*.24)}l${f(fz*.38)},${f(-fz*.46)}" fill="none" stroke="#0b2a63" stroke-width="2"/>`:'')}});return s}
+
+/* ===== hero ===== */
+const HS=[{name:'Gazebo alone',P:13,still:11},{name:'Inertia and collision',P:12,still:5.4},{name:'Spawn',P:11,still:9},{name:'Nothing moves yet',P:11,still:9.4},{name:'Systems and a bridge',P:12,still:10.6},{name:'Drive',P:13.5,still:6.4}];
+const HC=['Gazebo is a simulator with its own topics. Started on its own with the empty world, then set running with play, it drops a lifted box with gravity. gz topic -l lists its topics, but ROS 2 sees none of them and no node: they are separate projects.',
+'Gazebo needs two more tags in each physical link. <inertial> holds the mass, origin and inertia matrix, written once as Xacro macros. In RViz, with Visual off and Mass Properties, Inertia on, each link shows its red equivalent box. <collision> is a simple shape: the wheels get spheres, which touch the floor at one point.',
+'Three terminals: robot_state_publisher with the URDF, Gazebo with the empty world already running (-r), then create, which reads the URDF from robot_description and asks Gazebo to spawn it. The robot appears in the world as my_robot.',
+'The robot is in Gazebo, but nothing drives it and nothing publishes /joint_states. There is no /cmd_vel to send commands to, and RViz draws the wheels white, with No transform from [left_wheel_link]. On a real robot, a driver and encoders fill that gap. Here, Gazebo systems will.',
+'Two systems go into mobile_base_gazebo.xacro. DiffDrive turns the wheels from commands on /model/my_robot/cmd_vel and publishes the odom TF. JointStatePublisher publishes the wheels\' states. ros_gz_bridge, configured by gazebo_bridge.yaml, maps their three topics to /cmd_vel, /joint_states and /tf.',
+'One launch file starts everything, RViz included. A key in teleop_twist_keyboard sends a command on /cmd_vel, the bridge passes it to DiffDrive, and the wheels turn in Gazebo. Joint states and the odom TF come back, so RViz, with Fixed Frame odom, shows the robot driving the same circle.'];
+const H={el:$('#hero'),vis:true,still:0,st:0,s0:0};
+function hLay(W){if(W<640){const fs=clamp(13*520/W,14,20);return{nr:1,VW:520,VH:1420,fs,fz:fs*.64,lh:fs*1.04,card:[16,16,504,588],g:[16,604,504,994],gv:1,a3:[16,1010,504,1404],sp:'v'}}
+if(W<1000)return{nr:0,md:1,VW:720,VH:1114,fs:13,fz:12,lh:17,card:[16,16,704,476],g:[16,492,704,724],gv:0,a3:[16,740,704,1098],sp:'h'};
+return{nr:0,VW:1200,VH:640,fs:13,fz:11.6,lh:16.6,card:[24,24,480,616],g:[512,24,1176,262],gv:0,a3:[512,276,1176,616],sp:'h'}}
+H.draw=function(){const el=this.el,L=hLay(el.clientWidth||900);el.setAttribute('viewBox',`0 0 ${L.VW} ${L.VH}`);el.style.aspectRatio=`${L.VW} / ${L.VH}`;this.L=L;const[p1,p2]=split(L.a3,L.sp);
+el.innerHTML=`<defs>${clipR('hclip',L.card)}${clipR('hpa',L.a3)}${clipR('hp1',p1)}${clipR('hp2',p2)}</defs><g class="dyn"></g>`;this.d=$('.dyn',el)};
+/* card rows: [text, kind, time]; kinds as in rowsSVG */
+const HR=[
+[['# Terminal 1','m',0],['$ sudo apt install ros-jazzy-ros-gz','ok',.2],['$ gz sim empty.sdf','ok',.9],['# ▶ at the bottom left, then add a box,','m',2.3],['# lift it with the translation tool, let go','m',2.6],['','',3],['# Terminal 2','m',7.6],['$ gz topic -l','ok',7.8],['/clock','',8.2],['/stats','',8.3],['/world/empty/pose/info','',8.4],['/world/empty/scene/info','',8.5],['…','m',8.6],['$ ros2 topic list','ok',9.2],['/parameter_events','',9.6],['/rosout','',9.7],['$ ros2 node list','ok',10.2],['# nothing: Gazebo is not part of ROS 2','m',10.6]],
+[['<!-- common_properties.xacro -->','m',0],['<xacro:macro name="box_inertia"','x',.2],['             params="m x y z o_xyz o_rpy">','x',.3],['  <inertial>','x',.45],['    <mass value="${m}" />','x',.6],['    <origin xyz="${o_xyz}" rpy="${o_rpy}" />','x',.75],['    <inertia ixx="${(m/12) * (z*z + y*y)}" …','x',.9],['  </inertial>','x',1.05],['</xacro:macro>','x',1.15],['<!-- mobile_base.xacro, in base_link -->','m',1.7],['<xacro:box_inertia m="5.0" x="${base_length}" …','x',1.9],['    o_xyz="0 0 ${base_height / 2.0}" o_rpy="0 0 0" />','x',2.1],['$ ros2 launch my_robot_description display.launch.xml','ok',2.8],['# RobotModel: Visual off, Mass Properties: Inertia','m',3.4],['<!-- each wheel: a sphere for the collision -->','m',6.2],['<collision>','x',6.4],['  <geometry>','x',6.55],['    <sphere radius="${wheel_radius}" />','x',6.7],['  </geometry>','x',6.85],['  <origin xyz="0 0 0" rpy="0 0 0" />','x',7],['</collision>','x',7.15],['# RobotModel: Inertia off, Collision Enabled','m',7.6]],
+[['# Terminal 1','m',0],['$ ros2 run robot_state_publisher robot_state_publisher \\','ok',.2],['    --ros-args -p robot_description:="$(xacro \\','ok',.4],['    …/my_robot_description/urdf/my_robot.urdf.xacro)"','ok',.6],['[INFO] […] [robot_state_publisher]: Robot initialized','c',1.2],['# Terminal 2','m',2.2],['$ ros2 launch ros_gz_sim gz_sim.launch.py \\','ok',2.4],['    gz_args:="empty.sdf -r"','ok',2.6],['[INFO] [gazebo-1]: process started with pid [4127]','c',3.2],['# Terminal 3','m',4.4],['$ ros2 run ros_gz_sim create -topic robot_description','ok',4.6],['[INFO] […] [ros_gz_sim]: Requesting list of world names.','c',5.3],['[INFO] […] [ros_gz_sim]: Waiting messages on topic','c',5.8],['    [robot_description].','c',5.8],['[INFO] […] [ros_gz_sim]: Entity creation successful.','c',6.4],['# my_robot is in the empty world','m',7.2]],
+[['$ ros2 topic list','ok',0],['/joint_states','',.4],['/parameter_events','',.5],['/robot_description','',.6],['/rosout','',.7],['/tf','',.8],['/tf_static','',.9],['# no /cmd_vel: nothing to send commands to','m',1.4],['$ ros2 topic echo /joint_states','ok',2.4],['# … nothing arrives','m',3],['$ ros2 run rviz2 rviz2 -d …/rviz/urdf_config.rviz','ok',4.4],['RobotModel: Status: Error','e',5.6],['  No transform from [left_wheel_link] to [base_footprint]','e',5.8],['  No transform from [right_wheel_link] to [base_footprint]','e',6],['# real robot: a driver and encoders. Here: systems','m',7.4]],
+[['<!-- mobile_base_gazebo.xacro -->','m',0],['<gazebo>','x',.2],['  <plugin filename="gz-sim-diff-drive-system"','x',.35],['          name="gz::sim::systems::DiffDrive">','x',.5],['    <left_joint>base_left_wheel_joint</left_joint>','x',.65],['    <right_joint>base_right_wheel_joint</right_joint>','x',.8],['    <frame_id>odom</frame_id> <child_frame_id>…','x',.95],['    <wheel_separation>0.45</wheel_separation>','x',1.1],['    <wheel_radius>0.1</wheel_radius>','x',1.25],['  </plugin>','x',1.4],['</gazebo>','x',1.5],['<gazebo>','x',2.2],['  <plugin filename="gz-sim-joint-state-publisher-system"','x',2.35],['          name="gz::sim::systems::JointStatePublisher">','x',2.5],['  </plugin>','x',2.6],['</gazebo>','x',2.7],['# config/gazebo_bridge.yaml, one entry per topic:','m',4.4],['- ros_topic_name: "/cmd_vel"','y',4.6],['  gz_topic_name: "/model/my_robot/cmd_vel"','y',4.75],['  ros_type_name: "geometry_msgs/msg/Twist"','y',4.9],['  gz_type_name: "gz.msgs.Twist"','y',5.05],['  direction: ROS_TO_GZ','y',5.2],['- /joint_states ← gz.msgs.Model, GZ_TO_ROS','y',6.2],['- /tf ← gz.msgs.Pose_V, GZ_TO_ROS','y',7.2],['<node pkg="ros_gz_bridge" exec="parameter_bridge">','x',8.2],['  <param name="config_file" value="…/gazebo_bridge.yaml" />','x',8.4]],
+[['$ ros2 launch my_robot_bringup my_robot.launch.xml','ok',0],['[INFO] [robot_state_publisher-1]: process started …','c',.5],['[INFO] [gazebo-2]: process started …','c',.65],['[INFO] [create-3]: process started …','c',.8],['[INFO] [parameter_bridge-4]: process started …','c',.95],['[INFO] [rviz2-5]: process started …','c',1.1],['# Gazebo and RViz open; in RViz, Fixed Frame: odom','m',1.6],['$ ros2 run teleop_twist_keyboard teleop_twist_keyboard','ok',2.2],['currently:  speed 0.5  turn 1.0','',2.7],['u  → linear.x 0.5, angular.z 1.0: a circle','ok',3.2,4.4],['k  → stop','ok',9.6,10.6],['# odom → base_footprint is back where it started','m',10.4]]];
+const HT=['Two terminals','Inertia and collision','Three terminals','Nothing moves yet','Systems and a bridge','One launch file, then the keys'];
+const CIRC=t=>{const w=1,v=.5,a=w*t;return[v/w*Math.sin(a),v/w*(1-Math.cos(a)),a]};/* key u: 0.5 m/s and 1.0 rad/s, a circle of radius 0.5 m */
+H.tick=function(T){if(!this.d)return;const L=this.L,si=this.st,S=HS[si],t=started?(((T-this.s0)%S.P)+S.P)%S.P:S.still,[cx0,cy0,cx1,cy1]=L.card,fs=L.fs;let fz=L.fz,lh=L.lh;if(si===1||si===4){fz*=.88;lh*=.92}
+const tx=cx0+16,ty0=cy0+(L.nr?fs*1.3:24),y0=ty0+(L.nr?fs*1.15:20),cw=cx1-cx0-16,[gx0,gy0,gx1,gy1]=L.g,gfz=L.nr?L.fs*.85:L.md?12:11.5,[p1,p2]=split(L.a3,L.sp);
+const rows=typed(HR[si],t);let dg='',ps='';const go={fz:gfz,vert:L.gv,T:started?T:null};
+const cam=(r,P,k,el=.42,az=-.95)=>{const w=r[2]-r[0],h=r[3]-r[1];return camAt(az,el,Math.min(w,h)*k,(r[0]+r[2])/2,(r[1]+r[3])/2+h*.06,P)};
+const gzStat=run=>[run?'❚❚':'▶',run?'RTF 98 %':'paused'];
+if(si===0){const gon=t>=1.2,run=t>=2.4,bz=t<3.4?null:t<4.4?.5:t<5.6?lerp(.5,1.7,ramp(t,4.4,5.6)):t<6?1.7:Math.max(.5,1.7-4.9*(t-6)*(t-6));
+let b='';if(gon){const C=cam(L.a3,[0,0,.9],.32,.38);b=ground(C,gridAt(0,0,5,1,GZG));if(bz!=null){b+=scene(C,MBOX,{root:TF3(I3,[0,0,bz]),grid:null}).s;if(t>=4.2&&t<6)b+=gizmo(C,[0,0,bz+.5],.55)}}else b=mono((L.a3[0]+L.a3[2])/2,(L.a3[1]+L.a3[3])/2,'$ gz sim empty.sdf …',gfz*1.1,'var(--mute)','middle');
+ps=pane(L.a3,'gz','Gazebo',b,'hpa',gon?gzStat(run):null);
+dg=gzDiag(gx0,gy0,gx1,gy1,{...go,world:gon?'empty':null,phys:gon,gzsample:t>=8.2?['gz topic -l','/clock  /stats','/world/empty/scene/info …']:null,rossample:t>=9.2?['$ ros2 topic list','/parameter_events  /rosout',...(t>=10.2?['$ ros2 node list: nothing']:[])]:null,gap:'not connected',T:null})}
+if(si===1){const ph=t<3.4?0:t<6.2?1:2,sh={vis:ph===0,col:ph===2,in:ph===1,mass:false},D=linkData(),M=rvModel(D,sh),C=cam(L.a3,[0,0,.12],L.nr?1.05:.95,.42,-.95+(started?.12*Math.sin(T*.3):0));
+const sc=scene(C,M,{grid:gridAt(0,0,.7,.1,RVG),op:sh.vis?.8:1,fade:null});let b=sc.s;if(ph===2)b+=contacts(C,sc.T,'sph');ps=pane(L.a3,'rv','RViz · RobotModel',b,'hpa');
+const W=gx1-gx0,pw=L.gv?W:Math.min(270,W*.42);dg=rmPanel(gx0,gy0,L.gv?gx1:gx0+pw,L.gv?gy0+(gy1-gy0)*.55:gy1,{...sh,hot:ph===1?'Inertia':ph===2?'Collision Enabled':'Visual Enabled'},gfz);
+const tx0=L.gv?gx0+10:gx0+pw+18,ty=L.gv?gy0+(gy1-gy0)*.62:gy0+gfz*1.6,tl=gfz*(L.gv?1.4:1.55),TR=ph===2?[['Collision shapes','n'],['base_link  box, as the visual',''],['wheels     sphere, radius 0.1',''],['           one contact point each','ok'],['caster     sphere, as the visual','']]:[['Red boxes RViz draws (m)','n'],['base_link  0.60 × 0.40 × 0.20',''],['           the base itself','m'],['wheels     0.17 × 0.17 × 0.05',''],['           upright, like the wheel','m'],['caster     0.077 cube','']];
+TR.forEach(([t2,k],i)=>{dg+=mono(tx0,ty+i*tl,t2,gfz*.86,k==='n'?'var(--acc)':k==='m'?'var(--mute)':k==='ok'?'var(--acc)':'var(--ink)')})}
+if(si===2){const gon=t>=3.2,sp=t>=6.4;let b='';if(gon){const C=cam(L.a3,[0,0,.12],L.nr?1.05:.95);b=gzScene(C,{hide:sp?null:new Set(LK),R:1.6})}else b=mono((L.a3[0]+L.a3[2])/2,(L.a3[1]+L.a3[3])/2,'Gazebo not started yet',gfz*1.1,'var(--mute)','middle');
+ps=pane(L.a3,'gz','Gazebo',b,'hpa',gon?gzStat(true):null);
+dg=gzDiag(gx0,gy0,gx1,gy1,{...go,world:gon?'empty':null,phys:gon&&!sp,model:sp?1:0,nodes:[{t:'robot_state_publisher',op:clamp((t-1)/.4,0,1)},{t:'create',op:t<4.6?0:t<7.6?1:clamp(1-(t-7.6)/.6,0,1),col:'var(--acc)'}],rossample:t>=1.2?['/robot_description']:null,spawn:t>=5.9&&t<7?1:0,gap:t<5.9?'no bridge yet':null})}
+if(si===3){const rv=t>=5.2;const C1=cam(p1,[0,0,.12],L.nr?1:.85),C2=cam(p2,[0,0,.12],L.nr?1:.85);
+ps=pane(p1,'gz','Gazebo',gzScene(C1,{R:1.6}),'hp1',gzStat(true))+pane(p2,'rv','RViz · Fixed Frame base_footprint',rv?rvScene(C2,{nojs:true})+env((p2[0]+p2[2])/2,p2[3]-gfz*1.6,'No transform from [left_wheel_link]','bad',gfz*.8):mono((p2[0]+p2[2])/2,(p2[1]+p2[3])/2,'RViz not started yet',gfz,'var(--mute)','middle'),'hp2');
+dg=gzDiag(gx0,gy0,gx1,gy1,{...go,world:'empty',model:1,nodes:[{t:'robot_state_publisher',op:1},{t:'rviz2',op:clamp((t-4.6)/.4,0,1)}],rst:[t>=.4?.45:0,t>=.4?1:0,t>=.4?1:0],rnote:[t>=1.4?'missing':null,t>=3?'nothing arrives':null,t>=5.8?'no wheel TFs':null],gap:'no bridge'})}
+if(si===4){const js=t>=6.2,tfo=t>=7.2,C1=cam(p1,[0,0,.12],L.nr?1:.85),C2=cam(p2,[0,0,.12],L.nr?1:.85);
+ps=pane(p1,'gz','Gazebo',gzScene(C1,{R:1.6}),'hp1',gzStat(true))+pane(p2,'rv','RViz · Fixed Frame base_footprint',rvScene(C2,{nojs:!js,odom:tfo?ID:null}),'hp2');
+dg=gzDiag(gx0,gy0,gx1,gy1,{...go,world:'empty',model:1,sys:{dd:clamp((t-1.2)/.4,0,1),jsp:clamp((t-2.4)/.4,0,1)},gzt:[clamp((t-1.4)/.4,0,1),clamp((t-2.7)/.4,0,1),clamp((t-1.4)/.4,0,1)],bridge:clamp((t-4.4)/.5,0,1),lanes:[clamp((t-5.2)/.4,0,1),clamp((t-6.2)/.4,0,1),clamp((t-7.2)/.4,0,1)],flow:[false,js,tfo],nodes:[{t:'robot_state_publisher',op:1},{t:'rviz2',op:1}],rst:[clamp((t-5.2)/.4,0,1),1,1],rnote:[null,js?null:'nothing arrives',tfo?null:'no odom'],hot:{l0:t>=5.2&&t<6.2,l1:t>=6.2&&t<7.2,l2:t>=7.2&&t<8.2}})}
+if(si===5){const tm=clamp(t-3.3,0,2*Math.PI),[x,y,a]=CIRC(tm),moving=t>3.3&&t<3.3+2*Math.PI,root=rootT(x,y,a),wr=(.5+1*.225)/.1*tm,wl=(.5-1*.225)/.1*tm,q={base_right_wheel_joint:wrapA(wr),base_left_wheel_joint:wrapA(wl)};
+const k=.5,C1=cam(p1,[0,.5,0],k,.62),C2=cam(p2,[0,.5,0],k,.62);
+ps=pane(p1,'gz','Gazebo',gzScene(C1,{q,root,gc:[0,.5],R:2.4}),'hp1',gzStat(true))+pane(p2,'rv','RViz · Fixed Frame odom',rvScene(C2,{q,root,odom:ID,gc:[0,.5],R:1.6,st:.25}),'hp2');
+dg=gzDiag(gx0,gy0,gx1,gy1,{...go,world:'empty',model:1,sys:{dd:1,jsp:1},gzt:[1,1,1],bridge:1,lanes:[1,1,1],flow:[(t>3.1&&t<3.9)||(t>9.5&&t<10.3),true,true],nodes:[{t:'robot_state_publisher',op:1},{t:'rviz2',op:1},{t:'teleop_twist_keyboard',op:clamp((t-2.2)/.4,0,1),col:'var(--cf)'}],rst:[1,1,1],hot:{l0:moving}})}
+const card=txt(tx,ty0,HT[si],L.nr?fs*.78:13,' style="fill:var(--acc)"')+rowsSVG(rows,tx,y0,lh,fz,cw);
+this.d.innerHTML=ps+dg+`<rect x="${cx0}" y="${cy0}" width="${cx1-cx0}" height="${cy1-cy0}" rx="10" fill="var(--term)" stroke="var(--faint)" vector-effect="non-scaling-stroke"/><g clip-path="url(#hclip)">${card}</g>`};
+$('#hsteps').innerHTML=HS.map((h,i)=>`<button class="btn" type="button" data-h="${i}" aria-pressed="${i===0}">${i+1} · ${h.name}</button>`).join('');
+const hCap=()=>{$('#hcap').textContent=HC[H.st]};seg2($('#hsteps'),'data-h',v=>{H.st=+v;H.s0=T;paint(H);hCap()});hCap();
+
+
+/* a 3D figure drawn as one window (Gazebo or RViz), with a clip path */
+function v3pane(el,W,N,id){const g={el,vis:false,still:0,id};g.draw=function(){const w=this.el.clientWidth||460;this.nr=w<440;const[VW,VH]=this.nr?N:W;this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML=`<defs>${clipR(this.id,[0,0,VW,VH])}</defs><g class="dyn"></g>`;this.d=$('.dyn',this.el)};return g}
+
+/* ===== G: Gazebo on its own ===== */
+const GS={start:'gz',run:false,simT:0,z:.5,vz:0,lift:null,cmd:'gz topic -l',land:false};
+$('#gstart').innerHTML=[['gz','gz sim empty.sdf'],['launch','ros2 launch ros_gz_sim gz_sim.launch.py']].map(([k,l],i)=>`<button class="btn" type="button" data-gs="${k}" aria-pressed="${i===0}"><code>${esc(l)}</code></button>`).join('');
+$('#gcmd').innerHTML=['gz topic -l','ros2 topic list','ros2 node list'].map((c,i)=>`<button class="btn" type="button" data-gc="${c}" aria-pressed="${i===0}"><code>${c}</code></button>`).join('');
+const GTm=Term($('#gt'),40);
+const GZTOP=['/clock','/gazebo/resource_paths','/stats','/world/empty/clock','/world/empty/dynamic_pose/info','/world/empty/pose/info','/world/empty/scene/deletion','/world/empty/scene/info','/world/empty/state','/world/empty/stats'];
+function gTerm(){const c=GS.cmd,L=[['p','$ '+c]];if(c==='gz topic -l')L.push(...GZTOP.map(s2=>['',s2]),['d','… and more, from the GUI']);else if(c==='ros2 topic list')L.push(['','/parameter_events'],['','/rosout'],['d','# only the two topics every ROS 2 graph has']);else L.push(['d','# no output: no node at all']);GTm.set(L)}
+function gRead(){const st=GS.lift?'held by the translation tool':GS.z>.5005?(GS.run?'falling':'in the air'):'on the ground';$('#gread').innerHTML=`Simulation <b class="${GS.run?'ok':''}">${GS.run?'running':'paused'}</b> · sim time <b>${GS.simT.toFixed(2)} s</b> · box <b>${(GS.z-.5).toFixed(2)} m</b> above the ground, ${st}`}
+function gUI(why){const b=$('#gplay');b.textContent=GS.run?'❚❚ Pause':'▶ Play';b.setAttribute('aria-pressed',String(GS.run));gTerm();gRead();
+const C={start:GS.start==='gz'?'gz sim starts Gazebo on its own: no ROS 2 at all. It opens with time stopped.':'The launch file from ros_gz_sim runs the same gz sim for you, and your launch files can include it. Gazebo still has nothing to do with ROS 2: the lists stay empty.',play:GS.run?'Time runs: the real-time factor appears at the bottom right. Now lift the box.':'Paused: time stops, and so does the physics.',lift:GS.run?'The tool holds the box up. Let go, and gravity takes over.':'Paused, the box stays where you put it: no time, no gravity. Press play.',land:'The box falls and stops on the ground plane: gravity and a collision, simulated by Gazebo.',reset:'Back to the start: box on the ground, time at zero, paused.',cmd:GS.cmd==='gz topic -l'?'Gazebo\'s own topics, through its own tools. They aren\'t ROS 2 topics.':GS.cmd==='ros2 topic list'?'ROS 2 sees none of Gazebo\'s topics.':'No node: Gazebo isn\'t a ROS 2 node, even when a ROS 2 launch file starts it.'};
+$('#gcap').textContent=C[why]||C.start;paint(G3)}
+seg2($('#gstart'),'data-gs',v=>{GS.start=v;gUI('start')});seg2($('#gcmd'),'data-gc',v=>{GS.cmd=v;gUI('cmd')});
+$('#gplay').addEventListener('click',()=>{GS.run=!GS.run;gUI('play')});
+$('#glift').addEventListener('click',()=>{const z1=1.5;GS.vz=0;GS.land=false;if(!playing){GS.z=z1;GS.lift=null;gUI('lift');return}GS.lift={z0:GS.z,z1,u:0};gUI('lift')});
+$('#greset').addEventListener('click',()=>{Object.assign(GS,{run:false,simT:0,z:.5,vz:0,lift:null,land:false});gUI('reset')});
+function gStep(dt){if(GS.lift){GS.lift.u=Math.min(1,GS.lift.u+dt/.6);GS.z=lerp(GS.lift.z0,GS.lift.z1,easeIO(GS.lift.u));if(GS.lift.u>=1)GS.lift=null}
+if(GS.run){GS.simT+=dt*.98;if(!GS.lift&&GS.z>.5){GS.vz-=9.81*dt*.98;GS.z+=GS.vz*dt*.98;if(GS.z<=.5){GS.z=.5;GS.vz=0;if(!GS.land){GS.land=true;gUI('land')}}}}gRead()}
+const G3=v3pane($('#g3'),[460,300],[340,290],'gclip');G3.az=-.95;G3.elv=.36;
+G3.tick=function(){if(!this.d)return;const nr=this.nr,C=camAt(this.az,this.elv,nr?78:96,this.VW/2,this.VH*.5,[0,0,1]);
+let b=ground(C,gridAt(0,0,6,1,GZG))+scene(C,MBOX,{root:TF3(I3,[0,0,GS.z]),grid:null}).s;if(GS.lift||GS.z>.5005&&!GS.run)b+=gizmo(C,[0,0,GS.z+.5],.5);
+this.d.innerHTML=pane([0,0,this.VW,this.VH],'gz','Gazebo · empty.sdf',b,this.id,[GS.run?'❚❚':'▶',GS.run?'RTF 98 %':'paused'])};
+orbit(G3);
+
+/* ===== A: inertial and collision tags, checked in RViz ===== */
+const AS={vis:true,col:false,mass:false,in:false,sel:'base_link',m:{base_link:5,right_wheel_link:1,left_wheel_link:1,caster_wheel_link:.5},badB:false,badW:false,wc:'sph',last:'start'};
+$('#alinks').innerHTML=LK.map((n,i)=>`<button class="btn" type="button" data-al="${n}" aria-pressed="${i===0}">${n}</button>`).join('');
+$('#ashape').innerHTML=[['sph','sphere (the book)'],['cyl','cylinder'],['box','box']].map(([k,l],i)=>`<button class="btn" type="button" data-as="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+const isW=n=>n.endsWith('_wheel_link')&&n!=='caster_wheel_link';
+/* the selected link in mobile_base.xacro, and what xacro makes of it */
+function aSrc(){const n=AS.sel,m=pyf(AS.m[n]),cg=AS.wc==='cyl'?['<cylinder radius="${wheel_radius}" length="${wheel_length}" />','<origin xyz="0 0 0" rpy="${pi / 2.0} 0 0" />']:AS.wc==='box'?['<box size="${2 * wheel_radius} ${wheel_length} ${2 * wheel_radius}" />','<origin xyz="0 0 0" rpy="0 0 0" />']:['<sphere radius="${wheel_radius}" />','<origin xyz="0 0 0" rpy="0 0 0" />'];
+if(n==='base_link')return{L:['<link name="base_link">','    <visual> … </visual>','    <collision>','        <geometry>','            <box size="${base_length} ${base_width} ${base_height}" />','        </geometry>','        <origin xyz="0 0 ${base_height / 2.0}" rpy="0 0 0" />','    </collision>',`    <xacro:box_inertia m="${m}" x="\${base_length}" y="\${base_width}" z="\${base_height}"`,`                       o_xyz="${AS.badB?'0 0 0':'0 0 ${base_height / 2.0}'}" o_rpy="0 0 0" />`,'</link>'],col:[3,8],ine:[9,10],mass:[9],bad:AS.badB?[10]:[]};
+if(isW(n))return{L:['<xacro:macro name="wheel_link" params="prefix">','    <link name="${prefix}_wheel_link">','        <visual> … </visual>','        <collision>','            <geometry>','                '+cg[0],'            </geometry>','            '+cg[1],'        </collision>',`        <xacro:cylinder_inertia m="${m}" r="\${wheel_radius}" l="\${wheel_length}"`,`                                o_xyz="0 0 0" o_rpy="${AS.badW?'0 0 0':'${pi / 2.0} 0 0'}" />`,'    </link>','</xacro:macro>'],col:[4,9],ine:[10,11],mass:[10],bad:AS.badW?[11]:[],shape:[6,8]};
+return{L:['<link name="caster_wheel_link">','    <visual> … </visual>','    <collision>','        <geometry>','            <sphere radius="${wheel_radius / 2.0}" />','        </geometry>','        <origin xyz="0 0 0" rpy="0 0 0" />','    </collision>',`    <xacro:sphere_inertia m="${m}" r="\${wheel_radius / 2.0}"`,'                          o_xyz="0 0 0" o_rpy="0 0 0" />','</link>'],col:[3,8],ine:[9,10],mass:[9],bad:[]}}
+function aOut(){const n=AS.sel,D=linkData({m:AS.m,badB:AS.badB,badW:AS.badW,wc:AS.wc}),d=D[n],I=inert(d.in.t,d.in.m,d.in.d),c=d.col,rp=a=>a.map(v=>v===PIH?'1.5707963267948966':String(v)).join(' ');
+const geo=c.t==='box'?`<box size="${c.s.join(' ')}"/>`:c.t==='cyl'?`<cylinder radius="${c.r}" length="${c.l}"/>`:`<sphere radius="${c.r}"/>`;
+const L=[`<link name="${n}">`,'  <visual> … </visual>','  <collision>','    <geometry>','      '+geo,'    </geometry>',`    <origin xyz="${c.xyz.join(' ')}" rpy="${rp(c.rpy)}"/>`,'  </collision>','  <inertial>',`    <mass value="${pyf(d.in.m)}"/>`,`    <origin xyz="${d.in.xyz.join(' ')}" rpy="${rp(d.in.rpy)}"/>`,`    <inertia ixx="${I[0]}" ixy="0" ixz="0"`,`             iyy="${I[1]}" iyz="0"`,`             izz="${I[2]}"/>`,'  </inertial>','</link>'];
+return{L,col:[3,8],ine:[9,15],mass:[10,12,13,14],bad:(n==='base_link'&&AS.badB)||(isW(n)&&AS.badW)?[11]:[],shape:[5,7]}}
+function aUI(why){AS.last=why;const S=aSrc(),O=aOut(),pick=(X)=>why==='col'||why==='shape'?(why==='shape'&&X.shape?X.shape:rangeN(X.col)):why==='in'||why==='massd'?rangeN(X.ine):why==='m'?X.mass:why==='sel'?rangeN(X.ine).concat(rangeN(X.col)):[];
+showCode($('#asrc'),S.L,'xml',pick(S).filter(k=>!S.bad.includes(k)),S.bad);showCode($('#aout'),O.L,'xml',pick(O).filter(k=>!O.bad.includes(k)),O.bad);
+$('#al1').textContent=isW(AS.sel)?'mobile_base.xacro, the wheel_link macro':'mobile_base.xacro';
+for(const b of $$('[data-al]'))b.setAttribute('aria-pressed',String(b.dataset.al===AS.sel));$('#amr').value=AS.m[AS.sel];$('#amo').textContent=pyf(AS.m[AS.sel])+' kg';
+const n=AS.sel,D=linkData({m:AS.m}),d=D[n],I=inert(d.in.t,d.in.m,d.in.d),bx=eqBox(d.in.m,I).map(v=>v.toFixed(3)).join(' × '),dm=massD(d.in.m).toFixed(3);
+const C={start:'The robot as RViz shows it with display.launch.xml. Turn off Visual Enabled and turn on Inertia, or Collision Enabled, as the book does.',vis:AS.vis?'Visual Enabled: the shapes you look at. They mean nothing to Gazebo\'s physics.':'Visuals off. Turn on Inertia or Collision Enabled to see what Gazebo computes with.',col:AS.col?'Collision Enabled: almost the visual, except the wheels, now spheres. They stick into the base, but Gazebo ignores collisions between links joined by a joint.':'Collision shapes hidden.',in:AS.in?`Inertia: a red box per link, with the same inertia as the link at uniform density. ${n}: ${bx} m.`:'Inertia boxes hidden.',massd:AS.mass?`Mass: a red sphere per link, at the inertial origin, as big as that mass of lead. ${n}: ${dm} m across.`:'Mass spheres hidden.',sel:`${n}: its collision and inertial tags, in the Xacro file and after xacro. Its inertia box measures ${bx} m.`,m:`Mass ${pyf(AS.m[n])} kg${isW(n)?', for both wheels, since one macro makes them':''}: ixx, iyy and izz scale with it, the mass sphere too, but the inertia box keeps its size: ${bx} m.`,
+badB:AS.badB?'With o_xyz="0 0 0", the base\'s inertia sits on the base_link origin, at the bottom of the box: the red box drops 0.1 m, half out of the base. Turn Visual Enabled on to compare.':'Fixed: the inertia\'s origin matches the visual\'s again, 0.1 m up.',badW:AS.badW?'With o_rpy="0 0 0", the wheels\' inertia keeps the cylinder formula\'s axis, z: the red boxes lie flat, sticking out of the wheels.':'Fixed: rpy="${pi / 2.0} 0 0" stands the inertia up, like the wheel\'s visual.',
+shape:AS.wc==='sph'?'Spheres: each wheel touches the floor at one point, so there\'s little unwanted friction. The book\'s choice.':AS.wc==='cyl'?'A cylinder touches the floor along a line, across the wheel\'s width: more contact, and the robot may not move exactly as commanded.':'A box makes a square wheel: it sits on a whole face and would bump along like a car with square wheels.'};
+$('#acap').textContent=C[why]||C.start;paint(A3)}
+const aBox=(id,k)=>$('#'+id).addEventListener('change',e=>{AS[k]=e.target.checked;if((k==='badB'||k==='badW')&&AS[k]&&!AS.in){AS.in=true;$('#ain').checked=true}aUI(k==='mass'?'massd':k)});
+aBox('avis','vis');aBox('acol','col');aBox('amass','mass');aBox('ain','in');aBox('abase','badB');aBox('awheel','badW');
+seg2($('#alinks'),'data-al',v=>{AS.sel=v;aUI('sel')});
+seg2($('#ashape'),'data-as',v=>{AS.wc=v;if(!AS.col){AS.col=true;$('#acol').checked=true}if(!isW(AS.sel))AS.sel='right_wheel_link';aUI('shape')});
+$('#amr').addEventListener('input',e=>{const v=Math.round(+e.target.value*10)/10,n=AS.sel;if(isW(n)){AS.m.right_wheel_link=v;AS.m.left_wheel_link=v}else AS.m[n]=v;aUI('m')});
+const A3=v3pane($('#a3'),[460,320],[340,300],'aclip');A3.az=-.95;A3.elv=.42;
+A3.tick=function(){if(!this.d)return;const nr=this.nr,C=camAt(this.az,this.elv,nr?330:400,this.VW*.5,this.VH*.55,[0,0,.12]),sh={vis:AS.vis,col:AS.col,mass:AS.mass,in:AS.in},D=linkData({m:AS.m,badB:AS.badB,badW:AS.badW,wc:AS.wc}),M=rvModel(D,sh);
+const sc=scene(C,M,{grid:gridAt(0,0,.6,.1,RVG),op:AS.vis?.8:1,pick:true});let b=sc.s;if(AS.col)b+=contacts(C,sc.T,AS.wc);
+const p=C.P(sc.T[AS.sel].p);b+=`<g style="pointer-events:none">${txt(p[0]+10,p[1]-12,AS.sel,nr?11:12,' style="fill:var(--acc)"')}</g>`;
+if(!AS.vis&&!AS.col&&!AS.mass&&!AS.in)b+=mono(this.VW/2,this.VH*.2,'nothing enabled: only the grid',nr?11:12.5,'var(--mute)','middle');
+this.d.innerHTML=pane([0,0,this.VW,this.VH],'rv','RViz · display.launch.xml',b,this.id)};
+orbit(A3,tag=>{if(!tag)return;const n=tag.split('#')[0];if(!LK.includes(n))return;AS.sel=n;aUI('sel')});
+
+
+/* ===== B: spawn from three terminals ===== */
+const BT=[['rsp','Terminal 1','robot_state_publisher','ros2 run robot_state_publisher robot_state_publisher --ros-args -p robot_description:="$(xacro /home/<user>/my_robot_ws/src/my_robot_description/urdf/my_robot.urdf.xacro)"'],['gz','Terminal 2','Gazebo','ros2 launch ros_gz_sim gz_sim.launch.py gz_args:="empty.sdf -r"'],['cr','Terminal 3','create','ros2 run ros_gz_sim create -topic robot_description']];
+$('#bterms').innerHTML=BT.map(([k,n,w])=>`<div><div class="trow"><p class="tl">${n} · ${w}</p><button class="btn" type="button" data-bt="${k}">Run</button></div><div class="term" id="bt-${k}"></div></div>`).join('');
+const BTm={rsp:Term($('#bt-rsp'),12),gz:Term($('#bt-gz'),12),cr:Term($('#bt-cr'),12)};
+/* start times in seconds of the page clock, or null. create spawns the robot once it has both Gazebo's worlds and the URDF */
+const BS={rsp:null,gz:null,cr:null,noin:false,nocol:false,pid:{},st:{},changed:false,robot:null,crRes:null,shown:null};
+const now=()=>performance.now()/1000,WALL0=Date.now()/1000-performance.now()/1000;
+/* a log line stamped at the moment it happened, so it doesn't change on refresh */
+const infoAt=(t,node,text)=>{const w=WALL0+t,sec=Math.floor(w),ns=String(Math.floor((w-sec)*1e6)).padStart(6,'0')+String(Math.floor(t*7919)%1000).padStart(3,'0');return['',`[INFO] [${sec}.${ns}] [${node}]: ${text}`]};
+function crLog(n){if(BS.crRes)return BS.crRes;const t0=BS.cr;if(t0==null)return{L:[]};const L=[],gzOK=BS.gz!=null?BS.gz+1.6:Infinity,tw=Math.max(t0,gzOK);
+for(let k=0;t0+5*k<=Math.min(n,tw);k++)L.push(infoAt(t0+5*k,'ros_gz_sim','Requesting list of world names.'));if(n<tw)return{L};
+const ta=BS.rsp!=null?Math.max(tw,BS.rsp+.3):Infinity;for(let k=0;tw+k<=Math.min(n,ta);k++)L.push(infoAt(tw+k+.001,'ros_gz_sim','Waiting messages on topic [robot_description].'));if(n<ta+.3)return{L};
+if(BS.robot){L.push(['e',`[ERROR] [${stamp()}] [ros_gz_sim]: Entity creation failed.`],['d','# … then the whole request, URDF included'],['d','# a model named my_robot is already in the world']);BS.crRes={L,fail:true}}
+else{L.push(infoAt(ta+.3,'ros_gz_sim','Entity creation successful.'),['d','# done: create exits once the robot is spawned']);BS.robot={t:ta+.3};BS.crRes={L,ok:true}}return BS.crRes}
+function bTerms(){const n=now(),sig=[];for(const[k,,,cmd]of BT){let out;const on=BS[k]!=null;
+if(!on)out=[['d',BS.changed?'# URDF changed: build, source, then run again':'$ (not running)']];
+else if(k==='rsp')out=[['p','$ '+cmd],BS.st.rsp||(BS.st.rsp=info('robot_state_publisher','Robot initialized'))];
+else if(k==='gz'){crLog(n);out=[['p','$ '+cmd],['','[INFO] [launch]: All log files can be found below /home/<user>/.ros/log/2026-12-12-…'],['','[INFO] [launch]: Default logging verbosity is set to INFO'],['',`[INFO] [gazebo-1]: process started with pid [${BS.pid.gz}]`]];
+if(BS.robot&&BS.noin)for(const s2 of['right','left'])out.push(['w',`[gazebo-1] Warning [parser_urdf.cc:…] … urdf2sdf: link[${s2}_wheel_link] has no <inertial> block defined. Please ensure this link has a valid mass …`],['w',`[gazebo-1] … urdf2sdf: parent joint[base_${s2}_wheel_joint] ignored.`],['w',`[gazebo-1] … urdf2sdf: link[${s2}_wheel_link] is not modeled in sdf.`])}
+else{const c=crLog(n);out=[['p','$ '+cmd],...c.L.slice(-8)];if(!BS.crRes){if(BS.gz==null)out.push(['d','# no Gazebo yet: it asks again every 5 s']);else if(BS.rsp==null&&n>=BS.gz+1.6)out.push(['d','# no URDF on robot_description yet: it waits'])}}
+BTm[k].set(out);sig.push(k+out.length);$(`[data-bt="${k}"]`).textContent=on?'Stop':'Run'}return sig.join()}
+function bUI(why){const C={'rsp+':'Terminal 1: robot_state_publisher publishes the URDF on /robot_description, where create can read it.','rsp-':'robot_state_publisher stopped. A robot already spawned stays in Gazebo.','gz+':'Terminal 2: Gazebo opens the empty world, and -r starts the time.','gz-':'Gazebo stopped: the world and the robot are gone. Run Terminal 2, then Terminal 3 again.',
+'cr+':BS.gz==null?'create asks Gazebo for its worlds, and asks again every 5 seconds until Gazebo answers. Run Terminal 2.':BS.rsp==null?'Gazebo answered, so create waits for the URDF on robot_description. Run Terminal 1.':'create gets the world name and the URDF, then asks Gazebo to spawn the robot.','cr-':'create stopped. A robot already spawned stays in Gazebo.',
+spawned:BS.noin&&BS.nocol?'Spawned without the wheels\' inertia or collision: the converter drops the wheels, and the base tips back onto its rear edge. See the warnings in Terminal 2.':BS.noin?'Spawned, but without the wheels: the URDF-to-SDF converter dropped both links, which have no mass, and warned about it in Terminal 2. With nothing at the back, the base tips onto its rear edge.':BS.nocol?'Spawned, but the wheels have nothing to touch the ground with: they sink into it, and the base tips back onto its rear edge, about 11°.':'The robot is in Gazebo, standing on its two wheels and its caster.',
+fail:'Gazebo refuses a second model named my_robot. Stop Gazebo to start over.',what:'The URDF changed, so every terminal is stopped, as after a rebuild. Run the three terminals again.'};
+if(why)$('#bcap').textContent=C[why]||'';else if(!$('#bcap').textContent)$('#bcap').textContent='Run the three terminals, in any order: create waits for what it needs.';paint(B3)}
+$('#bterms').addEventListener('click',e=>{const b=e.target.closest('[data-bt]');if(!b)return;const k=b.dataset.bt;let why;
+if(BS[k]!=null){BS[k]=null;BS.st[k]=null;if(k==='gz'){BS.cr=null;BS.robot=null;BS.crRes=null}if(k==='cr')BS.crRes=null;why=k+'-'}
+else{BS[k]=now();BS.changed=false;if(k==='cr')BS.crRes=null;if(k==='gz'||k==='cr')BS.pid[k]=4100+Math.floor(Math.random()*800);why=k+'+'}bTerms();bUI(why)});
+for(const[id,k]of[['bnoin','noin'],['bnocol','nocol']])$('#'+id).addEventListener('change',e=>{BS[k]=e.target.checked;BS.rsp=BS.gz=BS.cr=null;BS.robot=null;BS.crRes=null;BS.st={};BS.changed=true;bTerms();bUI('what')});
+let bSig='';setInterval(()=>{if(!B3.vis)return;const s2=bTerms();if(s2===bSig)return;bSig=s2;const r=BS.crRes;if(r&&BS.shown!==r){BS.shown=r;bUI(r.fail?'fail':'spawned')}else paint(B3)},250);
+const B3=v3pane($('#b3'),[460,300],[340,290],'bclip');B3.az=-.95;B3.elv=.42;
+B3.tick=function(T){if(!this.d)return;const nr=this.nr,C=camAt(this.az,this.elv,nr?300:360,this.VW*.5,this.VH*.55,[0,0,.12]),n=now();
+if(BS.gz==null){this.d.innerHTML=pane([0,0,this.VW,this.VH],'gz','Gazebo',mono(this.VW/2,this.VH/2,'Gazebo is not running',nr?13:15,'var(--mute)','middle'),this.id);return}
+const up=n>=BS.gz+1.2;let b='';if(!up)b=mono(this.VW/2,this.VH/2,'starting…',nr?13:15,'var(--mute)','middle');else{const on=!!BS.robot,bad=BS.noin||BS.nocol,u=on&&bad?(playing?clamp((n-BS.robot.t)/.6,0,1):1):0,tilt=TILT*u*u;
+const hide=on?(BS.noin?new Set(['right_wheel_link','left_wheel_link']):null):new Set(LK);b=gzScene(C,{root:rootT(0,0,0,tilt),hide,R:1.4});if(!on&&BS.cr!=null)b+=mono(this.VW/2,this.VH*.25,'no robot yet',nr?12:13,'var(--mute)','middle')}
+this.d.innerHTML=pane([0,0,this.VW,this.VH],'gz','Gazebo · empty world',b,this.id,up?['❚❚','RTF 98 %']:null)};
+orbit(B3);
+
+/* ===== P: the bringup package and its launch file ===== */
+const PL1=['<launch>','    <let name="urdf_path"','         value="$(find-pkg-share my_robot_description)/urdf/my_robot.urdf.xacro" />','','    <node pkg="robot_state_publisher" exec="robot_state_publisher">','        <param name="robot_description"','               value="$(command \'xacro $(var urdf_path)\')" />','    </node>','','    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">','        <arg name="gz_args" value="empty.sdf -r" />','    </include>','','    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description" />','</launch>'];
+const PL2=['<launch>','    <let name="urdf_path"','         value="$(find-pkg-share my_robot_description)/urdf/my_robot.urdf.xacro" />','    <let name="gazebo_config_path"','         value="$(find-pkg-share my_robot_bringup)/config/gazebo_bridge.yaml" />','    <let name="rviz_config_path"','         value="$(find-pkg-share my_robot_description)/rviz/urdf_config.rviz" />','','    <node pkg="robot_state_publisher" exec="robot_state_publisher">','        <param name="robot_description"','               value="$(command \'xacro $(var urdf_path)\')" />','    </node>','','    <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">','        <arg name="gz_args" value="empty.sdf -r" />','    </include>','','    <node pkg="ros_gz_sim" exec="create" args="-topic robot_description" />','','    <node pkg="ros_gz_bridge" exec="parameter_bridge">','        <param name="config_file"','               value="$(var gazebo_config_path)" />','    </node>','','    <node pkg="rviz2" exec="rviz2" args="-d $(var rviz_config_path)" />','</launch>'];
+const PD1=['<buildtool_depend>ament_cmake</buildtool_depend>','','<exec_depend>my_robot_description</exec_depend>','<exec_depend>robot_state_publisher</exec_depend>','<exec_depend>ros_gz_sim</exec_depend>'],PD2=[...PD1,'<exec_depend>ros_gz_bridge</exec_depend>','<exec_depend>rviz2</exec_depend>','<!-- the book\'s repo has rviz here: -->','<!-- no such package in ROS 2 -->'];
+const PS={v:'first'};
+$('#pver').innerHTML=[['first','First version: spawn'],['final','Final version: bridge and RViz']].map(([k,l],i)=>`<button class="btn" type="button" data-pv="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+const PTm=Term($('#pt'),40);
+function pUI(why){const fin=PS.v==='final';showCode($('#pcode'),fin?PL2:PL1,'xml',fin?diffNew(PL1,PL2):[],[],why!=='run');
+$('#ptree').innerHTML=`<span class="n">my_robot_bringup</span>\n├── CMakeLists.txt\n├── package.xml\n├── <span class="d">config/</span>${fin?'\n│   └── gazebo_bridge.yaml':'   <span class="m"># empty for now</span>'}\n└── <span class="d">launch/</span>\n    └── my_robot.launch.xml`;
+showCode($('#pdeps'),fin?PD2:PD1,'xml',fin?[6,7]:[],[],false);
+$('#pcap').textContent=why==='run'?(fin?'Five processes, numbered in launch order. create exits once the robot is in Gazebo; the bridge creates one connection per YAML entry.':'Three processes, numbered in the order the launch file starts them. create exits once the robot is in Gazebo.'):fin?'The final file adds two paths, the bridge with its configuration, and RViz with the saved configuration: the lines in yellow.':'The first version: the same three steps as the terminals, in one file.'}
+seg2($('#pver'),'data-pv',v=>{PS.v=v;pUI('ver');PTm.set([['d','# press Run to start the launch file']])});
+$('#prun').addEventListener('click',()=>{const fin=PS.v==='final',pid=5100+Math.floor(Math.random()*700),P=i=>pid+i*2;
+const L=[['p','$ ros2 launch my_robot_bringup my_robot.launch.xml'],['','[INFO] [launch]: All log files can be found below /home/<user>/.ros/log/2026-12-12-…'],['','[INFO] [launch]: Default logging verbosity is set to INFO'],['',`[INFO] [robot_state_publisher-1]: process started with pid [${P(0)}]`],['',`[INFO] [gazebo-2]: process started with pid [${P(1)}]`],['',`[INFO] [create-3]: process started with pid [${P(2)}]`],...(fin?[['',`[INFO] [parameter_bridge-4]: process started with pid [${P(3)}]`],['',`[INFO] [rviz2-5]: process started with pid [${P(4)}]`]]:[]),
+['c',`[robot_state_publisher-1] [INFO] [${stamp()}] [robot_state_publisher]: Robot initialized`],['c',`[create-3] [INFO] [${stamp()}] [ros_gz_sim]: Requesting list of world names.`],
+...(fin?[['c',`[parameter_bridge-4] [INFO] [${stamp()}] [ros_gz_bridge]: Creating ROS->GZ Bridge: [/cmd_vel (geometry_msgs/msg/Twist) -> /model/my_robot/cmd_vel (gz.msgs.Twist)] (Lazy 0)`],['c',`[parameter_bridge-4] [INFO] [${stamp()}] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/world/empty/model/my_robot/joint_state (gz.msgs.Model) -> /joint_states (sensor_msgs/msg/JointState)] (Lazy 0)`],['c',`[parameter_bridge-4] [INFO] [${stamp()}] [ros_gz_bridge]: Creating GZ->ROS Bridge: [/model/my_robot/tf (gz.msgs.Pose_V) -> /tf (tf2_msgs/msg/TFMessage)] (Lazy 0)`]]:[]),
+['c',`[create-3] [INFO] [${stamp()}] [ros_gz_sim]: Waiting messages on topic [robot_description].`],['c',`[create-3] [INFO] [${stamp()}] [ros_gz_sim]: Entity creation successful.`],['',`[INFO] [create-3]: process has finished cleanly [pid ${P(2)}]`],...(fin?[['c',`[rviz2-5] [INFO] [${stamp()}] [rviz2]: Stereo is NOT SUPPORTED`]]:[]),['d',fin?'# Gazebo and RViz open: the robot, its TFs, and a /cmd_vel to drive it':'# Gazebo opens with the robot in the empty world']];PTm.set(L);pUI('run')});
+
+
+/* ===== C: systems, the bridge, and driving ===== */
+const KEYS=[['u',1,1,'forward, turning left'],['i',1,0,'forward'],['o',1,-1,'forward, turning right'],['j',0,1,'turn left'],['k',0,0,'stop'],['l',0,-1,'turn right'],['m',-1,-1,'backward, turning'],[',',-1,0,'backward'],['.',-1,1,'backward, turning']];
+const CS={dd:true,jsp:true,def:false,ln:[true,true,true],ff:'odom',cmd:'ros2 topic list',file:'yaml',key:'k',v:0,w:0,dv:0,dw:0,x:0,y:0,a:0,ox:0,oy:0,oa:0,qr:0,ql:0,wr:0,wl:0,simT:0,gc:[0,0],rc:[0,0],flash:-9,why:'start'};
+$('#ckeys').innerHTML=KEYS.map(([k,,,d])=>`<button class="btn" type="button" data-k="${k}" aria-label="${k}: ${d}" aria-pressed="${k==='k'}">${k}</button>`).join('');
+$('#cff').innerHTML=[['odom','odom'],['base_footprint','base_footprint']].map(([k,l],i)=>`<button class="btn" type="button" data-cf="${k}" aria-pressed="${i===0}"><code>${l}</code></button>`).join('');
+const CCMD=['gz topic -l','gz topic -i -t /model/my_robot/cmd_vel','ros2 topic list','ros2 topic echo /joint_states','ros2 topic echo /tf','ros2 run tf2_tools view_frames'];
+$('#ccmd').innerHTML=CCMD.map((c,i)=>`<button class="btn" type="button" data-cc="${i}" aria-pressed="${c===CS.cmd}"><code>${c}</code></button>`).join('');
+$('#cfile').innerHTML=[['yaml','gazebo_bridge.yaml'],['xacro','mobile_base_gazebo.xacro']].map(([k,l],i)=>`<button class="btn" type="button" data-cfl="${k}" aria-pressed="${i===0}"><code>${l}</code></button>`).join('');
+const CTm=Term($('#ct'),60);
+const jsOK=()=>CS.jsp&&CS.ln[1],tfOK=()=>CS.dd&&CS.ln[2],cmdOK=()=>CS.dd&&CS.ln[0];
+function cReset(){Object.assign(CS,{key:'k',v:0,w:0,dv:0,dw:0,x:0,y:0,a:0,ox:0,oy:0,oa:0,qr:0,ql:0,wr:0,wl:0,simT:0,gc:[0,0],rc:[0,0]});for(const b of $$('[data-k]'))b.setAttribute('aria-pressed',String(b.dataset.k==='k'))}
+/* DiffDrive turns the wheels with its configured geometry; the robot moves with the real one; odometry uses the configured one again */
+function cStep(dt){CS.simT+=dt;if(!CS.dd)return;const sep=CS.def?1:.45,rad=CS.def?.2:.1,tr=(CS.dv+CS.dw*sep/2)/rad,tl=(CS.dv-CS.dw*sep/2)/rad,k=1-Math.exp(-dt/.12);CS.wr+=(tr-CS.wr)*k;CS.wl+=(tl-CS.wl)*k;
+const vt=.1*(CS.wr+CS.wl)/2,wt=.1*(CS.wr-CS.wl)/.45,vo=rad*(CS.wr+CS.wl)/2,wo=rad*(CS.wr-CS.wl)/sep;CS.x+=vt*Math.cos(CS.a)*dt;CS.y+=vt*Math.sin(CS.a)*dt;CS.a+=wt*dt;CS.ox+=vo*Math.cos(CS.oa)*dt;CS.oy+=vo*Math.sin(CS.oa)*dt;CS.oa+=wo*dt;CS.qr+=CS.wr*dt;CS.ql+=CS.wl*dt;
+const kc=1-Math.exp(-dt/.5);CS.gc=[lerp(CS.gc[0],CS.x,kc),lerp(CS.gc[1],CS.y,kc)];const rt=CS.ff==='odom'&&tfOK()?[CS.ox,CS.oy]:[0,0];CS.rc=[lerp(CS.rc[0],rt[0],kc),lerp(CS.rc[1],rt[1],kc)];cRead()}
+const deg=a=>Math.round(wrapA(a)*180/Math.PI);
+function cRead(){const t=`Gazebo: x <b>${CS.x.toFixed(2)}</b> y <b>${CS.y.toFixed(2)}</b> yaw <b>${deg(CS.a)}°</b>`;let o;if(!CS.dd)o='<span class="e">no odometry: no DiffDrive</span>';else{o=`odometry: x <b>${CS.ox.toFixed(2)}</b> y <b>${CS.oy.toFixed(2)}</b> yaw <b>${deg(CS.oa)}°</b>`;if(!CS.ln[2])o+=' <span class="e">(stays in Gazebo: no /tf entry)</span>'}$('#cread').innerHTML=t+' · '+o}
+function cTwist(){const st=!CS.ln[0]?'<span class="e">nobody subscribes: no /cmd_vel entry</span>':!CS.dd?'<span class="e">bridged, but no DiffDrive listens</span>':'<span class="ok">→ DiffDrive</span>';$('#ctw').innerHTML=`currently: speed 0.5 turn 1.0<br>key <b>${esc(CS.key)}</b>: linear.x <b>${pyf(CS.v)}</b>, angular.z <b>${pyf(CS.w)}</b><br>${st}`}
+const SEC=()=>{const s2=CS.simT,sec=Math.floor(s2);return[sec,Math.floor((s2-sec)*1e3)*1e6]};
+function cTerm(){const c=CS.cmd,L=[['p','$ '+c]],[sec,ns]=SEC(),js=jsOK(),tf=tfOK();
+if(c==='gz topic -l'){const T2=['/clock','/stats',...(CS.dd||CS.ln[0]?['/model/my_robot/cmd_vel']:[]),...(CS.dd?['/model/my_robot/odometry','/model/my_robot/tf']:[]),'/world/empty/clock',...(CS.jsp?['/world/empty/model/my_robot/joint_state']:[]),'/world/empty/pose/info','/world/empty/scene/info','/world/empty/stats'];L.push(...T2.map(s2=>[GZT.includes(s2)?'ok':'',s2]),['d','… and more'])}
+else if(c.startsWith('gz topic -i')){const pub=CS.ln[0],sub=CS.dd;L.push(['','Publishers [Address, Message Type]:'],pub?['','  tcp://172.17.0.1:41575, gz.msgs.Twist']:['','  No publishers on topic [/model/my_robot/cmd_vel]'],['','Subscribers [Address, Message Type]:'],sub?['','  tcp://172.17.0.1:37743, gz.msgs.Twist']:['','  No subscribers on topic [/model/my_robot/cmd_vel]'],['d',pub&&sub?'# the bridge publishes, DiffDrive subscribes: gz_type_name is gz.msgs.Twist':!sub?'# no DiffDrive: no subscriber in Gazebo':'# no /cmd_vel entry: the bridge doesn\'t publish here'])}
+else if(c==='ros2 topic list')L.push(['','/clicked_point'],['','/cmd_vel'],['','/goal_pose'],['','/initialpose'],['','/joint_states'],['','/parameter_events'],['','/robot_description'],['','/rosout'],['','/tf'],['','/tf_static'],['d',CS.ln[0]?'# /cmd_vel: teleop publishes, the bridge subscribes':'# /cmd_vel is listed because teleop publishes it, but nothing subscribes'],['d','# /clicked_point, /goal_pose, /initialpose: RViz\'s tools']);
+else if(c==='ros2 topic echo /joint_states'){if(!js)L.push(['d',!CS.jsp?'# nothing arrives: no JointStatePublisher in Gazebo':'# nothing arrives: no /joint_states entry in the bridge']);else{const f4=v=>pyf(Math.round(v*1e4)/1e4);L.push(['','header:'],['','  stamp:'],['',`    sec: ${sec}`],['',`    nanosec: ${ns}`],['',"  frame_id: ''"],['','name:'],['','- base_left_wheel_joint'],['','- base_right_wheel_joint'],['','position:'],['','- '+f4(CS.ql)],['','- '+f4(CS.qr)],['','velocity:'],['','- '+f4(CS.wl)],['','- '+f4(CS.wr)],['','effort:'],['','- 0.0'],['','- 0.0'],['','---'],['d','# the stamp is Gazebo\'s simulated time'])}}
+else if(c==='ros2 topic echo /tf'){if(!js&&!tf)L.push(['d','# nothing arrives: no odom TF, and no joint states for the wheels\' TFs']);else{if(tf)L.push(['','transforms:'],['','- header:'],['','    stamp:'],['',`      sec: ${sec}`],['',`      nanosec: ${ns}`],['','    frame_id: odom'],['','  child_frame_id: base_footprint'],['','  transform:'],['','    translation:'],['',`      x: ${pyf(r2(CS.ox))}`],['',`      y: ${pyf(r2(CS.oy))}`],['','      z: 0.0'],['','    rotation:'],['','      x: 0.0'],['','      y: 0.0'],['',`      z: ${pyf(r2(Math.sin(CS.oa/2)))}`],['',`      w: ${pyf(r2(Math.cos(CS.oa/2)))}`],['','---']);if(js)L.push(['','transforms:'],['','- header:'],['','    frame_id: base_link'],['','  child_frame_id: left_wheel_link'],['d','  … then right_wheel_link: from robot_state_publisher'],['','---']);if(!tf)L.push(['d','# no odom → base_footprint: '+(CS.dd?'no /tf entry':'no DiffDrive')]);if(!js)L.push(['d','# no wheel TFs: no joint states'])}}
+else{L.push(info('view_frames','Listening to tf data for 5.0 seconds...'),info('view_frames','Generating graph...'),['d',`[INFO] [${stamp()}] [view_frames]: Result:tf2_msgs.srv.FrameGraph_Response(frame_yaml="…")`],info('view_frames','Exporting graph in frames_2026-12-12_20.31.07.pdf file...'),['d','# the tree in the PDF:'],...(tf?[['ok','odom'],['ok','└── base_footprint']]:[['ok','base_footprint']]),['ok',(tf?'    ':'')+'└── base_link'],...(js?[['ok',(tf?'    ':'')+'    ├── left_wheel_link'],['ok',(tf?'    ':'')+'    ├── right_wheel_link']]:[]),['ok',(tf?'    ':'')+'    └── caster_wheel_link'],...(!tf?[['d','# no odom frame']]:[]),...(!js?[['d','# no wheels: no joint states']]:[]))}
+CTm.set(L)}
+const XG=['<?xml version="1.0"?>','<robot xmlns:xacro="http://www.ros.org/wiki/xacro">','','    <gazebo reference="caster_wheel_link">','        <mu1 value="0.1" />','        <mu2 value="0.1" />','    </gazebo>','','    <gazebo>','        <plugin','            filename="gz-sim-diff-drive-system"','            name="gz::sim::systems::DiffDrive">','            <left_joint>base_left_wheel_joint</left_joint>','            <right_joint>base_right_wheel_joint</right_joint>','            <frame_id>odom</frame_id>','            <child_frame_id>base_footprint</child_frame_id>','            <wheel_separation>0.45</wheel_separation>','            <wheel_radius>0.1</wheel_radius>','        </plugin>','    </gazebo>','','    <gazebo>','        <plugin','            filename="gz-sim-joint-state-publisher-system"','            name="gz::sim::systems::JointStatePublisher">','        </plugin>','    </gazebo>','','</robot>'];
+const YB=['- ros_topic_name: "/cmd_vel"','  gz_topic_name: "/model/my_robot/cmd_vel"','  ros_type_name: "geometry_msgs/msg/Twist"','  gz_type_name: "gz.msgs.Twist"','  direction: ROS_TO_GZ','','- ros_topic_name: "/joint_states"','  gz_topic_name: "/world/empty/model/my_robot/joint_state"','  ros_type_name: "sensor_msgs/msg/JointState"','  gz_type_name: "gz.msgs.Model"','  direction: GZ_TO_ROS','','- ros_topic_name: "/tf"','  gz_topic_name: "/model/my_robot/tf"','  ros_type_name: "tf2_msgs/msg/TFMessage"','  gz_type_name: "gz.msgs.Pose_V"','  direction: GZ_TO_ROS'];
+function cCode(){if(CS.file==='yaml'){const L=YB.map((s2,i)=>{const e=Math.floor(i/6);return s2&&!CS.ln[e]?'# '+s2:s2}),bad=[],hl=[];YB.forEach((s2,i)=>{const e=Math.floor(i/6);if(!s2)return;if(!CS.ln[e])bad.push(i+1);else if(CS.why==='l'+e)hl.push(i+1)});showCode($('#ccode'),L,'yaml',hl,bad,true);return}
+const L=XG.slice(),bad=[],hl=[];if(!CS.dd){L[8]='    <!-- <gazebo>';L[19]='    </gazebo> -->';for(let i=9;i<=20;i++)bad.push(i)}else if(CS.def){L[16]='            <!-- <wheel_separation>0.45</wheel_separation> -->';L[17]='            <!-- <wheel_radius>0.1</wheel_radius> -->';bad.push(17,18)}else if(CS.why==='dd'||CS.why==='def')for(let i=9;i<=20;i++)hl.push(i);
+if(!CS.jsp){L[21]='    <!-- <gazebo>';L[26]='    </gazebo> -->';for(let i=22;i<=27;i++)bad.push(i)}else if(CS.why==='jsp')for(let i=22;i<=27;i++)hl.push(i);showCode($('#ccode'),L,'xml',hl,bad,true)}
+function cUI(why){CS.why=why;cTwist();cRead();cTerm();cCode();for(const b of $$('[data-cc]'))b.setAttribute('aria-pressed',String(CCMD[+b.dataset.cc]===CS.cmd));
+const K=KEYS.find(k=>k[0]===CS.key),moveTxt=CS.v===0&&CS.w===0?'k: stop. The robot keeps a command until the next one.':CS.v!==0&&CS.w!==0?`${CS.key}: ${pyf(CS.v)} m/s and ${pyf(CS.w)} rad/s: a circle of radius 0.5 m.`:CS.v!==0?`${CS.key}: ${pyf(CS.v)} m/s, straight ${CS.v>0?'ahead':'back'}. Both wheels turn at ${pyf(Math.abs(CS.v)/(CS.def?.2:.1))} rad/s.`:`${CS.key}: ${pyf(CS.w)} rad/s on the spot: the wheels turn in opposite directions.`;
+const C={start:'Drive with the keys, as with teleop_twist_keyboard. Each key publishes one Twist on /cmd_vel, and the robot keeps it until the next key; k stops. Then break things on the left.',key:!CS.ln[0]?'teleop publishes on /cmd_vel, but without the bridge entry, nothing takes it to Gazebo: the robot stays put.':!CS.dd?'The bridge passes the command to /model/my_robot/cmd_vel, but without DiffDrive, nothing in Gazebo subscribes.':CS.def&&CS.v!==0?moveTxt+' Or so the odometry says. With the default wheel values, the robot covers half that distance in Gazebo.':moveTxt,
+dd:CS.dd?'DiffDrive is back: commands move the robot, and odom comes back.':'Without DiffDrive, nothing turns the wheels and nothing publishes odom. With Fixed Frame odom, RViz shows an error.',jsp:CS.jsp?'JointStatePublisher is back: the wheels\' TFs come back.':'Without JointStatePublisher, nothing arrives on /joint_states, so RViz draws the wheels white, at the fixed frame\'s origin.',
+def:CS.def?'No wheel_separation or wheel_radius: DiffDrive assumes 1.0 m and 0.2 m. For 0.5 m/s it turns the wheels at 2.5 rad/s instead of 5, so the robot really moves at 0.25 m/s, while the odometry, using the same wrong radius, says 0.5. Drive with i and watch Gazebo and RViz drift apart.':'The wheel values are back: 0.45 and 0.1, from the URDF.',
+l0:CS.ln[0]?'/cmd_vel is bridged again, ROS 2 to Gazebo.':'Without the /cmd_vel entry, teleop publishes on /cmd_vel and nobody listens: the robot stays put.',l1:CS.ln[1]?'/joint_states is bridged again: the wheels\' TFs come back.':'Without the /joint_states entry, the joint states stay in Gazebo: no wheel TFs in RViz.',l2:CS.ln[2]?'/tf is bridged again: the odom frame comes back.':'Without the /tf entry, the odom TF stays in Gazebo: with Fixed Frame odom, RViz reports that the frame doesn\'t exist.',
+ff:CS.ff==='odom'?'Fixed Frame odom: RViz draws everything relative to where the robot started, so it drives away across the grid, as in Gazebo.':'Fixed Frame base_footprint: the robot stays in the middle, and the grid moves with it. Only the wheels seem to move, and the odom frame drifts away instead.',
+cmd:{0:'Gazebo\'s topics: the three the bridge needs are in yellow. They only exist when their system is in the URDF.',1:'gz topic -i -t shows who publishes and subscribes on the Gazebo side, and the message type: this is where gz_type_name comes from.',2:'The ROS 2 side. /joint_states and /tf were already there, from robot_state_publisher; the bridge adds data, not names.',3:'Both wheels, with their position, velocity and effort, from JointStatePublisher through the bridge. The order comes from Gazebo.',4:'Two publishers on /tf: the bridge for odom → base_footprint, robot_state_publisher for the wheels.',5:'The tree gets a new root: odom, above base_footprint.'}[CCMD.indexOf(CS.cmd)],file:CS.file==='yaml'?'One entry per topic. Removed entries are commented out, in red.':'The Gazebo-only Xacro file. Removed parts are commented out, in red.',reset:'Launched again: the robot is back at its starting point, and the odometry starts over.'};
+$('#ccap').textContent=C[why]||C.start;paint(CG);paint(CZ);paint(CR)}
+$('#ckeys').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const K=KEYS.find(k=>k[0]===b.dataset.k);CS.key=K[0];CS.v=K[1]*.5;CS.w=K[2]*1;if(cmdOK()){CS.dv=CS.v;CS.dw=CS.w}CS.flash=T;for(const x of $$('[data-k]'))x.setAttribute('aria-pressed',String(x===b));cUI('key')});
+$('#ckeys').addEventListener('keydown',e=>{const b=$(`[data-k="${CSS.escape(e.key)}"]`,$('#ckeys'));if(!b)return;e.preventDefault();b.focus();b.click()});
+for(const[id,k]of[['cdd','dd'],['cjsp','jsp'],['cdef','def']])$('#'+id).addEventListener('change',e=>{CS[k]=e.target.checked;cReset();cUI(k)});
+[['ccmdv',0],['cjs',1],['ctf',2]].forEach(([id,i])=>$('#'+id).addEventListener('change',e=>{CS.ln[i]=e.target.checked;cReset();cUI('l'+i)}));
+seg2($('#cff'),'data-cf',v=>{CS.ff=v;CS.rc=v==='odom'&&tfOK()?[CS.ox,CS.oy]:[0,0];cUI('ff')});seg2($('#ccmd'),'data-cc',v=>{CS.cmd=CCMD[+v];cUI('cmd')});seg2($('#cfile'),'data-cfl',v=>{CS.file=v;cUI('file')});
+$('#creset').addEventListener('click',()=>{cReset();cUI('reset')});
+const CG={el:$('#cg'),vis:false,still:0};CG.draw=function(){const w=this.el.clientWidth||460;this.vt=w<560;const[VW,VH]=this.vt?[340,380]:[600,236];this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+CG.tick=function(T){if(!this.d)return;const js=jsOK(),tf=tfOK(),dim=.22,fl=started&&T-CS.flash<1.1;
+this.d.innerHTML=gzDiag(8,8,this.VW-8,this.VH-8,{fz:this.vt?12:11.5,vert:this.vt,gw:.44,rw:.33,T:started?T:null,world:'empty',model:1,sys:{dd:CS.dd?1:dim,jsp:CS.jsp?1:dim},gzt:[CS.dd?1:dim,CS.jsp?1:dim,CS.dd?1:dim],bridge:1,lanes:CS.ln.map(b=>b?1:.18),flow:[fl&&cmdOK(),js,tf],nodes:[{t:'robot_state_publisher',op:1},{t:'rviz2',op:1},{t:'teleop_twist_keyboard',op:1,col:'var(--cf)'}],rst:[1,1,1],rnote:[!CS.ln[0]?'no subscriber':!CS.dd?'no DiffDrive':null,js?null:'nothing arrives',tf?null:'no odom'],hot:{l0:fl}})};
+const CZ=v3pane($('#cgz'),[340,280],[340,280],'czclip');CZ.az=-1.05;CZ.elv=.5;
+CZ.tick=function(){if(!this.d)return;const C=camAt(this.az,this.elv,215,this.VW*.5,this.VH*.56,[CS.gc[0],CS.gc[1],.1]);
+const mk=[C.P([-.12,0,0]),C.P([.12,0,0]),C.P([0,-.12,0]),C.P([0,.12,0])],st=`<g stroke="var(--acc)" stroke-width="2.2" opacity=".85"><line x1="${f(mk[0][0])}" y1="${f(mk[0][1])}" x2="${f(mk[1][0])}" y2="${f(mk[1][1])}"/><line x1="${f(mk[2][0])}" y1="${f(mk[2][1])}" x2="${f(mk[3][0])}" y2="${f(mk[3][1])}"/></g>`;
+const g=gridAt(CS.gc[0],CS.gc[1],2.6,.5,GZG),s2=scene(C,MGZ,{q:{base_right_wheel_joint:wrapA(CS.qr),base_left_wheel_joint:wrapA(CS.ql)},root:rootT(CS.x,CS.y,CS.a),grid:g,onGround:()=>st}).s;
+this.d.innerHTML=pane([0,0,this.VW,this.VH],'gz','Gazebo',s2,this.id,['❚❚','RTF 98 %'])};
+const CR=v3pane($('#crv'),[340,280],[340,280],'crclip');CR.az=-1.05;CR.elv=.5;
+CR.tick=function(){if(!this.d)return;const ffo=CS.ff==='odom',tf=tfOK(),js=jsOK(),C=camAt(this.az,this.elv,215,this.VW*.5,this.VH*.56,[CS.rc[0],CS.rc[1],.1]),lab='RViz · Fixed Frame '+CS.ff;let b;
+const q={base_right_wheel_joint:wrapA(CS.qr),base_left_wheel_joint:wrapA(CS.ql)};
+if(ffo&&!tf)b=ground(C,gridAt(CS.rc[0],CS.rc[1],1.8,.25,RVG))+env(this.VW/2,this.VH*.3,'Frame [odom] does not exist','bad',12);
+else if(ffo)b=rvScene(C,{q,root:rootT(CS.ox,CS.oy,CS.oa),nojs:!js,odom:ID,gc:CS.rc,R:1.8});
+else{const O=tf?ti(rootT(CS.ox,CS.oy,CS.oa)):null;b=rvScene(C,{q,nojs:!js,odom:O,gc:[0,0],R:1.8})}
+if(!js&&!(ffo&&!tf))b+=mono(10,this.VH-12,'No transform from [left_wheel_link]',11,'#ffb0b0');
+this.d.innerHTML=pane([0,0,this.VW,this.VH],'rv',lab,b,this.id)};
+orbit(CZ);orbit(CR);
+
+/* ===== start everything ===== */
+gUI('start');aUI('start');bTerms();bUI();pUI('ver');PTm.set([['d','# press Run to start the launch file']]);cUI('start');
+const pbs=$$('.pausebtn');
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,G3,A3,B3,CG,CZ,CR])add(g);
+setPlay(playing);
+function frame(ts){const dt=clamp((ts-last)/1000,0,.05);last=ts;if(playing){T+=dt;if(G3.vis)gStep(dt);if(CZ.vis||CR.vis||CG.vis)cStep(dt);for(const g of figs){try{if(g.vis&&(g===H||g===G3||g===CG||g===CZ||g===CR||(g===B3&&BS.robot&&ts/1000-BS.robot.t<1)))g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

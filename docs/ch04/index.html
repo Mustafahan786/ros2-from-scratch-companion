@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 4 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--cf:#7fe0ff;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.stick{position:sticky;top:76px}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}.btn[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn code{font-size:.92em}
+select,input[type=text]{font:15px var(--mono);color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}select{font-family:Barlow,sans-serif;font-size:16px}input[type=text]{width:100%}input[type=text]:disabled{opacity:.55}input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.ph{font-weight:600;margin:0 0 6px}.tl{font:600 14px Barlow,sans-serif;color:var(--mute);margin:0 0 4px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.row>label:not(.chk){display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+.term{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;margin:0;overflow-y:auto}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .d{color:var(--mute)}.term .ok{color:var(--acc);font-weight:500}
+.tree{font:13px/1.65 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;margin:0;overflow-x:auto;white-space:pre;color:var(--ink)}.tree .n{display:block}.tree .m{color:var(--mute)}.tree .y{color:var(--acc)}.tree .bad{color:#ffb0b0}.tree .new{animation:flash 1.8s ease-out}.tree .appear{animation:appear .4s both}
+@keyframes flash{0%,35%{background:rgba(255,210,63,.24)}100%{background:transparent}}@keyframes appear{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+.fk{font:inherit;color:var(--acc);background:none;border:0;border-bottom:1px dashed var(--acc);padding:1px 3px;cursor:pointer;border-radius:3px}.fk[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-bottom-color:transparent}
+.code{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:8px 0;margin:0;overflow-x:auto;color:var(--ink)}.code .l{display:block;white-space:pre;padding:0 14px 0 46px;position:relative;min-height:1.6em;transition:background .2s}.code .l::before{content:attr(data-n);position:absolute;left:0;width:32px;text-align:right;color:rgba(188,203,238,.45)}
+.code .hl{background:rgba(255,210,63,.24);box-shadow:inset 3px 0 0 var(--acc)}.code .del{text-decoration:line-through;text-decoration-color:var(--bad);opacity:.6}.code .c{color:var(--mute);font-style:italic}.code .s{color:#ffe08a}.code .k{color:#a9c8ff}.code mark{background:rgba(255,210,63,.28);color:var(--ink);border-radius:2px;padding:0 1px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips .btn{padding:0 14px}
+.nmf{color:var(--cf)}.nme{color:var(--acc)}.nmn{color:#fff;text-decoration:underline dotted;text-underline-offset:3px}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .fa{fill:none;stroke:var(--faint);stroke-width:1;vector-effect:non-scaling-stroke}svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .fb{fill:var(--line)}
+svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 4 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,330px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:15ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.herofig{margin-top:20px}
+#hcap{min-height:3.2em}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>From an empty folder to a running node</h1>
+<p class="lede">Chapter 4 of <i>ROS 2 from Scratch</i> by Edouard Renard is where you start writing code. First you set up a workspace and a package. Then you write a node, build it, source it and run it. This page follows that path on the warehouse cell's picking arm, then lets you replay every step from the book.</p>
+</div>
+<div>
+<p class="ph">Spotlight one level</p>
+<div class="chips" id="chips">
+<button class="btn" type="button" data-c="all" aria-pressed="true">All</button><button class="btn" type="button" data-c="ws" aria-pressed="false">Workspace</button><button class="btn" type="button" data-c="pkg" aria-pressed="false">Packages</button><button class="btn" type="button" data-c="node" aria-pressed="false">Nodes</button>
+</div>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 540" role="img" aria-label="The warehouse cell's picking arm and its software. A conveyor brings a box under a camera, and the arm picks it up and drops it in a tote. Beside it, the workspace ~/ros2_ws/src holds three packages: camera_pkg with the camera_driver and image_processing nodes, motion_planning_pkg with motion_planning and path_correction, and hardware_control_pkg with hardware_driver and state_publisher. Images go from the camera driver to image processing, the box position on to path correction and motion planning, commands to the hardware driver, and the arm's state back to planning."></svg></div>
+<figcaption class="cap" id="hcap" aria-live="polite">One workspace holds the arm's whole application. Each package is one sub-part, and each node in it does one job. Pick a level to spotlight it.</figcaption>
+<p class="cap" style="margin-top:4px">The book splits a pick-and-place arm the same way, in its Figure 4.2. The package and node names here are made up; the book's own examples follow below.</p>
+</figure>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 10px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#workspace">Workspace</a><a href="#packages">Packages</a><a href="#python">Python node</a><a href="#build">Build &amp; run</a><a href="#cpp">C++ node</a><a href="#template">Template</a><a href="#introspect">Introspection</a><a href="#recap">Recap</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="workspace">
+<style>
+#wst{min-height:184px;max-height:300px;white-space:pre;overflow-x:auto}
+.wsx>.row{margin:10px 0 16px}
+.wsg{display:grid;gap:14px}
+@media(min-width:620px){.wsg{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.badge{display:inline-block;font:500 13px var(--mono);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;margin-top:8px;color:var(--mute)}
+.badge.on{border-color:var(--acc);color:var(--acc)}
+#wsc{min-height:3.2em}
+</style>
+<div class="wrap two">
+<div>
+<h2>The workspace: one folder for everything</h2>
+<p>Nodes live in packages, and packages live in a <b>workspace</b>. A workspace is nothing more than a folder organization where you create and build your packages, and your whole application lives in it.</p>
+<p>To make one, create a folder in your home directory, <code>ros2_ws</code>, with a <code>src</code> folder inside: all your code goes in <code>src</code>. The name is up to you. Once you have several workspaces, name each after its robot, such as <code>abc_v3_ws</code>.</p>
+<p>Then build it with <code>colcon build</code>, from the workspace's root. colcon is the ROS 2 build system; it came with <code>ros-dev-tools</code> in Chapter 2. Even an empty workspace builds, and three folders appear: <code>build</code> for intermediate files, <code>log</code> for a log of each build, and <code>install</code>, the one that matters, where your nodes get installed.</p>
+<p>Always build from the root. If you run <code>colcon build</code> in <code>src</code> or in a package by mistake, delete the <code>build</code>, <code>install</code> and <code>log</code> folders it made there, go back to the root and build again.</p>
+<p>Last, <b>source</b> the workspace, as you sourced ROS 2 itself in Chapter 2: <code>source ~/ros2_ws/install/setup.bash</code>. Add that line to <code>~/.bashrc</code> so every new terminal runs it, after the ROS 2 line; the order matters. After each build, source again so the terminal sees the changes.</p>
+</div>
+<figure class="wsx">
+<p class="tl">Terminal</p>
+<div class="term" id="wst" aria-live="polite"></div>
+<div class="row"><button class="btn" type="button" id="wsn">Run the next command</button><button class="btn" type="button" id="wsw">Build from the wrong folder</button><button class="btn" type="button" id="wsr">Start over</button></div>
+<div class="wsg">
+<div><p class="tl">Your home folder</p><div class="tree" id="wstree" aria-live="polite"></div><span class="badge" id="wsb">terminal: workspace not sourced</span></div>
+<div><p class="tl">The last two lines of ~/.bashrc</p><div class="sheet"><svg id="layers" viewBox="0 0 320 224" role="img" aria-label="The last two lines of .bashrc: line 1 sources /opt/ros/jazzy/setup.bash, line 2 sources ~/ros2_ws/install/setup.bash. Drawn as two layers: ROS 2 itself at the bottom, your workspace on top of it."></svg></div></div>
+</div>
+<figcaption class="cap" id="wsc" aria-live="polite"></figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="packages">
+<style>
+#pkcmd{white-space:pre-wrap}
+#pkinfo{min-height:3.2em}
+.bars{display:grid;gap:8px;margin:12px 0 10px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 62px;gap:10px;align-items:center;font:13px var(--mono)}
+.bar .tr{height:12px;border:1px solid var(--faint);border-radius:999px;overflow:hidden}
+.bar .tr i{display:block;height:100%;width:0;background:var(--acc)}
+.bar .tm{color:var(--mute);text-align:right}
+#pkt{height:160px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Packages: one sub-part of the robot each</h2>
+<p>A <b>package</b> is a sub-part of your application. Take a robotic arm that picks and places objects: one package could handle the camera, one the hardware control of the motors, and one the motion planning. Each package is an independent unit. Packages organize your nodes, and they also handle dependencies.</p>
+<p>Each package is either Python or C++, and you decide when you create it, inside the workspace's <code>src</code> folder. <code>ros2 pkg create</code> takes the package name, a build type and, optionally, dependencies: <code>ament_python</code> with <code>rclpy</code>, the Python library for ROS 2, or <code>ament_cmake</code> with <code>rclcpp</code>, the C++ one. A warning about a missing license is fine to ignore for now.</p>
+<p>The two layouts differ a lot. Tap the highlighted files to see what each one is for; the others can wait.</p>
+<h3>Building packages</h3>
+<p>Go back to the workspace root and run <code>colcon build</code>: it builds every package, even one with no node yet. A <code>Finished &lt;&lt;&lt;</code> line means the package built, even if warnings show up too. Add <code>--packages-select</code> and a name to build just that package. You build again every time you add or change a node, then source again.</p>
+<p>Inside a package, each <b>node</b> does one thing: two features, two nodes. In the arm at the top of the page, <code>camera_pkg</code> holds two nodes, the camera driver and image processing.</p>
+</div>
+<figure>
+<div class="seg" role="group" aria-label="Package type"><button class="btn" type="button" data-p="py" aria-pressed="true">Python package</button><button class="btn" type="button" data-p="cpp" aria-pressed="false">C++ package</button></div>
+<div class="term" id="pkcmd"></div>
+<p class="tl" style="margin-top:12px">What it creates</p>
+<div class="tree" id="pktree"></div>
+<p class="cap" id="pkinfo" aria-live="polite"></p>
+<p class="tl" style="margin-top:18px">Build them from the workspace root</p>
+<div class="row"><label class="chk"><input type="checkbox" id="pksel">only <code>my_py_pkg</code></label><button class="btn" type="button" id="pkb">colcon build</button></div>
+<div class="bars" id="pkbars"></div>
+<div class="term" id="pkt" aria-live="polite"></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="python">
+<style>
+.pyx>.row{margin:10px 0}
+#pyt{height:150px;margin-top:10px}
+#pycap{min-height:4.8em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Your first node, in Python</h2>
+<p>Four steps: create a file, write the node, build the package, run the node. The file goes in the folder that has the package's name, inside the package: <code>~/ros2_ws/src/my_py_pkg/my_py_pkg/</code>. Create it with <code>touch my_first_node.py</code> and make it executable with <code>chmod +x</code>. Any editor works; the author uses VS Code with the ROS extension, opened from <code>src</code> with <code>code .</code>.</p>
+<p>The node is written with Object Oriented Programming, as recommended for ROS 2. You import <code>rclpy</code> and its <code>Node</code> class, then write a class that inherits from <code>Node</code>. Its constructor calls the parent's with <code>super()</code>, which gives the node its name. Inheriting brings every node feature into the class, such as the logger: <code>self.get_logger().info("Hello World")</code>.</p>
+<p><code>main()</code> does four things in order. <code>rclpy.init()</code> starts ROS 2 communications. Creating the object creates the node. <code>rclpy.spin(node)</code> blocks right there, which keeps the program, and so the node, alive while its callbacks run. Ctrl+C ends the spin, and <code>rclpy.shutdown()</code> closes communications. So the node is an object inside the program, even though people often call the whole program a node.</p>
+<p>The last two lines are plain Python: they call <code>main()</code> when you run the file directly, so you can try it without installing it.</p>
+<h3>A timer and a callback</h3>
+<p>"Do X every Y seconds" is everywhere in robotics: read a temperature every 2 seconds, send a motor command every 0.1 second. <code>create_timer(1.0, self.print_hello)</code> makes the node call <code>print_hello</code> every second; you pass the method without parentheses. The trailing underscore in <code>counter_</code> is only a convention that marks a class attribute.</p>
+<p>Nothing in the code calls <code>print_hello()</code> itself. The timer only registers a callback, and spinning is what runs it. Everything in ROS 2 runs with callbacks, as the next chapters show.</p>
+</div>
+<figure class="pyx">
+<div class="code" id="pycode"></div>
+<div class="row"><button class="btn" type="button" id="pyrun"><code>ros2 run my_py_pkg test_node</code></button><button class="btn" type="button" id="pystop" disabled>Ctrl+C</button><label class="chk"><input type="checkbox" id="pyspin">delete <code>rclpy.spin(node)</code></label></div>
+<div class="sheet"><svg id="flow" viewBox="0 0 440 210" role="img" aria-label="The running program: a process box holds the node my_node_name, a spin ring while the program spins, and a timer that sends the callback to the node every second."></svg></div>
+<p class="cap" id="pycap" aria-live="polite">Run the program to follow it line by line.</p>
+<div class="term" id="pyt" aria-live="polite"></div>
+<p class="cap">Slowed down so you can follow it: a real node starts in a blink. Log timestamps come from your clock.</p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="build">
+<style>
+.nmi{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.nmi label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#nmo{margin-top:12px}
+#nmo .l{padding-left:14px}#nmo .l::before{content:none}
+#nmt{height:76px;margin-top:10px}
+#nmcap{min-height:1.6em}
+.trg{display:grid;gap:16px;margin-top:10px;align-items:start}
+@media(min-width:900px){.trg{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.trb{display:flex;flex-wrap:wrap;gap:8px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.stat span{font:500 13px var(--mono);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;color:var(--mute)}
+.stat .ok{border-color:var(--acc);color:var(--acc)}.stat .no{border-color:var(--bad);color:#ffb0b0}
+#trt{height:270px}
+#trcap{min-height:3.2em}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Build, source, run</h2>
+<p>Why build a Python node? Python is interpreted, so <code>python3 my_first_node.py</code> would run it. But you want to <b>install</b> it in the workspace, so you can start it with <code>ros2 run</code> and, later, from a launch file. Installing a Python node takes <code>colcon build</code>, so it's called building too.</p>
+<p>First, tell the package what to install. In <code>setup.py</code>, under <code>entry_points</code> and <code>'console_scripts'</code>, add one line per node: <code>"test_node = my_py_pkg.my_first_node:main"</code>. The pattern is <code>&lt;executable_name&gt; = &lt;package_name&gt;.&lt;file_name&gt;:&lt;function_name&gt;</code>: the file without <code>.py</code>, the function <code>main</code>, one executable per line and commas between them.</p>
+<p>Three names get mixed up all the time. The <b>node name</b> is set in the code, and it's what <code>ros2 node list</code> and rqt_graph show. The <b>file name</b> is the file you write the code in. The <b>executable name</b> is set in <code>setup.py</code>, and <code>ros2 run</code> uses it. The book keeps the three different on purpose, but they can match: <code>temperature_sensor</code> for all three is fine.</p>
+<p>Then build from the root, source, and run with <code>ros2 run my_py_pkg test_node</code>. The node prints its logs and keeps running, because it spins, until you press Ctrl+C.</p>
+</div>
+<figure>
+<p class="ph">Change the names and see where each one goes</p>
+<div class="nmi">
+<label>File name<input type="text" id="nmf" value="my_first_node" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+<label>Executable name<input type="text" id="nme" value="test_node" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+<label>Node name<input type="text" id="nmn" value="my_node_name" spellcheck="false" autocomplete="off" autocapitalize="off"></label>
+</div>
+<div class="code" id="nmo" aria-live="polite"></div>
+<p class="tl" style="margin-top:14px">Try the usual mix-up: which name does <code>ros2 run</code> take?</p>
+<div class="row" id="nmb"></div>
+<div class="term" id="nmt" aria-live="polite"></div>
+<p class="cap" id="nmcap" aria-live="polite"></p>
+</figure>
+</div>
+<h3 style="margin-top:44px">Practice the loop</h3>
+<p>Every time you create or change a node: build, source, run. Change the code, then try the commands in any order and see what each one does. This terminal was opened before you built anything.</p>
+<div class="trg">
+<div>
+<div class="row"><label>Your code: the timer period<select id="trp"><option value="1.0">1.0 s</option><option value="0.5">0.5 s</option><option value="2.0">2.0 s</option></select></label><label class="chk"><input type="checkbox" id="trsym">build with <code>--symlink-install</code></label></div>
+<div class="stat" id="trst" aria-live="polite"></div>
+<div class="trb"><button class="btn" type="button" id="trb"><code>colcon build</code></button><button class="btn" type="button" id="trs"><code>source ~/.bashrc</code></button><button class="btn" type="button" id="trr"><code>ros2 run</code></button><button class="btn" type="button" id="trc" disabled>Ctrl+C</button><button class="btn" type="button" id="trn">New terminal</button></div>
+<p class="cap" id="trcap" aria-live="polite"></p>
+</div>
+<div class="term" id="trt" aria-live="polite"></div>
+</div>
+<p class="cap">About <code>--symlink-install</code>: with it, edits to an existing Python node run without building again. It only works for Python packages, and a new executable still needs a build.</p>
+</div>
+</section>
+
+<section class="band" id="cpp">
+<style>
+.cmp{display:grid;gap:14px;margin-top:12px}
+@media(min-width:980px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#cmpcap{min-height:3.2em;max-width:none}
+#cmk{margin:4px 0 12px}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>The same node in C++</h2>
+<p>Same process: create a file, write the node, build, source, run. In <code>my_cpp_pkg</code> the file goes in <code>src</code>: <code>touch my_first_node.cpp</code>. If VS Code underlines the <code>rclcpp</code> include, save and wait a few seconds; if the error stays, disable and re-enable the ROS extension.</p>
+<p>The code mirrors the Python one in C++ syntax. The class inherits from <code>rclcpp::Node</code> and names the node in its constructor. <code>main()</code> creates a shared pointer to the node with <code>std::make_shared</code>: in ROS 2 C++, almost everything is a smart pointer. The timer comes from <code>create_wall_timer()</code> with <code>std::bind(&amp;MyCustomNode::print_hello, this)</code>, kept in a <code>rclcpp::TimerBase::SharedPtr</code> attribute. Logs use the <code>RCLCPP_INFO</code> macro.</p>
+<p>You can't run a <code>.cpp</code> file: it has to be compiled into an executable first. In <code>CMakeLists.txt</code>, just after <code>find_package(rclcpp REQUIRED)</code>, three instructions do it:</p>
+<div class="code" id="cmk"></div>
+<p><code>add_executable</code> names the executable and points to the file, <code>ament_target_dependencies</code> links its dependencies, and <code>install</code> puts it where <code>ros2 run</code> looks. For each new node, repeat the first two and add the executable to the same <code>install()</code>, one per line, without commas. You can delete the <code>if(BUILD_TESTING)</code> block, but <code>ament_package()</code> must stay the last line.</p>
+<p>Then <code>colcon build --packages-select my_cpp_pkg</code>, source, and <code>ros2 run my_cpp_pkg test_node</code>: the same <code>Hello 0, 1, 2…</code> logs. If the build fails, fix the code and build again.</p>
+<p class="cap"><b>Since the book:</b> on Jazzy, <code>ament_target_dependencies()</code> works as written. It has been deprecated since Kilted Kaiju (May 2025), and newer distributions warn that you should use <code>target_link_libraries()</code> with modern CMake targets instead, here <code>target_link_libraries(test_node rclcpp::rclcpp)</code>.</p>
+</div>
+<figure class="stick">
+<p class="ph">How each file becomes <code>test_node</code></p>
+<div class="sheet"><svg id="pipe" viewBox="0 0 720 284" role="img" aria-label="Two build pipelines. Python: my_first_node.py goes through the console_scripts entry in setup.py and becomes install/my_py_pkg/lib/my_py_pkg/test_node. C++: my_first_node.cpp is compiled through CMakeLists.txt, which takes longer, and becomes install/my_cpp_pkg/lib/my_cpp_pkg/test_node."></svg></div>
+<figcaption class="cap"><code>ros2 run &lt;package&gt; &lt;executable&gt;</code> looks in <code>install/&lt;package&gt;/lib/&lt;package&gt;/</code>. Compiling C++ takes longer, so its build is slower.</figcaption>
+</figure>
+</div>
+<h3 style="margin-top:44px">Python and C++, idea by idea</h3>
+<div class="chips" id="cmpc"></div>
+<p class="cap" id="cmpcap" aria-live="polite">Pick an idea to light it up in both files.</p>
+<div class="cmp">
+<div><p class="tl">my_py_pkg/my_py_pkg/my_first_node.py</p><div class="code" id="cpy"></div></div>
+<div><p class="tl">my_cpp_pkg/src/my_first_node.cpp</p><div class="code" id="ccp"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="template">
+<style>
+.tpi{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:4px 0 10px}
+.tpi label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#tpst{min-height:1.6em}
+</style>
+<div class="wrap two">
+<div>
+<h2>A template for every node</h2>
+<p>Every node in the book starts from the same structure, so the author made a template for each language, the ones he uses himself. Copy them from the book or from its GitHub repository, then change two things: the class name and the node name. In the book, <code># MODIFY NAME</code> comments mark the lines to change; delete them once you have.</p>
+<p>Pick names that say what the node does. A node that reads a temperature sensor could be the class <code>TemperatureSensorNode</code> and the node <code>temperature_sensor</code>.</p>
+<p class="cap">A rule from ROS 2 itself: a node name may only use letters, numbers and underscores, and can't start with a number.</p>
+</div>
+<figure>
+<div class="seg" role="group" aria-label="Language"><button class="btn" type="button" data-t="py" aria-pressed="true">Python</button><button class="btn" type="button" data-t="cpp" aria-pressed="false">C++</button></div>
+<div class="tpi"><label>Class name<input type="text" id="tpc" value="TemperatureSensorNode" spellcheck="false" autocomplete="off" autocapitalize="off"></label><label>Node name<input type="text" id="tpn" value="temperature_sensor" spellcheck="false" autocomplete="off" autocapitalize="off"></label></div>
+<div class="row" style="margin-bottom:10px"><button class="btn" type="button" id="tpk">The book's example</button><button class="btn" type="button" id="tpa">The arm's camera driver</button><button class="btn" type="button" id="tpy">Copy the code</button></div>
+<div class="code" id="tpcode"></div>
+<p class="cap" id="tpst" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="introspect">
+<style>
+.inx{display:grid;gap:14px}
+@media(min-width:620px){.inx{grid-template-columns:repeat(2,minmax(0,1fr))}.inx .wide{grid-column:1/-1}}
+.inx label.tl{display:block;font-weight:500}
+#it1,#it2{height:150px}
+#it3{height:290px}
+#isel{max-width:100%}
+#icap{min-height:1.6em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Introspecting your nodes</h2>
+<p>A node that runs isn't always a node that does what you meant. The <code>ros2 node</code> command lets you check, on your own nodes and on ones you didn't write. Start a node first. Then <code>ros2 node list</code> shows its name, the one from the code, and <code>ros2 node info</code> shows everything it has: publishers and subscribers, service servers and clients, action servers and clients.</p>
+<p>Even this minimal node isn't empty. It publishes on <code>/rosout</code>, where its logs go, and on <code>/parameter_events</code>, and it has a set of services for parameters. The next chapters cover all of them.</p>
+<h3>Rename a node at run time</h3>
+<p>You can replace the name from the code when you start the node, without touching the code. Add <code>--ros-args</code> once, then <code>-r __node:=&lt;new_name&gt;</code>; <code>-r</code> means remap, and <code>--remap</code> works too. The logs and <code>ros2 node list</code> then show the new name.</p>
+<p>Give every running node its own name: two nodes with the same name can cause unexpected issues that take a long time to debug. To run the same node three times, say for three temperature sensors, name them <code>temperature_sensor_1</code>, <code>_2</code> and <code>_3</code>.</p>
+</div>
+<figure>
+<div class="inx">
+<div><p class="tl">Terminal 1</p><label class="tl" for="in1">Rename to (optional)</label><input type="text" id="in1" placeholder="my_node_name" spellcheck="false" autocomplete="off" autocapitalize="off"><div class="row" style="margin:8px 0"><button class="btn" type="button" id="ir1">Run test_node</button><button class="btn" type="button" id="ic1" disabled>Ctrl+C</button></div><div class="term" id="it1" aria-live="polite"></div></div>
+<div><p class="tl">Terminal 2</p><label class="tl" for="in2">Rename to (optional)</label><input type="text" id="in2" placeholder="my_node_name" spellcheck="false" autocomplete="off" autocapitalize="off"><div class="row" style="margin:8px 0"><button class="btn" type="button" id="ir2">Run test_node</button><button class="btn" type="button" id="ic2" disabled>Ctrl+C</button></div><div class="term" id="it2" aria-live="polite"></div></div>
+<div class="wide"><p class="tl">Terminal 3</p><div class="row" style="margin-bottom:8px"><button class="btn" type="button" id="ils"><code>ros2 node list</code></button><button class="btn" type="button" id="iif" disabled><code>ros2 node info</code></button><select id="isel" aria-label="Node to inspect" disabled></select></div><div class="term" id="it3" aria-live="polite"></div><p class="cap" id="icap" aria-live="polite">Try running both terminals without renaming, then list the nodes.</p></div>
+</div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="recap">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--faint)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+td small{color:var(--mute);font-size:13px}
+td code{display:block;margin:2px 0;font-size:13px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--faint)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+</style>
+<div class="wrap">
+<h2>Recap: the path for every new node</h2>
+<p>Set up the workspace once and create a package for each sub-part. Then every node takes the same steps. Come back to this table whenever you start a new one.</p>
+<table class="stack">
+<thead><tr><th>Step</th><th>Python</th><th>C++</th></tr></thead>
+<tbody>
+<tr><td data-l="Step"><b>Workspace</b><small>once</small></td><td data-l="Python and C++" colspan="2"><code>mkdir ros2_ws</code><code>cd ros2_ws/ &amp;&amp; mkdir src</code><code>colcon build</code><small>then in <code>~/.bashrc</code>, after the ROS 2 line:</small><code>source ~/ros2_ws/install/setup.bash</code></td></tr>
+<tr><td data-l="Step"><b>Package</b><small>once per sub-part, in src</small></td><td data-l="Python"><code>ros2 pkg create my_py_pkg --build-type ament_python --dependencies rclpy</code></td><td data-l="C++"><code>ros2 pkg create my_cpp_pkg --build-type ament_cmake --dependencies rclcpp</code></td></tr>
+<tr><td data-l="Step"><b>Node file</b></td><td data-l="Python"><code>my_py_pkg/my_py_pkg/my_first_node.py</code><code>chmod +x my_first_node.py</code></td><td data-l="C++"><code>my_cpp_pkg/src/my_first_node.cpp</code></td></tr>
+<tr><td data-l="Step"><b>Write it</b><small>from the template</small></td><td data-l="Python"><code>class …(Node)</code><code>rclpy.init / spin / shutdown</code></td><td data-l="C++"><code>class … : public rclcpp::Node</code><code>rclcpp::init / spin / shutdown</code></td></tr>
+<tr><td data-l="Step"><b>Build instructions</b></td><td data-l="Python"><small>setup.py, in console_scripts:</small><code>"test_node = my_py_pkg.my_first_node:main"</code></td><td data-l="C++"><small>CMakeLists.txt:</small><code>add_executable(test_node src/my_first_node.cpp)</code><code>ament_target_dependencies(test_node rclcpp)</code><code>install(TARGETS test_node DESTINATION lib/${PROJECT_NAME}/)</code></td></tr>
+<tr><td data-l="Step"><b>Build</b><small>from the workspace root</small></td><td data-l="Python"><code>colcon build --packages-select my_py_pkg</code><small>add <code style="display:inline">--symlink-install</code> to skip rebuilding after edits</small></td><td data-l="C++"><code>colcon build --packages-select my_cpp_pkg</code></td></tr>
+<tr><td data-l="Step"><b>Source and run</b></td><td data-l="Python"><code>source ~/.bashrc</code><code>ros2 run my_py_pkg test_node</code></td><td data-l="C++"><code>source ~/.bashrc</code><code>ros2 run my_cpp_pkg test_node</code></td></tr>
+<tr><td data-l="Step"><b>Introspect</b></td><td data-l="Python and C++" colspan="2"><code>ros2 node list</code><code>ros2 node info /my_node_name</code><code>ros2 run my_py_pkg test_node --ros-args -r __node:=abc</code></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Chapter 5 puts topics inside your own nodes: you write publishers and subscribers and experiment with them.</p>
+<p class="cap">The text paraphrases Chapter 4 of <i>ROS 2 from Scratch</i> (Packt, 2024); code and terminal output follow the book's, simplified. The book's code is on GitHub at <a href="https://github.com/PacktPublishing/ROS-2-from-Scratch">PacktPublishing/ROS-2-from-Scratch</a>. The drawings and the warehouse cell are an original illustration.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const ease=u=>u<.5?2*u*u:1-(-2*u+2)**2/2;
+const f=n=>Math.round(n*10)/10;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const NAME=/^[A-Za-z_][A-Za-z0-9_]*$/;
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+
+/* helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function dots(x1,y1,x2,y2,n,u0,r,cls='pk'){let s='';for(let i=0;i<n;i++){const u=(((u0+i/n)%1)+1)%1;s+=`<circle class="${cls}" cx="${f(lerp(x1,x2,u))}" cy="${f(lerp(y1,y2,u))}" r="${r}"/>`}return s}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+const nodeSVG=(x,y,hw,hh,label,fs,cls='pt')=>`<ellipse class="${cls}" cx="${f(x)}" cy="${f(y)}" rx="${f(hw)}" ry="${f(hh)}"/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px">${esc(label)}</text>`;
+function termSet(el,lines){el.innerHTML=lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+function Term(el,max=120){const L=[];return{set(a){L.length=0;L.push(...a);termSet(el,L)},push(...a){L.push(...a);while(L.length>max)L.shift();termSet(el,L)}}}
+function stamp(){const ms=Date.now();return Math.floor(ms/1000)+'.'+String((ms%1000)*1e6+Math.floor(Math.random()*1e6)).padStart(9,'0')}
+const HLRE={py:/(#.*$)|("[^"]*"|'[^']*')|\b(import|from|class|def|if|None|self|super)\b/g,cpp:/(\/\/.*$)|("[^"]*")|(#include)|\b(class|public|private|int|char|auto|void|return|this)\b/g,cm:/(#.*$)|("[^"]*")|\b(add_executable|ament_target_dependencies|install|TARGETS|DESTINATION)\b/g};
+function hlLine(s,lang){const re=HLRE[lang];re.lastIndex=0;let out='',i=0,m;while((m=re.exec(s))){out+=esc(s.slice(i,m.index));out+=`<span class="${m[1]?'c':m[2]?'s':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length;if(!m[0].length)re.lastIndex++}return out+esc(s.slice(i))}
+const codeHTML=(lines,lang)=>lines.map((s,i)=>`<span class="l" data-n="${i+1}">${hlLine(s,lang)}</span>`).join('');
+function mark(el,ns,cls='hl'){for(const l of el.querySelectorAll('.l'))l.classList.toggle(cls,ns.includes(+l.dataset.n))}
+function renderTree(root){const out=[];(function walk(n,pre,lastK,depth){const conn=depth?(lastK?'└── ':'├── '):'';out.push(`<span class="n ${n.c||''}">${esc(pre+conn)}<span class="${n.nc||''}">${n.h||esc(n.t)}</span></span>`);const k=n.k||[];k.forEach((c,i)=>walk(c,depth?pre+(lastK?'    ':'│   '):'',i===k.length-1,depth+1))})(root,'',true,0);return out.join('')}
+function seg2(el,attr,fn){for(const b of $$(`[${attr}]`,el))b.addEventListener('click',()=>{for(const x of $$(`[${attr}]`,el))x.setAttribute('aria-pressed',String(x===b));fn(b.getAttribute(attr))})}
+
+/* hero: the picking arm beside its workspace */
+const HC={all:'One workspace holds the arm\'s whole application. Each package is one sub-part, and each node in it does one job. Pick a level to spotlight it.',ws:'The workspace: just a folder, ros2_ws, with src inside. Every package of the application is created in src and built from the workspace\'s root.',pkg:'Packages: independent sub-parts of the application, here the camera, motion planning and hardware control. Each one is either a Python or a C++ package.',node:'Nodes: one job each. The camera driver sends images to image processing, which finds the box. Path correction and motion planning work out the moves. The hardware driver runs the motors, and the state publisher shares the arm\'s state.'};
+const NL={cd:'camera_driver',ip:'image_processing',mp:'motion_planning',pc:'path_correction',hd:'hardware_driver',sp:'state_publisher'};
+const PN={cam:'camera_pkg',mot:'motion_planning_pkg',hw:'hardware_control_pkg'};
+const SC={S:[350,396],L1:120,L2:104,R:[292,300],A1:[207,322],A2:[207,388],A4:[427,330],A5:[427,392]};
+function heroLayout(W){
+if(W<640)return{k:'n',VW:520,VH:876,sc:'translate(12 -98)',F:[12,404,508,862],PK:{cam:[28,446,492,560],mot:[28,588,492,702],hw:[28,730,492,844]},NP:{cd:[141,508],ip:[379,508],mp:[141,650],pc:[379,650],hd:[141,792],sp:[379,792]},fs:clamp(13*520/W,15,21)};
+const D={F:[494,24,1184,524],PK:{cam:[950,64,1168,300],mot:[510,140,926,300],hw:[510,330,926,506]},NP:{cd:[1061,124],ip:[1061,236],mp:[608,236],pc:[828,236],hd:[608,434],sp:[828,434]}};
+if(W>=900)return{k:'w',VW:1200,VH:540,sc:'translate(0 14)',...D,fs:clamp(13*1200/W,15,17)};
+const mx=x=>x-389,my=y=>y+386;
+return{k:'m',VW:900,VH:926,sc:'translate(203 -100)',F:[mx(D.F[0]),my(D.F[1]),mx(D.F[2]),my(D.F[3])],PK:Object.fromEntries(Object.entries(D.PK).map(([k,r])=>[k,[mx(r[0]),my(r[1]),mx(r[2]),my(r[3])]])),NP:Object.fromEntries(Object.entries(D.NP).map(([k,p])=>[k,[mx(p[0]),my(p[1])]])),fs:clamp(13*900/W,15,18)}}
+function armIK(px,py){const[sx,sy]=SC.S,L1=SC.L1,L2=SC.L2,dx=px-sx,dy=py-26-sy,a=Math.atan2(dy,dx),d=clamp(Math.hypot(dx,dy),Math.abs(L1-L2)+1,L1+L2-1),b=Math.acos(clamp((L1*L1+d*d-L2*L2)/(2*L1*d),-1,1));const e1=[sx+L1*Math.cos(a-b),sy+L1*Math.sin(a-b)],e2=[sx+L1*Math.cos(a+b),sy+L1*Math.sin(a+b)];return{E:e1[1]<e2[1]?e1:e2,W:[sx+d*Math.cos(a),sy+d*Math.sin(a)]}}
+const ARMPATH=[[0,3.8,'R','R'],[3.8,4.6,'R','A1'],[4.6,5.1,'A1','A2'],[5.1,5.4,'A2','A2'],[5.4,5.9,'A2','A1'],[5.9,6.9,'A1','A4'],[6.9,7.3,'A4','A5'],[7.3,7.5,'A5','A5'],[7.5,8.6,'A5','R'],[8.6,9.01,'R','R']];
+function armAt(t){let P=SC.R;for(const[a,b,p,q]of ARMPATH)if(t>=a&&t<b){const u=ease(seg(t,a,b));P=[lerp(SC[p][0],SC[q][0],u),lerp(SC[p][1],SC[q][1],u)];break}
+const g=t<5.1?42:t<5.4?lerp(42,28,seg(t,5.1,5.4)):t<7.3?28:t<7.5?lerp(28,42,seg(t,7.3,7.5)):42;return{P,g}}
+function boxAt(t,P){if(t<5.4){const x=lerp(44,207,1-(1-seg(t,0,1.6))**2);return[x,388,seg(t,0,.25)]}if(t<7.3)return[P[0],P[1],1];if(t<7.75){const u=seg(t,7.3,7.75);return[427,lerp(392,470,u*u),1]}return[427,470,1-seg(t,8.3,8.85)]}
+function part(pts,pr){let L=0;const sl=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);sl.push(l);L+=l}let rem=L*pr;const out=[pts[0]];for(let i=1;i<pts.length;i++){const l=sl[i-1];if(rem>=l){out.push(pts[i]);rem-=l}else{const u=l?rem/l:0;out.push([lerp(pts[i-1][0],pts[i][0],u),lerp(pts[i-1][1],pts[i][1],u)]);break}}return out.map(p=>f(p[0])+','+f(p[1])).join(' ')}
+function brackets(cx,cy,hw,hh,a,o){const x0=cx-hw,x1=cx+hw,y0=cy-hh,y1=cy+hh;return`<path d="M${x0},${y0+a}V${y0}H${x0+a}M${x1-a},${y0}H${x1}V${y0+a}M${x1},${y1-a}V${y1}H${x1-a}M${x0+a},${y1}H${x0}V${y1-a}M${cx-5},${cy}H${cx+5}M${cx},${cy-5}V${cy+5}" fill="none" stroke="var(--acc)" stroke-width="2" opacity="${f(o*100)/100}" vector-effect="non-scaling-stroke"/>`}
+function armSVG(E,W,g){const S=SC.S,cap=(a,b)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--line)" stroke-width="15" stroke-linecap="round"/><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--deep)" stroke-width="11" stroke-linecap="round"/>`;
+return cap(S,E)+cap(E,W)+`<circle class="pt" cx="${S[0]}" cy="${S[1]}" r="9"/><circle class="pt" cx="${f(E[0])}" cy="${f(E[1])}" r="7"/><rect class="pt" x="${f(W[0]-21)}" y="${f(W[1]-5)}" width="42" height="9" rx="3"/><rect class="pt" x="${f(W[0]-g/2-3)}" y="${f(W[1]+3)}" width="6" height="29" rx="2"/><rect class="pt" x="${f(W[0]+g/2-3)}" y="${f(W[1]+3)}" width="6" height="29" rx="2"/>`}
+function sceneStatic(fs){const lf=f(fs*.82);let s=`<line class="ln" x1="20" y1="486" x2="472" y2="486"/>`;for(let x=30;x<=472;x+=14)s+=`<line class="fa" x1="${x}" y1="486" x2="${x-8}" y2="496"/>`;
+s+=`<path class="ln" d="M112,486V128H190"/><rect class="pt" x="188" y="118" width="38" height="24" rx="3"/><path class="pt" d="M199,142H215L218,150H196Z"/>`;
+s+=`<line class="ln" x1="60" y1="414" x2="60" y2="486"/><line class="ln" x1="218" y1="414" x2="218" y2="486"/><rect class="pt" x="28" y="400" width="222" height="14" rx="7"/><circle class="ln" cx="35" cy="407" r="4"/><circle class="ln" cx="243" cy="407" r="4"/>`;
+s+=`<path class="ln" d="M380,426H388V482H466V426H474"/><path class="pt" d="M336,486L341,404H359L364,486Z"/>`;
+s+=`<text class="lab" x="234" y="134" font-size="${lf}">camera</text><text class="lab" x="139" y="442" font-size="${lf}" text-anchor="middle">conveyor</text><text class="lab" x="427" y="416" font-size="${lf}" text-anchor="middle">tote</text>`;return s}
+const H={el:$('#hero'),vis:true,still:6.3,focus:'all'};
+H.draw=function(){const el=this.el,Lw=heroLayout(el.clientWidth||900),fs=this.fs=Lw.fs,nr=Lw.k==='n';el.setAttribute('viewBox',`0 0 ${Lw.VW} ${Lw.VH}`);el.style.aspectRatio=`${Lw.VW} / ${Lw.VH}`;
+const B={};for(const k in Lw.NP)B[k]={x:Lw.NP[k][0],y:Lw.NP[k][1],hw:NL[k].length*.27*fs+fs*.8,hh:fs*1.05};this.B=B;
+const E={};for(const[a,b]of[['cd','ip'],['ip','pc'],['pc','mp'],['mp','hd'],['hd','sp'],['sp','pc'],['sp','mp']])E[a+'_'+b]=clip(B[a],B[b],5);this.E=E;
+const F=Lw.F,lfs=f(fs*.72);let s=`<g transform="${Lw.sc}">${sceneStatic(fs)}<g class="sdyn"></g></g>`;
+s+=`<g class="cg c-ws"><rect x="${F[0]}" y="${F[1]}" width="${F[2]-F[0]}" height="${F[3]-F[1]}" rx="18" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/><text class="tg" x="${F[0]+16}" y="${F[1]+22}" style="text-anchor:start;font-size:${f(fs*.85)}px;fill:var(--acc)">~/ros2_ws/src</text></g>`;
+s+=`<g class="cg c-pkg">`+Object.values(Lw.PK).map(r=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" rx="10" fill="rgba(230,238,255,.04)" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke"/>`).join('')+`</g>`;
+const lab=(x,y,t,a)=>`<text class="lab" x="${f(x)}" y="${f(y)}" font-size="${lfs}" text-anchor="${a}" dominant-baseline="central">${t}</text>`;
+let L='';if(nr){L+=lab((B.cd.x+B.cd.hw+B.ip.x-B.ip.hw)/2,B.cd.y-fs*1.1,'images','middle')+lab(B.ip.x+10,(B.ip.y+B.pc.y)/2,'box position','start')}else{L+=lab(B.cd.x+10,(B.cd.y+B.ip.y)/2,'images','start')+lab((B.pc.x+B.pc.hw+B.ip.x-B.ip.hw)/2,B.ip.y-fs*1.1,'box position','middle')}
+L+=lab(B.mp.x-10,B.mp.y+(B.hd.y-B.mp.y)*.27,'commands','end')+lab(B.sp.x+10,B.sp.y-(B.sp.y-B.pc.y)*.27,'arm state','start');
+s+=`<g class="cg c-node">`+Object.values(E).map(q=>`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"/><path class="ahd" d="${ahd(...q,fs*.5)}"/>`).join('')+L+`<g class="wdyn"></g>`+Object.keys(NL).map(k=>nodeSVG(B[k].x,B[k].y,B[k].hw,B[k].hh,NL[k],fs*.8)).join('')+`</g>`;
+s+=`<g class="cg c-pkg">`+Object.entries(Lw.PK).map(([k,r])=>`<text class="tg" x="${r[0]+12}" y="${r[1]+20}" style="text-anchor:start;font-size:${f(fs*.74)}px;fill:var(--mute);paint-order:stroke;stroke:var(--deep);stroke-width:5px;stroke-linejoin:round">${PN[k]}</text>`).join('')+`</g>`;
+el.innerHTML=s;this.g=$$('.cg',el);this.d={scene:$('.sdyn',el),ws:$('.wdyn',el)};hFocus()};
+H.tick=function(T){const d=this.d;if(!d)return;const t=T%9,fs=this.fs,B=this.B,E=this.E,{P,g}=armAt(t),bx=boxAt(t,P),{E:EL,W}=armIK(P[0],P[1]);let s='';
+const off=163*Math.floor(T/9)+(t<1.6?bx[0]-44:163);for(let i=0;i<9;i++){const x=28+(((i*26+off)%222)+222)%222;s+=`<line class="fa" x1="${f(x)}" y1="402" x2="${f(x)}" y2="412"/>`}
+if(t>=1.6&&t<2.1){const o=1-seg(t,1.85,2.1);s+=`<path d="M199,150L215,150L238,376L176,376Z" fill="rgba(255,210,63,${f(o*16)/100})" stroke="var(--acc)" stroke-width="1.2" stroke-dasharray="4 4" opacity="${f(o*100)/100}" vector-effect="non-scaling-stroke"/>`}
+if(bx[2]>0)s+=`<g opacity="${f(bx[2]*100)/100}"><rect class="pt" x="${f(bx[0]-13)}" y="${f(bx[1]-12)}" width="26" height="24" rx="2"/><line class="ln" x1="${f(bx[0]-13)}" y1="${f(bx[1]-4)}" x2="${f(bx[0]+13)}" y2="${f(bx[1]-4)}"/></g>`;
+if(t>=2.15&&t<5.1)s+=brackets(207,388,19,17,7,Math.min(seg(t,2.15,2.4),1-seg(t,4.8,5.1)));
+if(t>=3.2&&t<8.4)s+=`<polyline points="${part([SC.R,SC.A1,SC.A2,SC.A1,SC.A4,SC.A5],seg(t,3.2,3.85))}" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-dasharray="6 5" opacity="${f((1-seg(t,7.9,8.4))*90)/100}" vector-effect="non-scaling-stroke"/>`;
+s+=armSVG(EL,W,g);d.scene.innerHTML=s;
+let w='';const glow=(k,o)=>{if(o>.01)w+=`<ellipse cx="${f(B[k].x)}" cy="${f(B[k].y)}" rx="${f(B[k].hw+7)}" ry="${f(B[k].hh+7)}" fill="none" stroke="var(--acc)" stroke-width="2.4" opacity="${f(o*100)/100}" vector-effect="non-scaling-stroke"/>`};
+const win=(a,b,fd=.15)=>t>=a&&t<b?Math.min(seg(t,a,a+fd),1-seg(t,b-fd,b)):0;
+glow('cd',win(1.55,2.15));glow('ip',win(2.1,2.75));glow('pc',win(2.65,3.2));glow('mp',win(3.1,3.9));glow('hd',win(3.8,8.6,.3)*(.55+.45*Math.sin(T*6)));glow('sp',(T%1)<.3?(1-(T%1)/.3)*.8:0);
+const mv=(k,u,r,cls='pk')=>{const q=E[k];w+=`<circle class="${cls}" cx="${f(lerp(q[0],q[2],u))}" cy="${f(lerp(q[1],q[3],u))}" r="${f(r)}"/>`};
+if(t>=1.6&&t<2.1)mv('cd_ip',seg(t,1.6,2.1),fs*.38);if(t>=2.15&&t<2.7)mv('ip_pc',seg(t,2.15,2.7),fs*.38);if(t>=2.7&&t<3.15)mv('pc_mp',seg(t,2.7,3.15),fs*.38);
+if(t>=3.8&&t<8.6){const q=E.mp_hd;w+=dots(q[0],q[1],q[2],q[3],3,T*1.6,f(fs*.22))}
+{const q=E.hd_sp;w+=dots(q[0],q[1],q[2],q[3],2,T*.9,f(fs*.2),'fb')}
+{const u=(T%1)/.6;if(u<1){mv('sp_pc',u,fs*.22,'fb');mv('sp_mp',u,fs*.22,'fb')}}
+d.ws.innerHTML=w};
+function hFocus(){const c=H.focus;for(const g of H.g||[])g.setAttribute('opacity',c==='all'||g.classList.contains('c-'+c)?1:.14)}
+seg2($('#chips'),'data-c',c=>{H.focus=c;$('#hcap').textContent=HC[c];hFocus()});
+
+/* workspace: step through the book's commands */
+const WT=Term($('#wst'));
+const WSS=[
+{cmd:['$ cd','$ mkdir ros2_ws'],out:[],add:'ws',cap:'A workspace is just a folder. The name doesn\'t matter; once you have several, name each after its robot, like abc_v3_ws.'},
+{cmd:['$ cd ros2_ws/','$ mkdir src'],out:[],add:'src',cap:'src is where all the code of your application will go.'},
+{cmd:['$ colcon build'],out:['Summary: 0 packages finished [0.73s]'],add:'build',cap:'An empty workspace builds too, and three folders appear: build for intermediate files, log for a log of each build, and install, the one that matters, where your nodes will be installed.'},
+{cmd:['$ ls install/'],out:['COLCON_IGNORE       _local_setup_util_ps1.py   setup.ps1','local_setup.bash    _local_setup_util_sh.py    setup.sh','local_setup.ps1     local_setup.zsh            setup.zsh','local_setup.sh      setup.bash'],add:'setup',cap:'install/setup.bash is the same kind of script as /opt/ros/jazzy/setup.bash, which you sourced for ROS 2 itself.'},
+{cmd:['$ source ~/ros2_ws/install/setup.bash'],out:[],add:'',cap:'Now this terminal knows your workspace. Rebuild, and you source again. Put this line in ~/.bashrc, after the ROS 2 line, so every new terminal does it for you.'}];
+const WS={step:0,wrong:false,busy:false};
+function wsTree(fresh){const N=(t,key,nc='',k=null)=>({t,nc,c:fresh.has(key)?'new':'',k});const root={t:'~/',nc:'m',k:[]};
+if(WS.step>=1){const ws=N('ros2_ws/','ws'),kids=[];if(WS.step>=3){const inst=N('install/','build');if(WS.step>=4)inst.k=[{t:'setup.bash',nc:'y',c:fresh.has('setup')?'new':''},{t:'… and 10 more files',nc:'m'}];kids.push(N('build/','build'),inst,N('log/','build'))}
+if(WS.step>=2){const src=N('src/','src');if(WS.wrong)src.k=[N('build/','wrong','bad'),N('install/','wrong','bad'),N('log/','wrong','bad')];kids.push(src)}ws.k=kids;root.k.push(ws)}
+$('#wstree').innerHTML=renderTree(root)}
+function wsBtns(){const n=$('#wsn'),w=$('#wsw');n.disabled=WS.busy||WS.wrong||WS.step>=WSS.length;n.textContent=WS.step>=WSS.length?'All set':'Run the next command';w.disabled=WS.busy||WS.step<2;w.textContent=WS.wrong?'Clean up the mistake':'Build from the wrong folder';$('#wsr').disabled=WS.busy}
+async function wsNext(){if(WS.busy||WS.wrong||WS.step>=WSS.length)return;WS.busy=true;wsBtns();const st=WSS[WS.step];for(const c of st.cmd){WT.push(['p',c]);await wait(380)}for(const o of st.out)WT.push(['',o]);WS.step++;wsTree(new Set([st.add]));if(WS.step===5){$('#wsb').textContent='terminal: workspace sourced';$('#wsb').classList.add('on')}$('#wsc').textContent=st.cap;WS.busy=false;wsBtns()}
+async function wsWrong(){if(WS.busy)return;WS.busy=true;wsBtns();if(!WS.wrong){for(const c of['$ cd src/','$ colcon build']){WT.push(['p',c]);await wait(380)}WT.push(['','Summary: 0 packages finished [0.71s]']);WS.wrong=true;wsTree(new Set(['wrong']));$('#wsc').textContent='Oops: colcon build ran inside src, so build, install and log landed in the wrong place. Delete those three, go back to the root and build again.'}
+else{for(const c of['$ rm -r build/ install/ log/','$ cd ..']){WT.push(['p',c]);await wait(380)}WS.wrong=false;wsTree(new Set());$('#wsc').textContent='Cleaned up, and back at the workspace root, the only place to run colcon build.'}WS.busy=false;wsBtns()}
+function wsReset(){Object.assign(WS,{step:0,wrong:false,busy:false});WT.set([['d','# You start in your home folder.']]);wsTree(new Set());$('#wsb').textContent='terminal: workspace not sourced';$('#wsb').classList.remove('on');$('#wsc').textContent='Press "Run the next command" to set up a workspace the way the book does.';wsBtns()}
+$('#wsn').addEventListener('click',wsNext);$('#wsw').addEventListener('click',wsWrong);$('#wsr').addEventListener('click',wsReset);wsReset();
+/* .bashrc: ROS 2 first, the workspace on top */
+const LY={el:$('#layers'),vis:false,still:4};
+LY.draw=function(){this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+LY.tick=function(T){if(!this.d)return;const t=T%7,fade=1-seg(t,6.4,7);let s='';
+['source /opt/ros/jazzy/setup.bash','source ~/ros2_ws/install/setup.bash'].forEach((l,i)=>{const on=i?(t>=1.9&&t<3.3):(t>=.2&&t<1.6);s+=`<rect x="6" y="${10+i*28}" width="308" height="24" rx="4" fill="${on?'rgba(255,210,63,.2)':'rgba(0,0,0,0)'}"/><text class="tg" x="14" y="${22+i*28}" style="text-anchor:start;font-size:11.5px">${i+1}  ${esc(l)}</text>`});
+const bar=(y,lab,u,hot)=>u<=0?'':`<g opacity="${f(Math.min(1,u*1.6)*fade*100)/100}" transform="translate(0 ${f((1-ease(u))*-40)})"><rect class="pt${hot?' hot':''}" x="34" y="${y}" width="252" height="34" rx="5"/><text class="tg" x="160" y="${y+17}" style="font-size:12px">${lab}</text></g>`;
+s+=bar(160,'1 · ROS 2 itself: /opt/ros/jazzy',seg(t,.5,1.3),false)+bar(122,'2 · your workspace: ~/ros2_ws',seg(t,2.2,3),true);
+if(t>=3.2)s+=`<text class="lab" x="160" y="212" font-size="12.5" text-anchor="middle" opacity="${f(seg(t,3.2,3.6)*fade*100)/100}">ROS 2 first, your workspace on top of it</text>`;this.d.innerHTML=s};
+
+/* packages: what ros2 pkg create makes, and colcon build */
+const PKT={py:{cmd:'ros2 pkg create my_py_pkg --build-type ament_python --dependencies rclpy',first:'setup',tree:{t:'my_py_pkg/',k:[{t:'my_py_pkg/',key:'inner',k:[{t:'__init__.py'}]},{t:'package.xml',key:'xml'},{t:'resource/',k:[{t:'my_py_pkg'}]},{t:'setup.cfg'},{t:'setup.py',key:'setup'},{t:'test/',k:[{t:'test_copyright.py'},{t:'test_flake8.py'},{t:'test_pep257.py'}]}]},
+info:{inner:'my_py_pkg/my_py_pkg/: a folder named like the package, inside the package. Your Python nodes go here, next to __init__.py.',xml:'package.xml: every ROS 2 package has one, Python or C++. It describes the package and lists its dependencies.',setup:'setup.py: the instructions to build and install your Python nodes. You add one line per node here.'}},
+cpp:{cmd:'ros2 pkg create my_cpp_pkg --build-type ament_cmake --dependencies rclcpp',first:'cmake',tree:{t:'my_cpp_pkg/',k:[{t:'CMakeLists.txt',key:'cmake'},{t:'include/',key:'inc',k:[{t:'my_cpp_pkg/'}]},{t:'package.xml',key:'xml'},{t:'src/',key:'src'}]},
+info:{cmake:'CMakeLists.txt: how to compile your C++ nodes into executables, create libraries and so on.',inc:'include/my_cpp_pkg/: if you split a node into .cpp and .hpp files, the .hpp headers go here.',xml:'package.xml: every ROS 2 package has one, Python or C++. It describes the package and lists its dependencies.',src:'src/: where you write your C++ nodes, as .cpp files.'}}};
+let pkLang='py',pkKey='setup';
+function pkRender(anim){const P=PKT[pkLang];termSet($('#pkcmd'),[['p','$ cd ~/ros2_ws/src/'],['p','$ '+P.cmd]]);
+const walk=n=>({t:n.t,c:anim?'appear':'',h:n.key?`<button class="fk" type="button" data-k="${n.key}" aria-pressed="${n.key===pkKey}">${esc(n.t)}</button>`:null,k:n.k?n.k.map(walk):null});
+$('#pktree').innerHTML=renderTree(walk(P.tree));if(anim)$$('#pktree .n').forEach((e,i)=>e.style.animationDelay=(i*70)+'ms');
+$('#pkinfo').textContent=P.info[pkKey];for(const b of $$('#pktree .fk'))b.addEventListener('click',()=>{pkKey=b.dataset.k;pkRender(false)})}
+seg2($('#packages'),'data-p',p=>{pkLang=p;pkKey=PKT[p].first;pkRender(true)});pkRender(false);
+const PKB=Term($('#pkt'));let pkBusy=false;
+function barsInit(){$('#pkbars').innerHTML=['my_py_pkg','my_cpp_pkg'].map(n=>`<div class="bar" data-b="${n}"><span>${n}</span><span class="tr"><i></i></span><span class="tm">–</span></div>`).join('')}
+function barGo(n,secs){const i=$(`[data-b="${n}"] i`,$('#pkbars'));i.style.transition='none';i.style.width='0';void i.offsetWidth;i.style.transition=RM?'none':`width ${secs}s linear`;i.style.width='100%'}
+const barT=(n,s)=>{$(`[data-b="${n}"] .tm`,$('#pkbars')).textContent=s};
+async function pkBuild(){if(pkBusy)return;pkBusy=true;$('#pkb').disabled=true;const only=$('#pksel').checked;barsInit();PKB.set([['p','$ cd ~/ros2_ws/'],['p',only?'$ colcon build --packages-select my_py_pkg':'$ colcon build']]);await wait(300);
+if(only){PKB.push(['','Starting >>> my_py_pkg']);barGo('my_py_pkg',1.01);barT('my_cpp_pkg','skipped');await wait(1010);PKB.push(['ok','Finished <<< my_py_pkg [1.01s]']);barT('my_py_pkg','1.01s');await wait(250);PKB.push(['','Summary: 1 package finished [1.26s]'])}
+else{PKB.push(['','Starting >>> my_cpp_pkg'],['','Starting >>> my_py_pkg']);barGo('my_cpp_pkg',3.46);barGo('my_py_pkg',1.6);await wait(1600);PKB.push(['ok','Finished <<< my_py_pkg [1.60s]']);barT('my_py_pkg','1.60s');await wait(1860);PKB.push(['ok','Finished <<< my_cpp_pkg [3.46s]']);barT('my_cpp_pkg','3.46s');await wait(260);PKB.push(['','Summary: 2 packages finished [3.72s]'])}
+pkBusy=false;$('#pkb').disabled=false}
+$('#pkb').addEventListener('click',pkBuild);barsInit();PKB.set([['d','# Press "colcon build". The C++ package takes longer: it compiles.']]);
+
+/* python node: run it line by line */
+const PYL=['#!/usr/bin/env python3','import rclpy','from rclpy.node import Node','','class MyCustomNode(Node):','    def __init__(self):',"        super().__init__('my_node_name')",'        self.counter_ = 0','        self.timer_ = self.create_timer(1.0, self.print_hello)','','    def print_hello(self):','        self.get_logger().info("Hello " + str(self.counter_))','        self.counter_ += 1','','def main(args=None):','    rclpy.init(args=args)','    node = MyCustomNode()','    rclpy.spin(node)','    rclpy.shutdown()','',"if __name__ == '__main__':",'    main()'];
+$('#pycode').innerHTML=codeHTML(PYL,'py');
+const PT=Term($('#pyt'),60);PT.set([['d','# Press the ros2 run button above.']]);
+const FL={el:$('#flow'),vis:false,still:0,run:false,node:false,timer:false,spin:false,dead:false,t0:0,last:-1e9,n:0,seq:0,tm:0};
+const flMark=ns=>mark($('#pycode'),ns),flCap=t=>{$('#pycap').textContent=t};
+FL.draw=function(){this.k=clamp(440/(this.el.clientWidth||440),1,1.4);this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+FL.tick=function(T){if(!this.d)return;const now=performance.now(),k=this.k||1,z=n=>f(n*k);let s=`<rect x="10" y="10" width="420" height="190" rx="10" fill="none" stroke="${this.run?'var(--line)':'var(--faint)'}" stroke-width="1.4" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/><text class="tg" x="24" y="30" style="text-anchor:start;font-size:${z(12)}px;fill:${this.run?'var(--acc)':'var(--mute)'}">${this.run?'process: test_node':'no program running'}</text>`;
+if(this.node){if(this.spin){s+=`<ellipse cx="150" cy="114" rx="100" ry="46" fill="none" stroke="var(--acc)" stroke-width="2" stroke-dasharray="10 8" stroke-dashoffset="${playing?f(-(T*40)%1000):0}" vector-effect="non-scaling-stroke"/><text class="tg" x="150" y="56" style="font-size:${z(12)}px;fill:var(--acc)">spinning</text>`}
+s+=nodeSVG(150,114,76,24,'my_node_name',13*k,now-this.last<380?'pt hot':'pt')+`<text class="lab" x="150" y="${this.spin?180:158}" font-size="${z(13)}" text-anchor="middle">counter_ = ${this.n}</text>`}
+if(this.timer){const fr=((now-this.t0)%1000)/1000,a=fr*2*Math.PI,ex=f(352+30*Math.sin(a)),ey=f(114-30*Math.cos(a));
+s+=`<circle class="pt" cx="352" cy="114" r="30"/>`+(fr>.02?`<path d="M352,114L352,84A30,30 0 ${fr>.5?1:0} 1 ${ex},${ey}Z" fill="var(--acc)" opacity=".75"/>`:'')+`<line class="ln" x1="352" y1="114" x2="${ex}" y2="${ey}"/><text class="tg" x="352" y="${f(156+6*k)}" style="font-size:${z(12)}px">timer 1.0 s</text>`;
+s+=`<line class="pipe" x1="318" y1="114" x2="232" y2="114"/><path class="ahd" d="${ahd(318,114,232,114,9)}"/><text class="lab" x="275" y="98" font-size="${z(12)}" text-anchor="middle">callback</text>`;
+if(now-this.last<450){const u=(now-this.last)/450;s+=`<circle class="pk" cx="${f(lerp(318,232,u))}" cy="114" r="6"/>`}}
+if(this.dead)s+=`<text class="tg" x="150" y="114" style="font-size:${z(14)}px;fill:#ffb0b0">node destroyed</text>`;this.d.innerHTML=s};
+function flUI(){$('#pyrun').disabled=FL.run;$('#pystop').disabled=!FL.run;$('#pyspin').disabled=FL.run}
+async function flRun(){if(FL.run)return;const id=++FL.seq,noSpin=$('#pyspin').checked;Object.assign(FL,{run:true,node:false,timer:false,spin:false,dead:false,n:0});flUI();PT.set([['p','$ ros2 run my_py_pkg test_node']]);
+const step=async(ns,cap,ms)=>{if(id!==FL.seq)throw 0;flMark(ns);flCap(cap);paint(FL);await sleep(ms);if(id!==FL.seq)throw 0};
+try{await step([22],'ros2 run starts the program, and Python calls main().',900);
+await step([16],'rclpy.init(): ROS 2 communications start. It\'s always the first line of main().',1300);
+await step([17],'node = MyCustomNode(): creating the object runs its constructor.',1000);
+FL.node=true;await step([7],'super().__init__(\'my_node_name\'): the parent Node constructor runs, and the node gets its name.',1300);
+await step([8],'self.counter_ = 0: an attribute; the trailing underscore is only a naming convention.',1100);
+FL.timer=true;FL.t0=performance.now();await step([9],'create_timer(1.0, self.print_hello) registers a callback for every 1.0 second. No parentheses after print_hello.',noSpin?500:600);
+if(noSpin){await step([19],'rclpy.spin(node) is gone, so main() goes straight on to rclpy.shutdown().',400);flEnd('The program reached its end, and the node was destroyed before its timer fired even once. Without spin, nothing keeps the node alive.',true);return}
+FL.spin=true;await step([18],'rclpy.spin(node): the program waits on this line, the node stays alive, and its callbacks can run. Press Ctrl+C to stop.',0);flNext(id)}catch(e){}}
+function flNext(id){FL.tm=setTimeout(()=>{if(id!==FL.seq||!FL.spin)return;FL.last=performance.now();PT.push(['',`[INFO] [${stamp()}] [my_node_name]: Hello ${FL.n}`]);FL.n++;flMark([12,13]);flCap('The timer fired: spin runs print_hello(), which logs and adds 1 to counter_. Then the program goes back to waiting in spin.');paint(FL);setTimeout(()=>{if(id===FL.seq&&FL.spin)flMark([18])},420);flNext(id)},Math.max(0,FL.t0+1000*(FL.n+1)-performance.now()))}
+async function flStop(){if(!FL.run)return;const wasSpin=FL.spin;FL.seq++;clearTimeout(FL.tm);FL.spin=false;PT.push(['d','^C']);if(wasSpin){flMark([19]);flCap('Ctrl+C: spin returns, and rclpy.shutdown() closes ROS 2 communications.');paint(FL);await sleep(900)}flEnd('The program ended. Run it again, or delete the spin line and see what changes.',false)}
+function flEnd(cap,dead){clearTimeout(FL.tm);Object.assign(FL,{run:false,spin:false,timer:false,node:false,dead});flMark([]);PT.push(['p','$ ']);flCap(cap);flUI();paint(FL)}
+$('#pyrun').addEventListener('click',flRun);$('#pystop').addEventListener('click',flStop);
+$('#pyspin').addEventListener('change',e=>{$('#pycode .l[data-n="18"]').classList.toggle('del',e.target.checked);FL.dead=false;flCap(e.target.checked?'The spin line is crossed out. Run the program and watch what happens to the node.':'Run the program to follow it line by line.');paint(FL)});
+
+/* build: three names */
+function nmRoles(v){const F=$('#nmf').value.trim(),X=$('#nme').value.trim(),N=$('#nmn').value.trim(),r=[];if(v===F)r.push('the file name');if(v===X)r.push('the executable name');if(v===N)r.push('the node name');return r}
+function nmUpdate(){const F=$('#nmf').value.trim(),X=$('#nme').value.trim(),N=$('#nmn').value.trim(),bad=[['file',F],['executable',X],['node',N]].filter(([,v])=>!NAME.test(v)).map(([k])=>k);
+if(bad.length){$('#nmo').innerHTML=`<span class="l" style="color:#ffb0b0">Check the ${bad.join(' and ')} name: use letters, numbers and underscores, and don't start with a number.</span>`;$('#nmb').innerHTML='';return}
+const fS=`<span class="nmf">${esc(F)}</span>`,xS=`<span class="nme">${esc(X)}</span>`,nS=`<span class="nmn">${esc(N)}</span>`;
+const L=['<span class="c"># the file, in the package</span>',`~/ros2_ws/src/my_py_pkg/my_py_pkg/${fS}.py`,'','<span class="c"># the node name, in the code</span>',`super().__init__('${nS}')`,'','<span class="c"># the executable, in setup.py: package.file:function</span>',`"${xS} = my_py_pkg.${fS}:main"`,'','<span class="c"># in a terminal</span>',`$ ros2 run my_py_pkg ${xS}`,'$ ros2 node list',`/${nS}`];
+$('#nmo').innerHTML=L.map(l=>`<span class="l">${l}</span>`).join('');
+$('#nmb').innerHTML=[...new Set([F,X,N])].map(v=>`<button class="btn" type="button" data-v="${esc(v)}"><code>ros2 run my_py_pkg ${esc(v)}</code></button>`).join('');
+for(const b of $$('#nmb .btn'))b.addEventListener('click',()=>nmRun(b.dataset.v))}
+function nmRun(v){const X=$('#nme').value.trim(),N=$('#nmn').value.trim(),ok=v===X,r=nmRoles(v);termSet($('#nmt'),[['p','$ ros2 run my_py_pkg '+v],ok?['',`[INFO] [${stamp()}] [${N}]: Hello 0`]:['e','No executable found']]);
+$('#nmcap').textContent=ok?(r.length>1?`It works: ${v} is ${r.join(' and ')}, and ros2 run only needs the executable name.`:'It works: ros2 run takes the executable name, the one set in setup.py.'):`${v} is ${r.join(' and ')}, not the executable name, so ros2 run finds nothing.`}
+for(const id of['nmf','nme','nmn'])$('#'+id).addEventListener('input',()=>{nmUpdate();$('#nmt').innerHTML='';$('#nmcap').textContent=''});nmUpdate();
+
+/* build: practice the loop */
+const TR={code:'1.0',inst:null,env:false,run:false,busy:false,iv:0,n:0};const TT=Term($('#trt'),80);
+const trCap=t=>{$('#trcap').textContent=t};
+function trStat(){const c=TR.code,i=TR.inst,match=i&&(i.sym||i.p===c);$('#trst').innerHTML=`<span>code: ${c} s timer</span><span class="${match?'ok':'no'}">installed: ${i?(i.sym?'linked to your code':i.p+' s timer'):'nothing yet'}</span><span class="${TR.env?'ok':'no'}">terminal: ${TR.env?'knows':'doesn\'t know'} my_py_pkg</span>`;
+const busy=TR.run||TR.busy;for(const id of['trb','trs','trr'])$('#'+id).disabled=busy;$('#trn').disabled=TR.busy;$('#trc').disabled=!TR.run}
+async function trBuild(){const sym=$('#trsym').checked;TR.busy=true;trStat();TT.push(['p','$ colcon build --packages-select my_py_pkg'+(sym?' --symlink-install':'')]);await wait(300);TT.push(['','Starting >>> my_py_pkg']);await wait(1010);TT.push(['ok','Finished <<< my_py_pkg [1.01s]']);await wait(250);TT.push(['','Summary: 1 package finished [1.26s]']);
+TR.inst={p:TR.code,sym};TR.busy=false;trCap(TR.env?'Built: the installed copy now matches your code.':'Built. But this terminal was set up before my_py_pkg existed, so it doesn\'t know the package yet: source it, or open a new terminal.');trStat()}
+function trSource(){TT.push(['p','$ source ~/.bashrc']);TR.env=!!TR.inst;trCap(TR.inst?'Sourced: this terminal now knows every package installed in your workspace.':'Sourced, but nothing is installed yet: build first.');trStat()}
+function trRun(){TT.push(['p','$ ros2 run my_py_pkg test_node']);if(!TR.inst||!TR.env){TT.push(['e',"Package 'my_py_pkg' not found"]);trCap(!TR.inst?'Nothing is installed yet: build first, then source.':'The package is built, but this terminal doesn\'t know it yet: source first, or open a new terminal.');return}
+const p=TR.inst.sym?TR.code:TR.inst.p;TR.run=true;TR.n=0;TR.iv=setInterval(()=>TT.push(['',`[INFO] [${stamp()}] [my_node_name]: Hello ${TR.n++}`]),parseFloat(p)*1000);
+trCap(TR.inst.sym&&TR.inst.p!==TR.code?'--symlink-install: the installed file points to your source, so your edit runs without a new build.':p===TR.code?`Running your latest code: one log every ${p} s.`:`This is the copy from your last build, with a ${p} s timer. Your edit isn't in it: stop, then build, source, run.`);trStat()}
+function trStop(){clearInterval(TR.iv);TR.run=false;TT.push(['d','^C']);trCap('Stopped.');trStat()}
+function trNew(){clearInterval(TR.iv);TR.run=false;TT.set([['d','# New terminal: ~/.bashrc ran, which sources ROS 2 and your workspace.']]);TR.env=!!TR.inst;trCap(TR.inst?'A new terminal knows every package already built, thanks to the line in ~/.bashrc.':'A new terminal, but nothing is built yet.');trStat()}
+$('#trb').addEventListener('click',trBuild);$('#trs').addEventListener('click',trSource);$('#trr').addEventListener('click',trRun);$('#trc').addEventListener('click',trStop);$('#trn').addEventListener('click',trNew);
+$('#trp').addEventListener('change',e=>{TR.code=e.target.value;trCap(TR.run?'You edited the code, but the running node keeps the code it started with. Stop it, then build, source, run.':'You edited my_first_node.py. What does the installed copy say now?');trStat()});
+TT.set([['d','# You wrote the node and its setup.py line. Nothing is built yet.']]);trCap('Start with any command.');trStat();
+
+/* c++: CMake lines, the two build pipelines, and the side-by-side code */
+$('#cmk').innerHTML=codeHTML(['add_executable(test_node src/my_first_node.cpp)','ament_target_dependencies(test_node rclcpp)','install(TARGETS','  test_node','  DESTINATION lib/${PROJECT_NAME}/',')'],'cm');
+const PP={el:$('#pipe'),vis:false,still:5.5};
+PP.draw=function(){const el=this.el,nr=(el.clientWidth||600)<560,VW=nr?360:720,VH=nr?344:284;el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);el.style.aspectRatio=`${VW} / ${VH}`;this.nr=nr;
+const T2={py:{h:'Python package',file:['my_first_node.py','in my_py_pkg/my_py_pkg/'],ins:['setup.py','console_scripts entry'],pkg:'my_py_pkg'},cpp:{h:'C++ package',file:['my_first_node.cpp','in my_cpp_pkg/src/'],ins:['CMakeLists.txt','add_executable: compile, link'],pkg:'my_cpp_pkg'}};
+const G={};let s='';
+['py','cpp'].forEach((k,i)=>{const t=T2[k];let b;if(!nr){const y=i?220:96;b={file:[12,y-31,172,y+31],ins:[208,y-31,404,y+31],inst:[440,y-31,708,y+31],h:[12,y-46,'start']}}else{const x=i?268:92;b={file:[x-80,40,x+80,98],ins:[x-80,140,x+80,198],inst:[x-80,240,x+80,330],h:[x,20,'middle']}}
+const c=r=>[(r[0]+r[2])/2,(r[1]+r[3])/2];G[k]={...b,pkg:t.pkg,a1:nr?[c(b.file)[0],b.file[3]+4,c(b.ins)[0],b.ins[1]-4]:[b.file[2]+4,c(b.file)[1],b.ins[0]-4,c(b.ins)[1]],a2:nr?[c(b.ins)[0],b.ins[3]+4,c(b.inst)[0],b.inst[1]-4]:[b.ins[2]+4,c(b.ins)[1],b.inst[0]-4,c(b.inst)[1]]};
+const box=r=>`<rect class="pt" x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" rx="6"/>`,two=(r,a,bb)=>{const[cx,cy]=c(r);return`<text class="tg" x="${cx}" y="${cy-9}" style="font-size:${nr?11.5:13}px">${esc(a)}</text><text class="lab" x="${cx}" y="${cy+12}" font-size="${nr?11:12}" text-anchor="middle" dominant-baseline="central">${esc(bb)}</text>`};
+s+=`<text x="${b.h[0]}" y="${b.h[1]}" text-anchor="${b.h[2]}" style="font:600 ${nr?14:15}px Barlow,sans-serif;fill:var(--acc)">${t.h}</text>`+box(b.file)+two(b.file,...t.file)+box(b.ins)+two(b.ins,...t.ins)+box(b.inst);
+for(const q of[G[k].a1,G[k].a2])s+=`<line class="pipe" x1="${q[0]}" y1="${q[1]}" x2="${q[2]}" y2="${q[3]}"/><path class="ahd" d="${ahd(...q,8)}"/>`});
+el.innerHTML=s+'<g class="dyn"></g>';this.G=G;this.d=$('.dyn',el)};
+PP.tick=function(T){if(!this.d)return;const t=T%7,nr=this.nr;let s='';
+for(const k of['py','cpp']){const g=this.G[k],c=k==='cpp',iEnd=c?3.4:1.5,i2=iEnd+.6,done=t>=i2&&t<6.6,tok=(q,u)=>{s+=`<circle class="pk" cx="${f(lerp(q[0],q[2],u))}" cy="${f(lerp(q[1],q[3],u))}" r="6"/>`};
+if(t>=.3&&t<1)tok(g.a1,seg(t,.3,1));
+if(t>=1&&t<iEnd){const r=g.ins;s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" rx="6" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;if(c)s+=`<rect x="${r[0]+10}" y="${r[3]-9}" width="${f((r[2]-r[0]-20)*seg(t,1,iEnd))}" height="4" rx="2" fill="var(--acc)"/>`}
+if(t>=iEnd&&t<i2)tok(g.a2,seg(t,iEnd,i2));
+const r=g.inst,cx=(r[0]+r[2])/2,cy=(r[1]+r[3])/2,ex=`<tspan style="fill:${done?'var(--acc)':'var(--mute)'};opacity:${done?1:.45}">test_node</tspan>`;
+if(done)s+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]-r[0]}" height="${r[3]-r[1]}" rx="6" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+s+=nr?`<text class="tg" x="${cx}" y="${cy-22}" style="font-size:11px">install/${g.pkg}/</text><text class="tg" x="${cx}" y="${cy-2}" style="font-size:11px">lib/${g.pkg}/</text><text class="tg" x="${cx}" y="${cy+22}" style="font-size:13px">${ex}</text>`:`<text class="tg" x="${cx}" y="${cy-10}" style="font-size:12.5px">install/${g.pkg}/</text><text class="tg" x="${cx}" y="${cy+11}" style="font-size:12.5px">lib/${g.pkg}/${ex}</text>`}
+this.d.innerHTML=s};
+const CPL=['#include "rclcpp/rclcpp.hpp"','','class MyCustomNode : public rclcpp::Node','{','public:','    MyCustomNode() : Node("my_node_name"), counter_(0)','    {','        timer_ = this->create_wall_timer(std::chrono::seconds(1),','            std::bind(&MyCustomNode::print_hello, this));','    }','','    void print_hello()','    {','        RCLCPP_INFO(this->get_logger(), "Hello %d", counter_);','        counter_++;','    }','','private:','    int counter_;','    rclcpp::TimerBase::SharedPtr timer_;','};','','int main(int argc, char **argv)','{','    rclcpp::init(argc, argv);','    auto node = std::make_shared<MyCustomNode>();','    rclcpp::spin(node);','    rclcpp::shutdown();','    return 0;','}'];
+$('#cpy').innerHTML=codeHTML(PYL,'py');$('#ccp').innerHTML=codeHTML(CPL,'cpp');
+const CMP=[['lib','Library',[2,3],[1],'The ROS 2 library: Python imports rclpy and its Node class; C++ includes rclcpp, which holds rclcpp::Node.'],['cls','Class',[5],[3],'Both write a class that inherits from Node, and so get every node feature: logger, timers and more.'],['name','Node name',[7],[6],'The node name goes to the parent constructor: super().__init__() in Python, the initializer list in C++.'],['timer','Timer',[8,9],[6,8,9,19,20],'create_timer(1.0, …) in Python becomes create_wall_timer(std::chrono::seconds(1), std::bind(…)) in C++, kept in a shared-pointer attribute declared under private. No parentheses after the callback\'s name in either. The counter starts at 0 in both.'],['cb','Callback',[11,12,13],[12,13,14,15,16],'The method the timer calls. It logs with self.get_logger().info() in Python and with the RCLCPP_INFO macro in C++, then adds 1 to the counter.'],['main','main()',[15,21,22],[23],'The program\'s entry point. C++ always needs main(); in Python, the last two lines call main() when the file runs directly.'],['init','Init',[16],[25],'The first line of main(): start ROS 2 communications.'],['make','Create the node',[17],[26],'Create the node object. C++ makes a shared pointer with std::make_shared: in ROS 2 C++, almost everything is a smart pointer.'],['spin','Spin',[18],[27],'Block here, keep the node alive and run its callbacks until Ctrl+C.'],['down','Shutdown',[19],[28],'Last: shut down ROS 2 communications.']];
+$('#cmpc').innerHTML=CMP.map(([k,l])=>`<button class="btn" type="button" data-m="${k}" aria-pressed="false">${l}</button>`).join('');
+seg2($('#cmpc'),'data-m',k=>{const r=CMP.find(x=>x[0]===k);mark($('#cpy'),r[2]);mark($('#ccp'),r[3]);$('#cmpcap').textContent=r[4]});
+
+/* template */
+const TPL={py:['#!/usr/bin/env python3','import rclpy','from rclpy.node import Node','','','class ⟦C⟧(Node):','    def __init__(self):','        super().__init__("⟦N⟧")','','','def main(args=None):','    rclpy.init(args=args)','    node = ⟦C⟧()','    rclpy.spin(node)','    rclpy.shutdown()','','','if __name__ == "__main__":','    main()'],
+cpp:['#include "rclcpp/rclcpp.hpp"','','class ⟦C⟧ : public rclcpp::Node','{','public:','    ⟦C⟧() : Node("⟦N⟧")','    {','    }','','private:','};','','int main(int argc, char **argv)','{','    rclcpp::init(argc, argv);','    auto node = std::make_shared<⟦C⟧>();','    rclcpp::spin(node);','    rclcpp::shutdown();','    return 0;','}']};
+let tpLang='py',tpText='';const tpSt=(t,bad)=>{const e=$('#tpst');e.textContent=t;e.style.color=bad?'#ffb0b0':''};
+function tpRender(){const C=$('#tpc').value.trim(),N=$('#tpn').value.trim();if(!NAME.test(C)||!NAME.test(N)){tpSt(`Check the ${!NAME.test(C)?'class':'node'} name: letters, numbers and underscores only, not starting with a number.`,true);return}
+tpSt('');$('#tpcode').innerHTML=TPL[tpLang].map((s,i)=>`<span class="l" data-n="${i+1}">${hlLine(s,tpLang).replaceAll('⟦C⟧',`<mark>${esc(C)}</mark>`).replaceAll('⟦N⟧',`<mark>${esc(N)}</mark>`)}</span>`).join('');tpText=TPL[tpLang].map(s=>s.replaceAll('⟦C⟧',C).replaceAll('⟦N⟧',N)).join('\n')+'\n'}
+seg2($('#template'),'data-t',l=>{tpLang=l;tpRender()});
+$('#tpc').addEventListener('input',tpRender);$('#tpn').addEventListener('input',tpRender);
+const tpSet=(c,n)=>{$('#tpc').value=c;$('#tpn').value=n;tpRender()};$('#tpk').addEventListener('click',()=>tpSet('TemperatureSensorNode','temperature_sensor'));$('#tpa').addEventListener('click',()=>tpSet('CameraDriverNode','camera_driver'));
+$('#tpy').addEventListener('click',async()=>{if(!tpText)return;try{await navigator.clipboard.writeText(tpText);tpSt('Copied. Paste it into a new file in your package.')}catch(e){const r=document.createRange();r.selectNodeContents($('#tpcode'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);tpSt('The code is selected: press Ctrl+C (⌘C on a Mac) to copy it.')}});tpRender();
+
+/* introspection */
+const IN=[0,1].map(i=>({t:Term($('#it'+(i+1)),60),run:false,iv:0,n:0,name:''}));const T3=Term($('#it3'));
+const icap=(h,bad)=>{$('#icap').innerHTML=bad?`<span style="color:#ffb0b0">${h}</span>`:h};
+function inUI(){IN.forEach((s,i)=>{$('#ir'+(i+1)).disabled=s.run;$('#ic'+(i+1)).disabled=!s.run;$('#in'+(i+1)).disabled=s.run});const names=IN.filter(s=>s.run).map(s=>s.name),sel=$('#isel'),cur=sel.value;
+sel.innerHTML=[...new Set(names)].map(n=>`<option value="${esc(n)}">/${esc(n)}</option>`).join('');if(names.includes(cur))sel.value=cur;$('#iif').disabled=sel.disabled=!names.length;
+if(names.length===2&&names[0]===names[1])icap(`Two nodes are now named /${esc(names[0])}. The book's warning: duplicate names cause unexpected issues that are slow to debug. Stop one and rename it.`,true);else if($('#icap').querySelector('span'))icap('')}
+function inStart(i){const s=IN[i],v=$('#in'+(i+1)).value.trim();if(v&&!NAME.test(v)){s.t.set([['e','Use letters, numbers and underscores, and don\'t start with a number.']]);return}
+Object.assign(s,{name:v||'my_node_name',run:true,n:0});s.t.set([['p','$ ros2 run my_py_pkg test_node'+(v?' --ros-args -r __node:='+v:'')]]);s.iv=setInterval(()=>s.t.push(['',`[INFO] [${stamp()}] [${s.name}]: Hello ${s.n++}`]),1000);inUI()}
+function inStop(i){const s=IN[i];clearInterval(s.iv);s.run=false;s.t.push(['d','^C'],['p','$ ']);inUI()}
+[0,1].forEach(i=>{$('#ir'+(i+1)).addEventListener('click',()=>inStart(i));$('#ic'+(i+1)).addEventListener('click',()=>inStop(i));IN[i].t.set([['p','$ ']])});
+$('#ils').addEventListener('click',()=>{const names=IN.filter(s=>s.run).map(s=>'/'+s.name).sort();T3.set([['p','$ ros2 node list'],...names.map(n=>['',n])]);if(!names.length)icap('Nothing listed: no node is running. Start one in terminal 1 or 2.');else if(names.length===2&&names[0]===names[1])inUI();else icap('The names come from the code, or from -r __node:= if you renamed the node.')});
+$('#iif').addEventListener('click',()=>{const n=$('#isel').value;if(!n)return;const p='/'+n,sv=['describe_parameters: rcl_interfaces/srv/DescribeParameters','get_parameter_types: rcl_interfaces/srv/GetParameterTypes','get_parameters: rcl_interfaces/srv/GetParameters','get_type_description: type_description_interfaces/srv/GetTypeDescription','list_parameters: rcl_interfaces/srv/ListParameters','set_parameters: rcl_interfaces/srv/SetParameters','set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically'];
+T3.set([['p','$ ros2 node info '+p],['',p],['','  Subscribers:'],['','  Publishers:'],['','    /parameter_events: rcl_interfaces/msg/ParameterEvent'],['ok','    /rosout: rcl_interfaces/msg/Log'],['','  Service Servers:'],...sv.map(x=>['',`    ${p}/${x}`]),['','  Service Clients:'],['','  Action Servers:'],['','  Action Clients:']]);
+const s=$('#it3');s.scrollTop=0;icap('/rosout, in yellow, is where the node\'s logs go. The services are mostly for parameters; later chapters cover them.')});
+T3.set([['p','$ ']]);inUI();
+
+/* controls and the animation clock */
+const pbs=$$('.pausebtn');
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,LY,FL,PP])add(g);
+setPlay(playing);
+function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(playing){T+=dt;for(const g of figs){try{if(g.step)g.step(T,dt);if(g.vis)g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

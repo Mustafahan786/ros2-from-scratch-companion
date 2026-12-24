@@ -1,0 +1,43 @@
+# The books the robot can fetch. Each pickup pose is in an aisle, facing the shelf,
+# in the map frame (meters, radians). The desk is where books are delivered.
+desk:
+  name: circulation desk
+  x: 1.95
+  y: 6.0
+  yaw: 3.1416
+dock:
+  name: charging dock
+  x: 1.0
+  y: 1.0
+  yaw: 0.0
+books:
+  ros2-from-scratch:
+    title: ROS 2 from Scratch (Renard)
+    shelf: B, south side
+    x: 4.0
+    y: 2.875
+    yaw: 1.5708
+  robot-modeling-and-control:
+    title: Robot Modeling and Control (Spong, Hutchinson, Vidyasagar)
+    shelf: A, north side
+    x: 6.5
+    y: 2.875
+    yaw: -1.5708
+  robotics-vision-and-control:
+    title: Robotics, Vision and Control (Corke)
+    shelf: C, south side
+    x: 5.0
+    y: 4.375
+    yaw: 1.5708
+  springer-handbook-of-robotics:
+    title: Springer Handbook of Robotics (Siciliano, Khatib)
+    shelf: C, north side
+    x: 7.0
+    y: 6.125
+    yaw: -1.5708
+  probabilistic-robotics:
+    title: Probabilistic Robotics (Thrun, Burgard, Fox)
+    shelf: A, south side
+    x: 5.5
+    y: 1.3
+    yaw: 1.5708

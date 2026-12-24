@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # to publish logs and the run's plot to the ci-results branch
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build-and-test:
+    name: Build and test (ROS 2 Jazzy)
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 40
+    steps:
+      - name: Install git
+        run: apt-get update && apt-get install -y --no-install-recommends git
+      - uses: actions/checkout@v4
+      - name: Install dependencies (rosdep)
+        run: |
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths ros2_ws/src --ignore-src -y --rosdistro jazzy
+      - name: Build (colcon)
+        working-directory: ros2_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --event-handlers console_cohesion+
+      - name: Test (unit tests, consistency checks, flake8, pep257)
+        working-directory: ros2_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon test --event-handlers console_cohesion+ --return-code-on-test-failure
+          colcon test-result --verbose
+      - name: Collect results
+        if: always()
+        run: |
+          mkdir -p /tmp/results
+          (cd ros2_ws && colcon test-result --verbose > /tmp/results/test-result.txt 2>&1) || true
+          cp -rL ros2_ws/log/latest_build /tmp/results/build-log 2>/dev/null || true
+          cp -rL ros2_ws/log/latest_test /tmp/results/test-log 2>/dev/null || true
+          echo "${{ job.status }}" > /tmp/results/status.txt
+      - name: Publish results to the ci-results branch
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/scripts/publish_results.sh /tmp/results build-and-test
+
+  simulation:
+    name: Simulation (Gazebo + Nav2, fetch a book end to end)
+    needs: build-and-test
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 60
+    env:
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      OUT_DIR: /tmp/sim
+    steps:
+      - name: Install git and plotting
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git python3-matplotlib python3-yaml \
+            libgl1-mesa-dri libegl1 libegl-mesa0 mesa-utils
+      - uses: actions/checkout@v4
+      - name: Install dependencies (rosdep)
+        run: |
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths ros2_ws/src --ignore-src -y --rosdistro jazzy
+      - name: Build (colcon)
+        working-directory: ros2_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build
+      - name: Fetch a book in simulation
+        run: |
+          source ros2_ws/install/setup.bash
+          scripts/sim_smoke_test.sh ros2-from-scratch
+      - name: Plot the robot's path
+        if: always()
+        run: |
+          python3 tools/plot_library.py --trajectory "$OUT_DIR/trajectory.csv" \
+            --out "$OUT_DIR/trajectory.png" \
+            --title "CI run ${GITHUB_SHA::7}: fetch ros2-from-scratch, dock -> shelf B -> desk" || true
+          echo "${{ job.status }}" > "$OUT_DIR/status.txt"
+          {
+            echo "### Fetch a book, end to end"
+            echo '```'
+            tail -n 20 "$OUT_DIR/fetch.log" 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish results to the ci-results branch
+        if: always() && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .github/scripts/publish_results.sh "$OUT_DIR" simulation

@@ -1,0 +1,15 @@
+# Fetch a book from its shelf and bring it to the circulation desk.
+
+# Goal
+string book_id          # a key of books.yaml, for example "ros2-from-scratch"
+---
+# Result
+bool success
+string message
+float32 distance_travelled   # meters, from /odom
+float32 duration             # seconds
+---
+# Feedback
+string stage                 # "to_shelf", "picking", "to_desk"
+string book_title
+float32 distance_remaining   # meters, from Nav2

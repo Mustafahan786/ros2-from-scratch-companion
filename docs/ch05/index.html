@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 5 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--cf:#7fe0ff;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.stick{position:sticky;top:76px}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}.btn[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.btn code{font-size:.9em}
+select,input[type=text],input[type=number]{font:15px var(--mono);color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}select{font-family:Barlow,sans-serif;font-size:16px}input[type=text]{width:100%}input[type=number]{width:5.6em}input:disabled{opacity:.55}input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.ph{font-weight:600;margin:0 0 6px}.tl{font:600 14px Barlow,sans-serif;color:var(--mute);margin:0 0 4px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.row>label:not(.chk){display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+.term{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;margin:0;overflow-y:auto}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .d{color:var(--mute)}.term .ok{color:var(--acc);font-weight:500}
+.tree{font:13px/1.65 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;margin:0;overflow-x:auto;white-space:pre;color:var(--ink)}.tree .n{display:block}.tree .m{color:var(--mute)}.tree .y{color:var(--acc)}
+.code{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:8px 0;margin:0;overflow-x:auto;color:var(--ink)}.code .l{display:block;white-space:pre;padding:0 14px 0 46px;position:relative;min-height:1.6em;transition:background .2s}.code .l::before{content:attr(data-n);position:absolute;left:0;width:32px;text-align:right;color:rgba(188,203,238,.45)}
+.code .hl{background:rgba(255,210,63,.24);box-shadow:inset 3px 0 0 var(--acc)}.code .c{color:var(--mute);font-style:italic}.code .s{color:#ffe08a}.code .k{color:#a9c8ff}.code.nn .l{padding-left:14px}.code.nn .l::before{content:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips .btn{padding:0 14px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.stat span{font:500 13px var(--mono);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;color:var(--mute)}.stat .ok{border-color:var(--acc);color:var(--acc)}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .fb{fill:var(--line)}svg .cy{fill:var(--cf)}
+svg .tb{fill:var(--term);stroke:var(--line);stroke-width:1.6;vector-effect:non-scaling-stroke}svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.scrollx{overflow-x:auto}.scrollx>svg{min-width:500px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 5 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,420px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:15ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.herofig{margin-top:20px}
+#hcap{min-height:3.2em}
+.rules{display:grid;gap:8px 32px;margin:14px 0 0;padding-left:1.2em;max-width:none}
+@media(min-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.top h2{font-size:clamp(24px,2.6vw,30px);margin:34px 0 0}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>Topics: publish once, every subscriber hears it</h1>
+<p class="lede">Chapter 5 of <i>ROS 2 from Scratch</i> by Edouard Renard is about topics, the way nodes send each other streams of data. It starts with radio stations, writes a publisher and a subscriber in Python and C++, tours the topic tools, builds a custom message, and ends with a closed-loop challenge. This page does the same with the warehouse cell, and every experiment is ready to replay.</p>
+</div>
+<div>
+<p class="ph">Build it up the way the book does</p>
+<div class="chips" id="hsteps"></div>
+<div class="row"><div class="seg" id="hskin" role="group" aria-label="Example" style="margin:0"><button class="btn" type="button" data-s="cell" aria-pressed="true">The robot cell</button><button class="btn" type="button" data-s="radio" aria-pressed="false">The book's radio</button></div><button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button></div>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 520" role="img" aria-label="A topic diagram. Publisher nodes on the left send messages to topics in the middle, which deliver them to subscriber nodes on the right. In the robot cell version, two cameras publish on /box_detections, the arm planner, the dashboard and the AMR subscribe to it, the outbound camera also publishes /camera_status, and the AMR publishes /amr_location for the fleet server. The radio version uses the book's transmitters, phone, radio, car and server."></svg></div>
+<figcaption class="cap" id="hcap" aria-live="polite"></figcaption>
+<p class="cap" style="margin-top:4px">The radio version follows the book's Figures 5.1 to 5.6. The cell's node, topic and interface names are made up for this page.</p>
+</figure>
+<h2>The rules of a topic</h2>
+<ul class="rules">
+<li>A topic is defined by a <b>name</b> and an <b>interface</b>, its data type. Every publisher and subscriber on it must use that same interface.</li>
+<li>A name starts with a letter, then letters, numbers, underscores, tildes or slashes. So the radio's 98.7 isn't a valid ROS 2 name; <code>radio_98_7</code> would be.</li>
+<li>Publishers and subscribers are <b>anonymous</b>: each knows only the topic's name and interface, never who else is on it.</li>
+<li>Any mix works: several publishers, several subscribers, or none on one side. A node can hold any number of publishers and subscribers, on different topics.</li>
+<li>Topics carry <b>streams</b> of data in one direction, such as images from a camera driver or a flow of motion commands.</li>
+</ul>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 10px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#publisher">Publisher</a><a href="#subscriber">Subscriber</a><a href="#cpp">C++</a><a href="#tools">Tools</a><a href="#bags">Bags</a><a href="#interface">Custom interface</a><a href="#challenge">Challenge</a><a href="#recap">Recap</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="publisher">
+<style>
+#pbt1{height:104px}#pbt2{height:150px}
+.pbx>.row{margin:10px 0}
+#pbcap{min-height:3.2em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Writing a publisher</h2>
+<p>The chapter starts a small application that the next chapters keep building: publish a number on a topic. You never create a topic as such. You create a publisher or a subscriber, and the topic name appears on the graph by itself. The publisher goes in a new node, <code>number_publisher</code>, in <code>my_py_pkg</code>, written from the Chapter 4 template.</p>
+<p>First pick the topic's name and interface. For a topic that already exists, use its name and interface; for a new one, you choose. Here the name is <code>number</code>, and the interface an existing one, <code>example_interfaces/msg/Int64</code>. <code>ros2 interface show</code> reveals its single field, <code>int64 data</code>.</p>
+<p>Import it with the package name, the <code>msg</code> folder and the class: <code>from example_interfaces.msg import Int64</code>. In the constructor, <code>create_publisher()</code> takes three arguments: the interface, the topic name and a <b>queue size</b>. If messages come faster than subscribers can take them, up to 10 wait in a buffer instead of being lost, which matters for big messages such as images on a lossy network. The author's advice: use 10 and move on.</p>
+<p>A publisher doesn't publish by itself. A timer calls <code>publish_number()</code> every second, which creates an <code>Int64</code> object, fills its <code>data</code> field and calls <code>publish()</code>. You'll write the same structure whenever you publish sensor data. A log at the end of the constructor shows when the node is ready.</p>
+<h3>Build, run, check</h3>
+<p>The node uses a new dependency, so <code>package.xml</code> gets <code>&lt;depend&gt;example_interfaces&lt;/depend&gt;</code>, and <code>setup.py</code> a <code>number_publisher</code> line, with commas between lines. This time the node, the file and the executable share one name: common, but they're still three different things.</p>
+<p>Running, the node prints only its start log. To check it, <code>ros2 topic list</code> shows <code>/number</code>; the leading slash is the global namespace, added because no namespace was given. <code>ros2 topic echo /number</code> subscribes from the terminal and prints each message.</p>
+</div>
+<figure class="pbx">
+<p class="tl">my_py_pkg/my_py_pkg/number_publisher.py</p>
+<div class="code" id="pbcode"></div>
+<div class="sheet" style="margin-top:12px"><svg id="pbfig" viewBox="0 0 440 200" role="img" aria-label="Inside number_publisher: every second the timer calls publish_number, which builds an Int64 message with data 2 and sends it through the publisher to the /number topic, and on to ros2 topic echo when it runs."></svg></div>
+<div class="row"><button class="btn" type="button" id="pbrun"><code>ros2 run my_py_pkg number_publisher</code></button><button class="btn" type="button" id="pbstop" disabled>Ctrl+C</button></div>
+<p class="tl">Terminal 1</p><div class="term" id="pbt1" aria-live="polite"></div>
+<p class="tl" style="margin-top:12px">Terminal 2</p>
+<div class="row" style="margin-bottom:8px"><button class="btn" type="button" id="pblist"><code>ros2 topic list</code></button><button class="btn" type="button" id="pbecho" disabled><code>ros2 topic echo /number</code></button></div>
+<div class="term" id="pbt2" aria-live="polite"></div>
+<p class="cap" id="pbcap" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="subscriber">
+<style>
+.sbg{display:grid;gap:12px;margin-top:12px}
+@media(min-width:620px){.sbg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sbg .row{margin-bottom:8px}
+#sbt1,#sbt2{height:150px}
+#sbcap{min-height:3.2em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Writing a subscriber</h2>
+<p>A second node, <code>number_counter</code>, subscribes to <code>/number</code>, adds each number it receives to a counter, and logs the counter at every update. To receive what the publisher sends, it imports the same <code>Int64</code> interface.</p>
+<p>The subscriber is created in the constructor too, with <code>create_subscription()</code> and four arguments: the interface, which must match the publisher's; the topic name, <code>number</code>, without a slash since ROS 2 adds it; a <b>callback</b> method; and the queue size, 10.</p>
+<p>The callback is where messages arrive. While the node spins, every message published on <code>/number</code> lands in <code>callback_number()</code> as its parameter, so <code>msg.data</code> holds the number. Two habits from the author: name topic callbacks <code>callback_&lt;topic&gt;</code>, so nobody calls them directly by mistake, and annotate the parameter as <code>msg: Int64</code>, for safety and better auto-completion.</p>
+<p>Add a <code>number_counter</code> line to <code>setup.py</code>, build, source, and run both nodes in two terminals: the counter goes 2, 4, 6, 8, one step per second. Stop and restart the publisher, and the counter carries on from where it was, because it lives in the other node.</p>
+</div>
+<figure>
+<p class="tl">my_py_pkg/my_py_pkg/number_counter.py</p>
+<div class="code" id="sbcode"></div>
+<div class="sheet" style="margin-top:12px"><svg id="sbfig" viewBox="0 0 440 180" role="img" aria-label="number_publisher sends a message on /number every second; number_counter receives it in its callback and adds the number to its counter."></svg></div>
+<div class="sbg">
+<div><p class="tl">Terminal 1</p><div class="row"><button class="btn" type="button" id="sbp"><code>ros2 run my_py_pkg number_publisher</code></button></div><div class="term" id="sbt1" aria-live="polite"></div></div>
+<div><p class="tl">Terminal 2</p><div class="row"><button class="btn" type="button" id="sbc"><code>ros2 run my_py_pkg number_counter</code></button></div><div class="term" id="sbt2" aria-live="polite"></div></div>
+</div>
+<p class="cap" id="sbcap" aria-live="polite">Start both, in either order.</p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="cpp">
+<style>
+.cmp{display:grid;gap:14px;margin-top:12px}
+@media(min-width:980px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#cmpcap{min-height:3.2em;max-width:none}
+#cmk{margin:4px 0 0}
+#ddt{height:150px;margin-top:10px}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>The same nodes in C++</h2>
+<p>Same steps, C++ syntax. The publisher includes its interface as <code>"&lt;package&gt;/msg/&lt;message&gt;.hpp"</code>, here <code>example_interfaces/msg/int64.hpp</code>, and is created with <code>create_publisher&lt;example_interfaces::msg::Int64&gt;("number", 10)</code>: the same interface, name and queue size, with the interface as a template argument. It's a private attribute of type <code>rclcpp::Publisher&lt;…&gt;::SharedPtr</code>; for many common classes, <code>::SharedPtr</code> is ROS 2's short way to write <code>std::shared_ptr&lt;…&gt;</code>. The callback creates the message, fills <code>data</code>, and calls <code>publish()</code> through <code>-&gt;</code>.</p>
+<p>The subscriber's <code>create_subscription&lt;…&gt;()</code> takes the topic name, the queue size, then the callback, in that order, with <code>std::bind(…, this, _1)</code>; <code>_1</code> needs <code>using namespace std::placeholders;</code>. The callback receives a const shared pointer, so it reads <code>msg-&gt;data</code>. rclpy and rclcpp sit on the same core, but their APIs don't always look alike, and that's fine.</p>
+<p>Both packages need <code>&lt;depend&gt;example_interfaces&lt;/depend&gt;</code> in <code>package.xml</code>. C++ also needs it in <code>CMakeLists.txt</code>: a <code>find_package()</code> line per new dependency, and the package in each executable's <code>ament_target_dependencies()</code>, or the compilation fails. New executables join the existing <code>install()</code> block.</p>
+<div class="code" id="cmk"></div>
+<p class="cap">As noted in Chapter 4: newer ROS 2 releases deprecate <code>ament_target_dependencies()</code> in favor of <code>target_link_libraries()</code>. On Jazzy, the book's lines work as written.</p>
+</div>
+<figure class="stick">
+<p class="ph">Python and C++ nodes talk to each other</p>
+<div class="row" style="margin-bottom:10px"><div><p class="tl">number_publisher in</p><div class="seg" id="mxp" role="group" aria-label="Publisher language" style="margin:0"><button class="btn" type="button" data-l="py" aria-pressed="true">Python</button><button class="btn" type="button" data-l="cpp" aria-pressed="false">C++</button></div></div><div><p class="tl">number_counter in</p><div class="seg" id="mxc" role="group" aria-label="Counter language" style="margin:0"><button class="btn" type="button" data-l="py" aria-pressed="false">Python</button><button class="btn" type="button" data-l="cpp" aria-pressed="true">C++</button></div></div></div>
+<div class="sheet"><svg id="dds" viewBox="0 0 440 280" role="img" aria-label="Each node sits on its client library, rclpy for Python or rclcpp for C++, both on the same ROS 2 core, which hands messages to the DDS middleware. A message goes down from the publisher, through DDS, and up to the counter, whatever the languages."></svg></div>
+<div class="term" id="ddt" aria-live="polite"></div>
+<figcaption class="cap">Every combination works, because ROS 2 is language-agnostic. Messages travel through DDS, the Data Distribution Service: the middleware under both libraries. Keep the topic name and interface the same on both sides, and the languages don't matter.</figcaption>
+</figure>
+</div>
+<h3 style="margin-top:44px">Python and C++, line by line</h3>
+<div class="seg" id="cmpt" role="group" aria-label="Which node"><button class="btn" type="button" data-x="pub" aria-pressed="true">number_publisher</button><button class="btn" type="button" data-x="sub" aria-pressed="false">number_counter</button></div>
+<div class="chips" id="cmpc"></div>
+<p class="cap" id="cmpcap" aria-live="polite"></p>
+<div class="cmp">
+<div><p class="tl" id="cpyh"></p><div class="code" id="cpy"></div></div>
+<div><p class="tl" id="ccph"></p><div class="code" id="ccp"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="tools">
+<style>
+.lab{display:grid;gap:12px;margin-top:14px}
+@media(min-width:900px){.lab{grid-template-columns:repeat(3,minmax(0,1fr))}.lab .wide{grid-column:1/-1}}
+.card{border:1px solid var(--faint);border-radius:8px;padding:12px;background:rgba(7,31,77,.35)}
+.lcmd{display:block;font:12.5px/1.5 var(--mono);color:var(--acc);margin:4px 0 6px;min-height:3em;overflow-wrap:anywhere}
+.card .row{margin-bottom:8px}
+.card .chk{font-size:14px;min-height:36px}
+.lt{height:120px}
+#lt4{height:220px}
+#lbcap{min-height:3.2em}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>The topic toolbox</h2>
+<p><b>rqt_graph</b> shows nodes and the topics between them. With the publisher and the counter running, start <code>rqt_graph</code>, refresh if needed and pick <i>Nodes/Topics (all)</i>. Unchecking <i>Dead sinks</i> and <i>Leaf topics</i> also shows topics with only a publisher or only a subscriber. That's how you spot a typo: with <code>numberr</code> in the publisher's code, the graph shows two topics that never meet.</p>
+<p><b>ros2 topic</b> covers the rest; <code>ros2 topic -h</code> lists it all. <code>list</code> shows every topic, always with <code>/parameter_events</code> and <code>/rosout</code>, where all ROS 2 logs are published. <code>info</code> gives a topic's interface and its number of publishers and subscribers. <code>echo</code> subscribes from the terminal, and <code>pub</code> publishes from it, here 7 at 2 Hz, so you can test a subscriber before any publisher exists. That's practical only for simple interfaces, but with echo and pub, two people can each check their side of a topic before running their nodes together.</p>
+<h3>Rename a topic at run time</h3>
+<p>After <code>--ros-args</code>, add <code>-r &lt;topic&gt;:=&lt;new_name&gt;</code>, as for node names. Remap <code>number</code> to <code>my_number</code> on both the publisher and the counter, and they talk again. Start a second publisher on <code>my_number</code>, renamed with <code>-r __node:=number_publisher_2</code> since two nodes can't share a name, and the counter receives messages twice as fast. Handy for nodes whose code you can't change.</p>
+</div>
+<figure class="stick">
+<p class="ph">rqt_graph, live</p>
+<div class="sheet scrollx"><svg id="lrqt" viewBox="0 0 560 250" role="img" aria-label="A live rqt_graph of the lab below: publisher nodes on the left, topics in the middle, subscribers on the right, with messages moving along the arrows."></svg></div>
+<p class="cap" id="lbcap" aria-live="polite"></p>
+</figure>
+</div>
+<div class="lab">
+<div class="card" id="lc-pub1"><p class="tl">Terminal 1</p><code class="lcmd"></code><div class="row"><label class="chk"><input type="checkbox" data-o="typo">typo in the code: <code>"numberr"</code></label><label class="chk"><input type="checkbox" data-o="remap"><code>-r number:=my_number</code></label></div><div class="row"><button class="btn" type="button" data-a="run">Run</button></div><div class="term lt" aria-live="polite"></div></div>
+<div class="card" id="lc-pub2"><p class="tl">Terminal 2</p><code class="lcmd"></code><div class="row"><label class="chk"><input type="checkbox" data-o="remap"><code>-r number:=my_number</code></label></div><div class="row"><button class="btn" type="button" data-a="run">Run</button></div><div class="term lt" aria-live="polite"></div></div>
+<div class="card" id="lc-cnt"><p class="tl">Terminal 3</p><code class="lcmd"></code><div class="row"><label class="chk"><input type="checkbox" data-o="remap"><code>-r number:=my_number</code></label></div><div class="row"><button class="btn" type="button" data-a="run">Run</button></div><div class="term lt" aria-live="polite"></div></div>
+<div class="card wide"><p class="tl">Terminal 4</p>
+<div class="row"><button class="btn" type="button" id="lls"><code>ros2 topic list</code></button><label>Topic<select id="lsel" disabled></select></label><button class="btn" type="button" id="linf" disabled><code>ros2 topic info</code></button><button class="btn" type="button" id="lech" disabled><code>ros2 topic echo</code></button><button class="btn" type="button" id="lpub"><code>ros2 topic pub -r 2.0 /number … "{data: 7}"</code></button><button class="btn" type="button" id="lifs"><code>ros2 interface show …/Int64</code></button></div>
+<div class="term" id="lt4" aria-live="polite"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="bags">
+<style>
+.bgg{display:grid;gap:12px;margin-top:12px}
+@media(min-width:620px){.bgg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.bgg .term{height:150px}
+.bgb .btn{margin-bottom:8px}
+.bgo{display:grid;gap:12px;margin-top:12px}
+@media(min-width:620px){.bgo{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}}
+#bgcap{min-height:3.2em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Record and replay with bags</h2>
+<p>Say your mobile robot must behave a certain way outdoors, in the rain. You can't take it out every day, and it doesn't rain every day. A <b>bag</b> records topics so you can replay them later, exactly as recorded: run the experiment once, then develop with the data. Same idea for flaky hardware: record while it works, and replay instead of fighting it again and again.</p>
+<p>In the cell, you could record the cameras' detections during one real shift, then replay them at your desk while you work on the arm planner.</p>
+<p>The book stops all nodes, runs only <code>number_publisher</code>, and records from a <code>~/bags</code> folder with <code>ros2 bag record /number -o bag1</code>. Messages go into a database while it runs; Ctrl+C stops it. You get a <code>bag1</code> folder with an <code>.mcap</code> file holding the messages and a YAML file with the duration, the message count and the topics.</p>
+<p>Then stop the publisher and run <code>ros2 bag play ~/bags/bag1/</code>. It publishes everything again with the original timing: 3 minutes 14 seconds of recording replays for 3 minutes 14 seconds. Meanwhile run <code>ros2 topic echo</code> or your <code>number_counter</code>; they can't tell the difference. <code>ros2 bag -h</code> lists more options.</p>
+</div>
+<figure>
+<div class="row bgb"><button class="btn" type="button" id="bgp"><code>ros2 run my_py_pkg number_publisher</code></button><button class="btn" type="button" id="bgr" disabled><code>ros2 bag record /number -o bag1</code></button><button class="btn" type="button" id="bgy" disabled><code>ros2 bag play</code></button><button class="btn" type="button" id="bgc"><code>ros2 run my_py_pkg number_counter</code></button></div>
+<div class="sheet"><svg id="bgfig" viewBox="0 0 440 140" role="img" aria-label="The bag's timeline: one mark per recorded message on /number, a red head while recording, and a yellow playhead that sends each message again while playing."></svg></div>
+<p class="cap" id="bgcap" aria-live="polite">Start number_publisher, then record a few seconds.</p>
+<div class="bgg">
+<div><p class="tl">Terminal 1: publisher</p><div class="term" id="bgt1" aria-live="polite"></div></div>
+<div><p class="tl">Terminal 2: ~/bags</p><div class="term" id="bgt2" aria-live="polite"></div></div>
+<div><p class="tl">Terminal 3: counter</p><div class="term" id="bgt3" aria-live="polite"></div></div>
+</div>
+<div class="bgo"><div><p class="tl">~/bags</p><div class="tree" id="bgtree"></div></div><div><p class="tl">metadata.yaml, an excerpt</p><div class="code nn" id="bgyaml"></div></div></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="interface">
+<style>
+.mrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:8px;margin-bottom:8px;align-items:center}
+.xb{padding:0 15px}
+.mout{display:grid;gap:12px;margin-top:12px}
+@media(min-width:620px){.mout{grid-template-columns:repeat(2,minmax(0,1fr))}#mpyw,#mcpw{grid-column:1/-1}}
+.dim{opacity:.38}
+#mval{min-height:1.6em}
+#mterm{height:220px}
+#ifset{margin:4px 0 12px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Your own interface</h2>
+<p>Before creating an interface, look for an existing one: don't reinvent the wheel. Interfaces live in packages, like nodes, and most common ones are in the <a href="https://github.com/ros2/common_interfaces">ros2/common_interfaces</a> repository, each package with a <code>msg</code> folder. <code>geometry_msgs</code> holds the <code>Twist</code> you used with turtlesim, and a camera driver would publish <code>Image</code> from <code>sensor_msgs</code>. Install the package if needed (<code>sudo apt install ros-jazzy-sensor-msgs</code>), check its fields with <code>ros2 interface show sensor_msgs/msg/Image</code>, add the dependency to <code>package.xml</code> (and to <code>CMakeLists.txt</code> for C++), and import it.</p>
+<p>Skip <code>example_interfaces</code> and <code>std_msgs</code> in real code; their own comments say so. The first is meant for tests, and the second has been deprecated since Foxy. If nothing fits exactly, create a message whose name says what it means.</p>
+<h3>An interfaces package</h3>
+<p>Keep all of an application's interfaces in one package that holds nothing else, named after the robot with <code>_interfaces</code>: here, <code>my_robot_interfaces</code>. That keeps dependencies tidy as the application grows. Set it up once:</p>
+<div class="code nn" id="ifset"></div>
+<p>Then each message is a <code>.msg</code> file in <code>msg/</code>, named in UpperCamelCase, without <code>Msg</code> or <code>Interface</code> in the name. Fields use built-in types such as <code>bool</code>, <code>int64</code>, <code>float64</code>, <code>string</code> and arrays of them, or other messages such as <code>geometry_msgs/Twist</code>. Add one line per message to <code>rosidl_generate_interfaces()</code> and build: the build system generates Python and C++ code from your definition. Source, and import it like any other interface.</p>
+<p class="cap">VS Code may not recognize a new message until you reopen it from a sourced terminal. For C++, the book adds <code>install/my_robot_interfaces/include/**</code> from your workspace to <code>includePath</code> in <code>.vscode/c_cpp_properties.json</code>.</p>
+</div>
+<figure>
+<p class="ph">Design a message and build it</p>
+<label class="tl" for="mnm" style="display:block">Message name</label><input type="text" id="mnm" value="HardwareStatus" spellcheck="false" autocomplete="off" autocapitalize="off">
+<p class="tl" style="margin-top:12px">Fields: type and name</p>
+<div id="mfl"></div>
+<div class="row"><button class="btn" type="button" id="madd">Add a field</button><button class="btn" type="button" id="mbld"><code>colcon build --packages-select my_robot_interfaces</code></button></div>
+<p class="cap" id="mval" aria-live="polite"></p>
+<div class="sheet" style="margin-top:10px"><svg id="mpipe" viewBox="0 0 440 220" role="img" aria-label="The build system for interfaces: your .msg definition goes into the rosidl build system, which generates a Python class, a C++ header, and code for other languages."></svg></div>
+<div class="mout">
+<div><p class="tl" id="mmsgh"></p><div class="code" id="mmsg"></div></div>
+<div><p class="tl">CMakeLists.txt</p><div class="code" id="mcm"></div></div>
+<div id="mpyw"><p class="tl">Python, in a node of my_py_pkg</p><div class="code" id="mpy"></div></div>
+<div id="mcpw"><p class="tl">C++, in a node of my_cpp_pkg</p><div class="code" id="mcp"></div></div>
+</div>
+<p class="tl" style="margin-top:12px">Terminal</p><div class="term" id="mterm" aria-live="polite"></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="challenge">
+<style>
+.chg{display:grid;gap:12px}
+@media(min-width:620px){.chg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.chv{display:grid;gap:8px 14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 4px}
+.chv label{display:grid;gap:4px;font-weight:600;font-size:14px}
+#chcap{min-height:3.2em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Challenge: close the loop</h2>
+<p>The chapter ends with a challenge, the start of a project the next chapters build on: a controller for turtlesim. The turtle must drive in a circle, faster on the right half of the window than on the left.</p>
+<p>Two topics do it. The turtle's pose arrives on <code>/turtle1/pose</code>; its <code>x</code> runs from 0 on the left to about 11 on the right, so the middle is 5.5. Commands go out on <code>/turtle1/cmd_vel</code>, and constant linear x and angular z make a circle. Use 1.0 for both when <code>x &lt; 5.5</code>, and 2.0 for both otherwise.</p>
+<p>Create a package, <code>turtle_controller</code>, with a node of the same name that holds a publisher for the velocity and a subscriber for the pose. The twist: no timer. turtlesim publishes the pose constantly, so the node publishes its command right from the pose callback. Every new pose produces a new command, and that's <b>closed-loop control</b>: measure, decide, act, many times a second.</p>
+<p>The interfaces are <code>Twist</code> from <code>geometry_msgs</code> and <code>Pose</code> from <code>turtlesim</code>; <code>ros2 topic</code> and <code>ros2 interface</code> on a running turtlesim reveal them. Try it yourself first, then come back in a few days and write it again without the solution.</p>
+</div>
+<figure>
+<div class="row" style="margin-bottom:10px"><button class="btn" type="button" id="chs"><code>ros2 run turtlesim turtlesim_node</code></button><button class="btn" type="button" id="chc"><code>ros2 run turtle_controller turtle_controller</code></button><button class="btn" type="button" id="chr" disabled>Clear the trail</button></div>
+<div class="chg">
+<div class="sheet"><svg id="chsim" viewBox="0 0 300 300" role="img" aria-label="The turtlesim window, with a dashed line at x = 5.5. The turtle drives in a circle; its trail is yellow where it moves fast, on the right, and pale where it moves slowly, on the left."></svg></div>
+<div><div class="sheet"><svg id="chloop" viewBox="0 0 380 150" role="img" aria-label="The loop: turtlesim_node publishes /turtle1/pose to turtle_controller, which publishes /turtle1/cmd_vel back to turtlesim_node."></svg></div><div class="stat" id="chst" aria-live="off"></div></div>
+</div>
+<p class="tl" style="margin-top:12px">turtle_controller.py, the important part</p>
+<div class="code" id="chcode"></div>
+<div class="chv"><label>Left: linear.x<input type="number" id="cvl1" value="1.0" step="0.5" min="-3" max="3"></label><label>Left: angular.z<input type="number" id="cvl2" value="1.0" step="0.5" min="-3" max="3"></label><label>Right: linear.x<input type="number" id="cvr1" value="2.0" step="0.5" min="-3" max="3"></label><label>Right: angular.z<input type="number" id="cvr2" value="2.0" step="0.5" min="-3" max="3"></label></div>
+<p class="cap" id="chcap" aria-live="polite">Start turtlesim, then the controller.</p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="recap">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--faint)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+td small{color:var(--mute);font-size:13px}
+td code{display:block;margin:2px 0;font-size:13px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--faint)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+</style>
+<div class="wrap">
+<h2>Recap: topics in one table</h2>
+<p>To publish, pick a name and an interface, create the publisher in the constructor, then build a message, fill it and publish it: often from a timer, sometimes from a subscriber callback. To subscribe, use the same name and interface and handle each message in a callback. Build, source, run, and check it all with the tools.</p>
+<table class="stack">
+<thead><tr><th>Step</th><th>Python</th><th>C++</th></tr></thead>
+<tbody>
+<tr><td data-l="Step"><b>Publisher</b><small>in the constructor</small></td><td data-l="Python"><code>self.create_publisher(Int64, "number", 10)</code><code>msg = Int64()</code><code>msg.data = 2</code><code>self.number_publisher_.publish(msg)</code></td><td data-l="C++"><code>this->create_publisher&lt;example_interfaces::msg::Int64&gt;("number", 10)</code><code>auto msg = example_interfaces::msg::Int64();</code><code>number_publisher_->publish(msg);</code></td></tr>
+<tr><td data-l="Step"><b>Subscriber</b><small>in the constructor</small></td><td data-l="Python"><code>self.create_subscription(Int64, "number", self.callback_number, 10)</code><code>def callback_number(self, msg: Int64)</code></td><td data-l="C++"><code>this->create_subscription&lt;example_interfaces::msg::Int64&gt;("number", 10, std::bind(&amp;NumberCounterNode::callbackNumber, this, _1))</code><code>void callbackNumber(const example_interfaces::msg::Int64::SharedPtr msg)</code></td></tr>
+<tr><td data-l="Step"><b>Dependencies</b></td><td data-l="Python"><small>package.xml</small><code>&lt;depend&gt;example_interfaces&lt;/depend&gt;</code></td><td data-l="C++"><small>package.xml, and CMakeLists.txt:</small><code>find_package(example_interfaces REQUIRED)</code><code>ament_target_dependencies(number_publisher rclcpp example_interfaces)</code></td></tr>
+<tr><td data-l="Step"><b>Inspect</b></td><td data-l="Python and C++" colspan="2"><code>rqt_graph</code><code>ros2 topic list</code><code>ros2 topic info /number</code><code>ros2 topic echo /number</code><code>ros2 interface show example_interfaces/msg/Int64</code></td></tr>
+<tr><td data-l="Step"><b>Test from the terminal</b></td><td data-l="Python and C++" colspan="2"><code>ros2 topic pub -r 2.0 /number example_interfaces/msg/Int64 "{data: 7}"</code></td></tr>
+<tr><td data-l="Step"><b>Rename at run time</b></td><td data-l="Python and C++" colspan="2"><code>ros2 run my_py_pkg number_publisher --ros-args -r number:=my_number</code><code>… --ros-args -r __node:=number_publisher_2 -r number:=my_number</code></td></tr>
+<tr><td data-l="Step"><b>Record and replay</b></td><td data-l="Python and C++" colspan="2"><code>ros2 bag record /number -o bag1</code><code>ros2 bag play ~/bags/bag1/</code></td></tr>
+<tr><td data-l="Step"><b>Custom interface</b><small>in my_robot_interfaces</small></td><td data-l="Python"><small>msg/HardwareStatus.msg, then:</small><code>from my_robot_interfaces.msg import HardwareStatus</code></td><td data-l="C++"><small>msg/HardwareStatus.msg, then:</small><code>#include "my_robot_interfaces/msg/hardware_status.hpp"</code></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Chapter 6 covers services, where one node asks another a question and gets an answer back.</p>
+<p class="cap">The text paraphrases Chapter 5 of <i>ROS 2 from Scratch</i> (Packt, 2024); code and terminal output follow the book's, simplified, and the full C++ listings are written out from its snippets. The book's code is on GitHub at <a href="https://github.com/PacktPublishing/ROS-2-from-Scratch">PacktPublishing/ROS-2-from-Scratch</a>. The drawings and the warehouse cell are an original illustration.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+function dynFig(el,still){return{el,vis:false,still,draw(){this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)}}}
+
+/* helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+const arrow=(q,s=8)=>`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"/><path class="ahd" d="${ahd(...q,s)}"/>`;
+const dotAt=(q,u,r,c='pk')=>`<circle class="${c}" cx="${f(lerp(q[0],q[2],u))}" cy="${f(lerp(q[1],q[3],u))}" r="${f(r)}"/>`;
+const ellN=(x,y,hw,hh,label,fs,extra='')=>`<ellipse class="pt" cx="${f(x)}" cy="${f(y)}" rx="${f(hw)}" ry="${f(hh)}"${extra}/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px">${esc(label)}</text>`;
+const topicBox=(x,y,hw,hh,name,iface,fs)=>`<rect class="tb" x="${f(x-hw)}" y="${f(y-hh)}" width="${f(hw*2)}" height="${f(hh*2)}" rx="6"/><text class="tg" x="${f(x)}" y="${f(iface?y-fs*.5:y)}" style="font-size:${f(fs)}px;fill:var(--acc)">${esc(name)}</text>`+(iface?`<text class="lab" x="${f(x)}" y="${f(y+fs*.78)}" font-size="${f(fs*.82)}" text-anchor="middle" dominant-baseline="central">${esc(iface)}</text>`:'');
+function termSet(el,lines){el.innerHTML=lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+function Term(el,max=120){const L=[];return{set(a){L.length=0;L.push(...a);termSet(el,L)},push(...a){L.push(...a);while(L.length>max)L.shift();termSet(el,L)}}}
+function stamp(off=0){const ms=Date.now()+Math.round(off*1000);return Math.floor(ms/1000)+'.'+String((ms%1000)*1e6+Math.floor(Math.random()*1e6)).padStart(9,'0')}
+const info=(node,text,off=0)=>['',`[INFO] [${stamp(off)}] [${node}]: ${text}`];
+const HLRE={py:/(#.*$)|("[^"]*"|'[^']*')|\b(import|from|class|def|if|else|None|True|False|self|super)\b/g,cpp:/(\/\/.*$)|("[^"]*")|(#include)|\b(class|public|private|int|char|auto|void|return|this|using|namespace|const|true|false)\b/g,cm:/(#.*$)|("[^"]*")|\b(find_package|add_executable|ament_target_dependencies|install|TARGETS|DESTINATION|REQUIRED|rosidl_generate_interfaces|ament_export_dependencies)\b/g,msg:/(#.*$)|()\b(bool|int64|float64|string)\b/g,mix:/(^#.*$)|(^\$.*$)|(<\/?[a-z_]+>)/g,yaml:/(#.*$)|()(^\s*[-\w ]+:)/g};
+function hlLine(s,lang){const re=HLRE[lang];re.lastIndex=0;let out='',i=0,m;while((m=re.exec(s))){if(!m[0].length){re.lastIndex++;continue}out+=esc(s.slice(i,m.index));out+=`<span class="${m[1]?'c':m[2]?'s':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}return out+esc(s.slice(i))}
+const codeHTML=(lines,lang)=>lines.map((s,i)=>`<span class="l" data-n="${i+1}">${hlLine(s,lang)}</span>`).join('');
+function mark(el,ns){for(const l of el.querySelectorAll('.l'))l.classList.toggle('hl',ns.includes(+l.dataset.n))}
+function renderTree(root){const out=[];(function walk(n,pre,lastK,depth){const conn=depth?(lastK?'└── ':'├── '):'';out.push(`<span class="n">${esc(pre+conn)}<span class="${n.nc||''}">${esc(n.t)}</span></span>`);const k=n.k||[];k.forEach((c,i)=>walk(c,depth?pre+(lastK?'    ':'│   '):'',i===k.length-1,depth+1))})(root,'',true,0);return out.join('')}
+function seg2(el,attr,fn){for(const b of $$(`[${attr}]`,el))b.addEventListener('click',()=>{for(const x of $$(`[${attr}]`,el))x.setAttribute('aria-pressed',String(x===b));fn(b.getAttribute(attr))})}
+function part(pts,pr){let L=0;const sl=[];for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);sl.push(l);L+=l}let rem=L*pr;for(let i=1;i<pts.length;i++){const l=sl[i-1];if(rem<=l){const u=l?rem/l:0;return[lerp(pts[i-1][0],pts[i][0],u),lerp(pts[i-1][1],pts[i][1],u)]}rem-=l}return pts[pts.length-1]}
+function envelope(x,y,txt,s=1){return`<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})"><rect x="-26" y="-12" width="52" height="24" rx="3" fill="var(--term)" stroke="var(--acc)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><text class="tg" x="0" y="0" style="font-size:10px;fill:var(--acc)">${esc(txt)}</text></g>`}
+function clock(x,y,r,fr){const a=fr*2*Math.PI,ex=f(x+r*Math.sin(a)),ey=f(y-r*Math.cos(a));return`<circle class="pt" cx="${x}" cy="${y}" r="${r}"/>`+(fr>.02?`<path d="M${x},${y}L${x},${y-r}A${r},${r} 0 ${fr>.5?1:0} 1 ${ex},${ey}Z" fill="var(--acc)" opacity=".9"/>`:'')+`<line class="ln" x1="${x}" y1="${y}" x2="${ex}" y2="${ey}"/>`}
+
+/* hero: the book's radio, or the cell, step by step */
+const SK={radio:{P1:['transmitter 1','tower'],P2:['transmitter 2','tower'],S1:['phone','phone'],S2:['radio','radio'],S3:['car','car'],SV:['server','pc'],A:['98.7','AM signal'],B:['101.3','FM signal'],C:['car_location','latitude, longitude'],bad:'FM signal'},
+cell:{P1:['camera_inbound','cam'],P2:['camera_outbound','cam'],S1:['arm_planner','arm'],S2:['cell_dashboard','screen'],S3:['amr','amr'],SV:['fleet_server','rack'],A:['/box_detections','BoxDetection'],B:['/camera_status','HardwareStatus'],C:['/amr_location','Point'],bad:'Pose'}};
+const HS=[['One to one',['P1','S1'],[['P1','A'],['A','S1']]],['Same interface',['P1','S1'],[['P1','A'],['A','S1']],'S1'],['Many subscribers',['P1','S1','S2','S3'],[['P1','A'],['A','S1'],['A','S2'],['A','S3']]],['Many publishers',['P1','P2','S1','S2','S3'],[['P1','A'],['P2','A'],['A','S1'],['A','S2'],['A','S3']]],['Several topics',['P1','P2','S1','S2','S3','SV'],[['P1','A'],['P2','A'],['P2','B'],['A','S1'],['A','S2'],['A','S3'],['B','S3'],['S3','C'],['C','SV']]],['No subscriber',['P1','P2'],[['P1','A'],['P2','A']]],['No publisher',['S1','S2','S3'],[['A','S1'],['A','S2'],['A','S3']]]];
+const HCAP={radio:['A radio transmitter sends data on 98.7. Think of 98.7 as a name: the transmitter is a publisher on the 98.7 topic, and your phone, tuned to 98.7, is a subscriber.','Both sides must use the same kind of data: a phone decoding FM can\'t receive an AM station. In ROS 2 that data type is the interface, so a topic is defined by a name and an interface.','One topic can have many subscribers, and each one gets the same data. None of them knows the others are listening.','A topic can have several publishers too, and every subscriber receives the data from both. Nobody knows who else is there, which is why topics are called anonymous.','One node can hold several publishers and subscribers. The second transmitter also publishes FM on 101.3, and the car listens to it too, while publishing its GPS position on car_location for a server.','Two publishers and no subscriber: the data is still published, but nobody receives it.','Subscribers but no publisher: they listen to the topic and receive nothing.'],
+cell:['In the cell, the inbound camera publishes each box it sees on /box_detections, and the arm planner subscribes to that topic. One publisher, one subscriber.','If the arm planner subscribes with a different interface, here Pose instead of BoxDetection, nothing gets through. Same name and same interface on both sides, or no communication.','The dashboard and the AMR subscribe to /box_detections too. Each gets the same detections, and none of them knows about the others.','The outbound camera joins as a second publisher, and every subscriber now gets detections from both cameras, without knowing where each comes from.','Nodes can mix roles. The outbound camera also publishes its health on /camera_status, which the AMR listens to as well, and the AMR publishes its own position on /amr_location for the fleet server.','Both cameras publish, but nothing subscribes: the detections are still published, and simply nobody receives them.','The planner, the dashboard and the AMR are subscribed, but no camera is running: they wait and receive nothing.']};
+const HN=['P1','P2','S1','S2','S3','SV'],HT=['A','B','C'];
+const ICON={tower:'<path class="ln" d="M0,-12L-9,16M0,-12L9,16M-6,4H6M-4,-3H4M-8,12H8"/><circle class="ln" cx="0" cy="-14" r="2.5"/><path class="ln" d="M-8,-20A10,10 0 0 0 -8,-8M8,-20A10,10 0 0 1 8,-8M-13,-24A16,16 0 0 0 -13,-4M13,-24A16,16 0 0 1 13,-4"/>',phone:'<rect class="ln" x="-9" y="-16" width="18" height="32" rx="3"/><line class="ln" x1="-4" y1="11" x2="4" y2="11"/>',radio:'<rect class="ln" x="-17" y="-6" width="34" height="22" rx="3"/><circle class="ln" cx="7" cy="5" r="5"/><path class="ln" d="M-12,0H-2M-12,5H-2M-12,10H-2M-10,-6L6,-18"/>',car:'<path class="ln" d="M-19,8V0L-14,-1L-9,-9H8L13,-1L19,1V8Z"/><circle class="pt" cx="-10" cy="9" r="4"/><circle class="pt" cx="10" cy="9" r="4"/>',pc:'<rect class="ln" x="-18" y="-15" width="26" height="19" rx="2"/><path class="ln" d="M-5,4V9M-11,9H1"/><rect class="ln" x="12" y="-15" width="8" height="24" rx="1"/>',cam:'<rect class="ln" x="-14" y="-9" width="24" height="16" rx="3"/><circle class="ln" cx="-2" cy="-1" r="5"/><path class="ln" d="M10,-5L17,-9V7L10,3M-2,7V16M-8,16H4"/>',arm:'<path class="ln" d="M-13,16H3M-5,16V10"/><circle class="ln" cx="-5" cy="8" r="3"/><path class="ln" d="M-5,8L-12,-8L6,-14M6,-14V-6M3,-6H9M3,-6V-1M9,-6V-1"/>',screen:'<rect class="ln" x="-18" y="-14" width="36" height="24" rx="2"/><path class="ln" d="M-12,4L-5,-3L1,1L11,-8M-4,10V15M-10,15H2"/>',amr:'<rect class="ln" x="-18" y="-6" width="36" height="14" rx="3"/><circle class="pt" cx="-11" cy="10" r="4"/><circle class="pt" cx="11" cy="10" r="4"/><rect class="ln" x="-4" y="-12" width="8" height="6" rx="1"/>',rack:'<rect class="ln" x="-13" y="-17" width="26" height="34" rx="2"/><path class="ln" d="M-9,-9H9M-9,0H9M-9,9H9"/><circle class="pk" cx="6" cy="-13" r="1.6"/><circle class="pk" cx="6" cy="-4" r="1.6"/>'};
+const icon=(k,x,y,s)=>`<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})">${ICON[k]}</g>`;
+function hLay(W){if(W<640)return{nr:true,VW:520,VH:846,P:{P1:[130,86],P2:[390,86],A:[150,270],B:[390,270],S1:[90,470],S2:[260,470],S3:[430,470],C:[400,650],SV:[160,752]},bw:{P1:200,P2:200,S1:160,S2:160,S3:160,SV:190},fs:clamp(13*520/W,14,20)};
+return{VW:1200,VH:520,P:{P1:[130,170],P2:[130,380],A:[455,215],B:[455,430],S1:[790,95],S2:[790,265],S3:[790,435],C:[1010,435],SV:[1110,250]},bw:{P1:170,P2:170,S1:170,S2:170,S3:170,SV:150},fs:clamp(13*1200/W,14,20)}}
+const H={el:$('#hero'),vis:true,still:3.1,st:4,skin:'cell',s0:0};
+H.draw=function(){const el=this.el,L=hLay(el.clientWidth||900),fs=this.fs=L.fs,K=SK[this.skin],[,on,ed,bad]=HS[this.st];el.setAttribute('viewBox',`0 0 ${L.VW} ${L.VH}`);el.style.aspectRatio=`${L.VW} / ${L.VH}`;
+const G={};for(const k of HN){const[x,y]=L.P[k];G[k]={x,y,hw:L.bw[k]/2,hh:46}}for(const k of HT){const[x,y]=L.P[k];G[k]={x,y,hw:Math.max(150,K[k][0].length*.6*fs*.92+34)/2,hh:fs*1.75}}
+Object.assign(this,{nr:!!L.nr,G,on,bad,K,E:ed.map(([a,b])=>({a,b,q:clip(G[a],G[b],5)}))});const used=new Set(ed.flat());
+let s=this.E.map(e=>arrow(e.q,fs*.55)).join('')+'<g class="dyn"></g>';
+for(const k of HT)if(used.has(k)){const g=G[k];s+=topicBox(g.x,g.y,g.hw,g.hh,K[k][0],K[k][1],fs*.92)}
+for(const k of HN){const g=G[k],o=on.includes(k),pubs=ed.filter(e=>e[0]===k).length,subs=ed.filter(e=>e[1]===k).length,role=pubs&&subs?'publisher + subscriber':pubs>1?'2 publishers':pubs?'publisher':subs>1?'2 subscribers':subs?'subscriber':'';
+s+=`<g opacity="${o?1:.12}"><rect class="pt" x="${f(g.x-g.hw)}" y="${f(g.y-g.hh)}" width="${f(g.hw*2)}" height="${f(g.hh*2)}" rx="10"/>${icon(K[k][1],g.x,g.y-13,fs/14)}<text class="tg" x="${g.x}" y="${f(g.y+25)}" style="font-size:${f(fs*.84)}px">${esc(K[k][0])}</text></g>`;
+const below=this.nr&&/^S\d/.test(k);if(o&&role)s+=`<text class="lab" x="${g.x}" y="${f(below?g.y+g.hh+fs*1.05:g.y-g.hh-fs*.55)}" font-size="${f(fs*.8)}" text-anchor="middle">${role}</text>`;
+if(o&&bad===k)s+=`<text class="lab" x="${g.x}" y="${f(g.y+g.hh+fs*(below?3.25:2.2))}" font-size="${f(fs*.8)}" text-anchor="middle" style="fill:#ffb0b0">expects ${esc(K.bad)}</text>`}
+el.innerHTML=s;this.d=$('.dyn',el)};
+H.tick=function(T){if(!this.d)return;const PER=1.6,G=this.G,fs=this.fs,OFF={P1:0,P2:.5,S3:.25},CL={A:'pk',B:'fb',C:'cy'},isT=k=>HT.includes(k),pubE=this.E.filter(e=>isT(e.b)),subE=this.E.filter(e=>isT(e.a)),got={};let s='';
+for(const pe of pubE){const off=(OFF[pe.a]||0)*PER,ph=(((T-off)%PER)+PER)%PER,c=CL[pe.b];
+if(ph<.6)s+=dotAt(pe.q,ph/.6,fs*.34,c);
+if(ph<.3){const g=G[pe.a];s+=`<rect x="${f(g.x-g.hw-5)}" y="${f(g.y-g.hh-5)}" width="${f(g.hw*2+10)}" height="${f(g.hh*2+10)}" rx="14" fill="none" stroke="var(--acc)" stroke-width="2" opacity="${f((1-ph/.3)*100)/100}" vector-effect="non-scaling-stroke"/>`}
+if(ph>=.5&&ph<.8){const g=G[pe.b];s+=`<rect x="${f(g.x-g.hw-5)}" y="${f(g.y-g.hh-5)}" width="${f(g.hw*2+10)}" height="${f(g.hh*2+10)}" rx="10" fill="none" stroke="var(--acc)" stroke-width="2" opacity="${f((1-Math.abs(ph-.65)/.15)*100)/100}" vector-effect="non-scaling-stroke"/>`}
+for(const se of subE.filter(x=>x.a===pe.b)){if(ph>=.6&&ph<1.2){const u=(ph-.6)/.6;if(this.bad===se.b){if(u<.78)s+=dotAt(se.q,u,fs*.34,c);else{const x=lerp(se.q[0],se.q[2],.8),y=lerp(se.q[1],se.q[3],.8),r=fs*.45;s+=`<path d="M${f(x-r)},${f(y-r)}L${f(x+r)},${f(y+r)}M${f(x+r)},${f(y-r)}L${f(x-r)},${f(y+r)}" stroke="var(--bad)" stroke-width="3" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`}}else s+=dotAt(se.q,u,fs*.34,c)}
+if(this.bad!==se.b)got[se.b]=(got[se.b]||0)+Math.max(0,Math.floor((T-off-1.2)/PER)-Math.floor((this.s0-off-1.2)/PER))}}
+for(const k of['S1','S2','S3','SV'])if(this.on.includes(k)){const g=G[k],below=this.nr&&k!=='SV',side=!this.nr&&k==='SV';s+=`<text class="lab" x="${f(side?g.x+g.hw-4:g.x)}" y="${f(g.y+g.hh+fs*(below?2.15:1.05))}" font-size="${f(fs*.8)}" text-anchor="${side?'end':'middle'}"${this.bad===k?' style="fill:#ffb0b0"':''}>received ${got[k]||0}</text>`}
+this.d.innerHTML=s};
+$('#hsteps').innerHTML=HS.map((h,i)=>`<button class="btn" type="button" data-h="${i}" aria-pressed="${i===4}">${i+1} · ${h[0]}</button>`).join('');
+const hCap=()=>{$('#hcap').textContent=HCAP[H.skin][H.st]};
+seg2($('#hsteps'),'data-h',v=>{H.st=+v;H.s0=T;paint(H);hCap()});seg2($('#hskin'),'data-s',v=>{H.skin=v;H.s0=T;paint(H);hCap()});hCap();
+
+/* publisher */
+const PUBPY=['#!/usr/bin/env python3','import rclpy','from rclpy.node import Node','from example_interfaces.msg import Int64','','','class NumberPublisherNode(Node):','    def __init__(self):','        super().__init__("number_publisher")','        self.number_ = 2','        self.number_publisher_ = self.create_publisher(Int64, "number", 10)','        self.number_timer_ = self.create_timer(1.0, self.publish_number)','        self.get_logger().info("Number publisher has been started.")','','    def publish_number(self):','        msg = Int64()','        msg.data = self.number_','        self.number_publisher_.publish(msg)','','','def main(args=None):','    rclpy.init(args=args)','    node = NumberPublisherNode()','    rclpy.spin(node)','    rclpy.shutdown()','','','if __name__ == "__main__":','    main()'];
+$('#pbcode').innerHTML=codeHTML(PUBPY,'py');
+const PB=Object.assign(dynFig($('#pbfig'),0),{run:false,echo:false,fire:-1e9,t0:0,iv:0});const PB1=Term($('#pbt1'),60),PB2=Term($('#pbt2'),80);
+PB.tick=function(){if(!this.d)return;const now=performance.now(),a=now-this.fire,run=this.run;let s=`<rect x="10" y="22" width="226" height="164" rx="12" fill="none" stroke="${run?'var(--line)':'var(--faint)'}" stroke-width="1.4" stroke-dasharray="7 5" vector-effect="non-scaling-stroke"/><text class="tg" x="22" y="40" style="text-anchor:start;font-size:12px;fill:${run?'var(--acc)':'var(--mute)'}">${run?'number_publisher':'number_publisher: not running'}</text>`;
+if(run){s+=clock(54,108,22,((now-this.t0)%1000)/1000)+`<text class="lab" x="54" y="146" font-size="11" text-anchor="middle">timer 1.0 s</text><rect class="pt${a<260?' hot':''}" x="90" y="88" width="126" height="40" rx="6"/><text class="tg" x="153" y="108" style="font-size:10.5px">publish_number()</text><circle class="pt" cx="236" cy="108" r="5"/>`+arrow([242,108,262,108],7)+topicBox(304,108,42,18,'/number','Int64',11);
+if(this.echo)s+=arrow([346,108,358,108],7)+ellN(398,108,40,20,'topic echo',10.5);
+if(a<950){let x,y=108,sc=1;if(a<220){x=153;sc=.4+.6*a/220}else if(a<460)x=lerp(153,236,(a-220)/240);else if(a<700)x=lerp(236,304,(a-460)/240);else{x=this.echo?lerp(304,398,(a-700)/250):304;sc=this.echo?1:1-(a-700)/250}if(sc>.05)s+=envelope(x,y,'data: 2',sc)}}
+this.d.innerHTML=s};
+const pbCap=t=>{$('#pbcap').textContent=t};
+function pbUI(){$('#pbrun').disabled=PB.run;$('#pbstop').disabled=!PB.run;$('#pbecho').disabled=!PB.run&&!PB.echo;$('#pbecho').innerHTML=PB.echo?'Ctrl+C (stop echo)':'<code>ros2 topic echo /number</code>';$('#pblist').disabled=PB.echo}
+function pbFire(){PB.fire=performance.now();const el=$('#pbcode');mark(el,[16]);setTimeout(()=>mark(el,[17]),140);setTimeout(()=>mark(el,[18]),280);setTimeout(()=>mark(el,[]),640);if(PB.echo)setTimeout(()=>{if(PB.echo&&PB.run)PB2.push(['','data: 2'],['d','---'])},950)}
+$('#pbrun').addEventListener('click',()=>{PB.run=true;PB.t0=performance.now();PB1.set([['p','$ ros2 run my_py_pkg number_publisher'],info('number_publisher','Number publisher has been started.')]);PB.iv=setInterval(pbFire,1000);pbCap('Running. Apart from its start log it prints nothing, which is normal. Check it from Terminal 2.');pbUI();paint(PB)});
+$('#pbstop').addEventListener('click',()=>{clearInterval(PB.iv);PB.run=false;PB1.push(['d','^C'],['p','$ ']);mark($('#pbcode'),[]);pbCap(PB.echo?'The publisher stopped, so echo keeps waiting with nothing to print.':'Stopped.');pbUI();paint(PB)});
+$('#pblist').addEventListener('click',()=>{PB2.push(['p','$ ros2 topic list'],...(PB.run?['/number']:[]).concat(['/parameter_events','/rosout']).map(t=>['',t]));pbCap(PB.run?'/number is there, with a leading slash: the global namespace. /parameter_events and /rosout are always listed.':'No /number yet: start the publisher first.')});
+$('#pbecho').addEventListener('click',()=>{if(PB.echo){PB.echo=false;PB2.push(['d','^C'],['p','$ ']);pbCap('Echo stopped.')}else{PB.echo=true;PB2.push(['p','$ ros2 topic echo /number']);pbCap('ros2 topic echo subscribes from the terminal: one message per second, each with data: 2.')}pbUI();paint(PB)});
+PB1.set([['p','$ ']]);PB2.set([['p','$ ']]);pbCap('Run the node, then check it from Terminal 2.');pbUI();
+
+/* subscriber */
+const SUBPY=['#!/usr/bin/env python3','import rclpy','from rclpy.node import Node','from example_interfaces.msg import Int64','','','class NumberCounterNode(Node):','    def __init__(self):','        super().__init__("number_counter")','        self.counter_ = 0','        self.number_subscriber_ = self.create_subscription(','            Int64, "number", self.callback_number, 10)','        self.get_logger().info("Number Counter has been started.")','','    def callback_number(self, msg: Int64):','        self.counter_ += msg.data','        self.get_logger().info("Counter:  " + str(self.counter_))','','','def main(args=None):','    rclpy.init(args=args)','    node = NumberCounterNode()','    rclpy.spin(node)','    rclpy.shutdown()','','','if __name__ == "__main__":','    main()'];
+$('#sbcode').innerHTML=codeHTML(SUBPY,'py');
+const SB=Object.assign(dynFig($('#sbfig'),0),{pub:false,cnt:false,c:0,fire:-1e9,hit:-1e9,iv:0});const SB1=Term($('#sbt1'),60),SB2=Term($('#sbt2'),60);
+SB.tick=function(){if(!this.d)return;const now=performance.now(),a=now-this.fire;let s='';
+s+=`<g opacity="${this.pub?1:.25}">${ellN(78,90,68,20,'number_publisher',10.5)}</g>`;
+if(this.pub||this.cnt)s+=arrow([146,90,176,90],7)+topicBox(218,90,40,18,'/number','Int64',11)+arrow([258,90,282,90],7);
+s+=`<g opacity="${this.cnt?1:.25}"><rect class="pt${now-this.hit<400?' hot':''}" x="284" y="26" width="146" height="128" rx="10"/><text class="tg" x="357" y="44" style="font-size:11px">number_counter</text><text class="lab" x="357" y="68" font-size="11" text-anchor="middle">counter_</text><text x="357" y="114" text-anchor="middle" style="font:700 40px 'Barlow Condensed',sans-serif;fill:${now-this.hit<400?'var(--acc)':'var(--ink)'}">${this.cnt?this.c:'–'}</text></g>`;
+if(this.pub&&a<800){const x=a<400?lerp(78,218,a/400):this.cnt?lerp(218,357,(a-400)/400):218,sc=a<400||this.cnt?1:1-(a-400)/400;if(sc>.05)s+=envelope(x,90,'data: 2',sc)}
+this.d.innerHTML=s};
+const sbCap=t=>{$('#sbcap').textContent=t};
+function sbUI(){$('#sbp').innerHTML=SB.pub?'Ctrl+C':'<code>ros2 run my_py_pkg number_publisher</code>';$('#sbc').innerHTML=SB.cnt?'Ctrl+C':'<code>ros2 run my_py_pkg number_counter</code>'}
+function sbFire(){SB.fire=performance.now();paint(SB);setTimeout(()=>{if(!SB.cnt||!SB.pub)return;SB.c+=2;SB.hit=performance.now();SB2.push(info('number_counter','Counter:  '+SB.c));const el=$('#sbcode');mark(el,[15,16]);setTimeout(()=>mark(el,[17]),180);setTimeout(()=>mark(el,[]),520)},800)}
+$('#sbp').addEventListener('click',()=>{if(SB.pub){clearInterval(SB.iv);SB.pub=false;SB1.push(['d','^C'],['p','$ ']);sbCap(SB.cnt?'Publisher stopped: the counter waits, and keeps its value.':'Stopped.')}else{SB.pub=true;SB1.set([['p','$ ros2 run my_py_pkg number_publisher'],info('number_publisher','Number publisher has been started.')]);SB.iv=setInterval(sbFire,1000);sbCap(SB.cnt?(SB.c?'The publisher is back, and the counter carries on from '+SB.c+'.':'Both running: the counter adds 2 every second.'):'Publishing on /number, with nobody subscribed yet.')}sbUI();paint(SB)});
+$('#sbc').addEventListener('click',()=>{if(SB.cnt){SB.cnt=false;SB2.push(['d','^C'],['p','$ ']);sbCap('Counter stopped. Start it again and it begins from 0: counter_ lives in that node.')}else{SB.cnt=true;SB.c=0;SB2.set([['p','$ ros2 run my_py_pkg number_counter'],info('number_counter','Number Counter has been started.')]);sbCap(SB.pub?'Both running: the counter adds 2 every second.':'The counter is subscribed and waiting: nothing is published on /number yet.')}sbUI();paint(SB)});
+SB1.set([['p','$ ']]);SB2.set([['p','$ ']]);sbUI();
+
+/* c++: the CMake lines, mixing languages, and the side-by-side code */
+$('#cmk').innerHTML=codeHTML(['find_package(rclcpp REQUIRED)','find_package(example_interfaces REQUIRED)','','add_executable(test_node src/my_first_node.cpp)','ament_target_dependencies(test_node rclcpp)','','add_executable(number_publisher src/number_publisher.cpp)','ament_target_dependencies(number_publisher rclcpp example_interfaces)','','add_executable(number_counter src/number_counter.cpp)','ament_target_dependencies(number_counter rclcpp example_interfaces)','','install(TARGETS','  test_node','  number_publisher','  number_counter','  DESTINATION lib/${PROJECT_NAME}/',')'],'cm');
+const MX=Object.assign(dynFig($('#dds'),.6),{p:'py',c:'cpp'});
+MX.tick=function(T){if(!this.d)return;const lib=l=>l==='py'?'rclpy':'rclcpp',lang=l=>l==='py'?'Python':'C++';let s='';
+s+=`<rect class="pt" x="16" y="16" width="190" height="60" rx="8"/><text class="tg" x="111" y="38" style="font-size:12px">number_publisher</text><text class="tg" x="111" y="58" style="font-size:12px;fill:var(--acc)">${lang(this.p)}</text><rect class="pt" x="234" y="16" width="190" height="60" rx="8"/><text class="tg" x="329" y="38" style="font-size:12px">number_counter</text><text class="tg" x="329" y="58" style="font-size:12px;fill:var(--acc)">${lang(this.c)}</text>`;
+s+=`<rect class="tb" x="46" y="96" width="130" height="34" rx="6"/><text class="tg" x="111" y="113" style="font-size:12px">${lib(this.p)}</text><rect class="tb" x="264" y="96" width="130" height="34" rx="6"/><text class="tg" x="329" y="113" style="font-size:12px">${lib(this.c)}</text>`;
+s+=`<rect class="tb" x="16" y="150" width="408" height="36" rx="6"/><text class="lab" x="220" y="168" font-size="13" text-anchor="middle" dominant-baseline="central">rcl and rmw: the ROS 2 core both libraries share</text><rect x="16" y="206" width="408" height="50" rx="8" fill="rgba(255,210,63,.12)" stroke="var(--acc)" stroke-width="1.4" vector-effect="non-scaling-stroke"/><text x="220" y="231" text-anchor="middle" dominant-baseline="central" style="font:600 15px Barlow,sans-serif;fill:var(--acc)">DDS middleware: carries every message</text>`;
+const P=[[111,46],[111,113],[111,168],[111,231],[329,231],[329,168],[329,113],[329,46]];for(const o of[0,.5]){const u=((T/2.4+o)%1+1)%1,[x,y]=part(P,u);s+=`<circle class="pk" cx="${f(x)}" cy="${f(y)}" r="5.5"/>`}
+this.d.innerHTML=s};
+function mxTerm(){const pk=l=>l==='py'?'my_py_pkg':'my_cpp_pkg',sp=MX.c==='py'?'  ':' ';termSet($('#ddt'),[['p',`$ ros2 run ${pk(MX.p)} number_publisher`],info('number_publisher','Number publisher has been started.',-6.4),['p',`$ ros2 run ${pk(MX.c)} number_counter`],info('number_counter','Number Counter has been started.',-2.9),info('number_counter','Counter:'+sp+'2',-1.7),info('number_counter','Counter:'+sp+'4',-.7)])}
+seg2($('#mxp'),'data-l',v=>{MX.p=v;paint(MX);mxTerm()});seg2($('#mxc'),'data-l',v=>{MX.c=v;paint(MX);mxTerm()});mxTerm();
+const PUBCPP=['#include "rclcpp/rclcpp.hpp"','#include "example_interfaces/msg/int64.hpp"','','class NumberPublisherNode : public rclcpp::Node','{','public:','    NumberPublisherNode() : Node("number_publisher"), number_(2)','    {','        number_publisher_ = this->create_publisher<example_interfaces::msg::Int64>("number", 10);','        number_timer_ = this->create_wall_timer(std::chrono::seconds(1),','            std::bind(&NumberPublisherNode::publishNumber, this));','        RCLCPP_INFO(this->get_logger(), "Number publisher has been started.");','    }','','private:','    void publishNumber()','    {','        auto msg = example_interfaces::msg::Int64();','        msg.data = number_;','        number_publisher_->publish(msg);','    }','','    int number_;','    rclcpp::Publisher<example_interfaces::msg::Int64>::SharedPtr number_publisher_;','    rclcpp::TimerBase::SharedPtr number_timer_;','};','','int main(int argc, char **argv)','{','    rclcpp::init(argc, argv);','    auto node = std::make_shared<NumberPublisherNode>();','    rclcpp::spin(node);','    rclcpp::shutdown();','    return 0;','}'];
+const SUBCPP=['#include "rclcpp/rclcpp.hpp"','#include "example_interfaces/msg/int64.hpp"','','using namespace std::placeholders;','','class NumberCounterNode : public rclcpp::Node','{','public:','    NumberCounterNode() : Node("number_counter"), counter_(0)','    {','        number_subscriber_ = this->create_subscription<example_interfaces::msg::Int64>(','            "number", 10,','            std::bind(&NumberCounterNode::callbackNumber, this, _1));','        RCLCPP_INFO(this->get_logger(), "Number Counter has been started.");','    }','','private:','    void callbackNumber(const example_interfaces::msg::Int64::SharedPtr msg)','    {','        counter_ += msg->data;','        RCLCPP_INFO(this->get_logger(), "Counter: %d", counter_);','    }','','    int counter_;','    rclcpp::Subscription<example_interfaces::msg::Int64>::SharedPtr number_subscriber_;','};','','int main(int argc, char **argv)','{','    rclcpp::init(argc, argv);','    auto node = std::make_shared<NumberCounterNode>();','    rclcpp::spin(node);','    rclcpp::shutdown();','    return 0;','}'];
+const CMP={pub:{py:PUBPY,cpp:PUBCPP,hp:'my_py_pkg/my_py_pkg/number_publisher.py',hc:'my_cpp_pkg/src/number_publisher.cpp',ch:[['inc','The interface',[4],[2],'Python imports the Int64 class from the msg folder of example_interfaces. C++ includes "<package>/msg/<message>.hpp", the message name in lowercase.'],['make','create_publisher',[11],[9],'Same three arguments: interface, topic name, queue size. C++ gives the interface as a template argument, between angle brackets.'],['attr','The attribute',[11],[24],'Python just stores the publisher. C++ declares it as a private attribute, an rclcpp::Publisher shared pointer written with ::SharedPtr.'],['timer','The timer',[12],[10,11,25],'A timer calls the publish method every second, as in Chapter 4.'],['msg','Build the message',[16,17],[18,19],'Create an object of the interface class, then fill its data field.'],['pub','Publish',[18],[20],'publish() sends the message. The C++ publisher is a shared pointer, so it\'s an arrow instead of a dot.'],['log','Ready log',[13],[12],'A log at the end of the constructor shows the node is fully started: a habit the author recommends.']]},
+sub:{py:SUBPY,cpp:SUBCPP,hp:'my_py_pkg/my_py_pkg/number_counter.py',hc:'my_cpp_pkg/src/number_counter.cpp',ch:[['inc','The interface',[4],[2],'The subscriber imports the same interface as the publisher.'],['make','create_subscription',[11,12],[11,12,13],'Same parts, different order: Python passes interface, name, callback, queue size; C++ passes the interface as a template, then name, queue size, callback.'],['ph','Placeholder _1',[],[4,13],'C++ only: std::bind needs _1 to pass the received message to the callback, and _1 needs using namespace std::placeholders.'],['attr','The attribute',[11],[25],'C++ declares an rclcpp::Subscription shared pointer as a private attribute.'],['cb','The callback',[15,16],[18,19,20],'The callback receives each message. Python reads msg.data; in C++ the message is a const shared pointer, so it\'s msg->data.'],['log','The log',[17],[21],'Each update logs the counter. Note the C++ log has one space after Counter:, the Python one two, as in the book.']]}};
+let cmpTab='pub';
+function cmpRender(){const C=CMP[cmpTab];$('#cpy').innerHTML=codeHTML(C.py,'py');$('#ccp').innerHTML=codeHTML(C.cpp,'cpp');$('#cpyh').textContent=C.hp;$('#ccph').textContent=C.hc;$('#cmpc').innerHTML=C.ch.map(([k,l])=>`<button class="btn" type="button" data-m="${k}" aria-pressed="false">${l}</button>`).join('');$('#cmpcap').textContent='Pick an idea to light it up in both files.';seg2($('#cmpc'),'data-m',k=>{const r=C.ch.find(x=>x[0]===k);mark($('#cpy'),r[2]);mark($('#ccp'),r[3]);$('#cmpcap').textContent=r[4]})}
+seg2($('#cmpt'),'data-x',v=>{cmpTab=v;cmpRender()});cmpRender();
+
+/* tools: a lab with three nodes, terminal commands and a live rqt_graph */
+const LB={pub1:{run:false,remap:false,typo:false,iv:0},pub2:{run:false,remap:false,iv:0},cnt:{run:false,remap:false,c:0},cli:{run:false,iv:0,n:0},echo:null,ev:[]};
+const LBT={pub1:Term($('#lc-pub1 .term'),60),pub2:Term($('#lc-pub2 .term'),60),cnt:Term($('#lc-cnt .term'),60)},T4=Term($('#lt4'),140);
+const LTOP={pub1:()=>{const b=LB.pub1.typo?'numberr':'number';return'/'+(LB.pub1.remap&&b==='number'?'my_number':b)},pub2:()=>'/'+(LB.pub2.remap?'my_number':'number'),cnt:()=>'/'+(LB.cnt.remap?'my_number':'number'),cli:()=>'/number'};
+const LCMD={pub1:()=>'$ ros2 run my_py_pkg number_publisher'+(LB.pub1.remap?' --ros-args -r number:=my_number':''),pub2:()=>'$ ros2 run my_py_pkg number_publisher --ros-args -r __node:=number_publisher_2'+(LB.pub2.remap?' -r number:=my_number':''),cnt:()=>'$ ros2 run my_py_pkg number_counter'+(LB.cnt.remap?' --ros-args -r number:=my_number':'')};
+const LNM={pub1:'number_publisher',pub2:'number_publisher_2',cnt:'number_counter'};
+const lPubs=()=>['pub1','pub2','cli'].filter(k=>LB[k].run).map(k=>({k,t:LTOP[k]()}));
+const lSubs=()=>[...(LB.cnt.run?[{k:'cnt',t:LTOP.cnt()}]:[]),...(LB.echo?[{k:'echo',t:LB.echo}]:[])];
+const lTopics=()=>[...new Set([...lPubs(),...lSubs()].map(x=>x.t))].sort();
+function lPublish(src,t,data){LB.ev.push({src,t,at:performance.now()});if(LB.ev.length>40)LB.ev.shift();if(LB.cnt.run&&LTOP.cnt()===t){LB.cnt.c+=data;LBT.cnt.push(info('number_counter','Counter:  '+LB.cnt.c))}if(LB.echo===t)T4.push(['','data: '+data],['d','---'])}
+function lRun(k){const s=LB[k];if(s.run){clearInterval(s.iv);s.run=false;LBT[k].push(['d','^C'],['p','$ '])}else{s.run=true;LBT[k].set([['p',LCMD[k]()]]);if(k==='cnt'){s.c=0;LBT[k].push(info('number_counter','Number Counter has been started.'))}else{LBT[k].push(info(LNM[k],'Number publisher has been started.'));s.iv=setInterval(()=>lPublish(k,LTOP[k](),2),1000)}}lUI()}
+function lCap(){const C=LB.cnt,t=LTOP.cnt(),P=lPubs(),on=P.filter(p=>p.t===t);let m;
+if(C.run&&LB.pub1.run&&LB.pub1.typo&&LTOP.pub1()!==t)m=`Mismatch: the publisher writes to ${LTOP.pub1()}, the counter listens to ${t}. In rqt_graph they're two topics that never meet.`;
+else if(C.run&&!on.length)m=`number_counter listens to ${t}, but nothing is published there`+(P.length?`: the publishers use ${[...new Set(P.map(p=>p.t))].join(' and ')}. Remap both sides to the same name.`:'.');
+else if(C.run&&on.some(p=>p.k==='pub1')&&on.some(p=>p.k==='pub2'))m=`Two nodes publish on ${t}, so number_counter receives messages twice as fast.`;
+else if(C.run&&on.some(p=>p.k==='cli'))m='ros2 topic pub sends {data: 7} twice a second, and the counter adds 7 each time: a subscriber tested without any publisher node.';
+else if(C.run)m=`number_counter adds 2 every second, from ${t}.`;
+else if(P.length)m='Nothing subscribes yet: the numbers are published anyway, and nobody receives them. Try ros2 topic echo, or start number_counter.';
+else m='Start some nodes in the terminals below, then use Terminal 4 to look around.';$('#lbcap').textContent=m}
+function lUI(){for(const k of['pub1','pub2','cnt']){const c=$('#lc-'+k),s=LB[k];$('.lcmd',c).textContent=LCMD[k]();for(const i of $$('input',c))i.disabled=s.run;$('[data-a=run]',c).textContent=s.run?'Ctrl+C':'Run'}
+const busy=LB.cli.run||!!LB.echo,tops=lTopics(),sel=$('#lsel'),cur=sel.value;sel.innerHTML=tops.map(t=>`<option>${t}</option>`).join('');if(tops.includes(cur))sel.value=cur;
+$('#lls').disabled=busy;$('#lifs').disabled=busy;$('#linf').disabled=busy||!tops.length;sel.disabled=busy||!tops.length;$('#lech').disabled=LB.cli.run||(!LB.echo&&!tops.length);$('#lpub').disabled=!!LB.echo;
+$('#lech').innerHTML=LB.echo?'Ctrl+C (stop echo)':'<code>ros2 topic echo</code>';$('#lpub').innerHTML=LB.cli.run?'Ctrl+C (stop pub)':'<code>ros2 topic pub -r 2.0 /number … "{data: 7}"</code>';lCap();paint(LG)}
+for(const k of['pub1','pub2','cnt']){const c=$('#lc-'+k);$('[data-a=run]',c).addEventListener('click',()=>lRun(k));for(const i of $$('input',c))i.addEventListener('change',()=>{LB[k][i.dataset.o]=i.checked;lUI()})}
+$('#lls').addEventListener('click',()=>T4.push(['p','$ ros2 topic list'],...[...lTopics(),'/parameter_events','/rosout'].sort().map(t=>['',t])));
+$('#linf').addEventListener('click',()=>{const t=$('#lsel').value;if(!t)return;T4.push(['p','$ ros2 topic info '+t],['','Type: example_interfaces/msg/Int64'],['','Publisher count: '+lPubs().filter(x=>x.t===t).length],['','Subscription count: '+lSubs().filter(x=>x.t===t).length])});
+$('#lech').addEventListener('click',()=>{if(LB.echo){LB.echo=null;T4.push(['d','^C'],['p','$ '])}else{const t=$('#lsel').value;if(!t)return;LB.echo=t;T4.push(['p','$ ros2 topic echo '+t])}lUI()});
+$('#lpub').addEventListener('click',()=>{const c=LB.cli;if(c.run){clearInterval(c.iv);c.run=false;T4.push(['d','^C'],['p','$ '])}else{c.run=true;c.n=0;T4.push(['p','$ ros2 topic pub -r 2.0 /number example_interfaces/msg/Int64 "{data: 7}"'],['','publisher: beginning loop']);c.iv=setInterval(()=>{c.n++;T4.push(['',`publishing #${c.n}: example_interfaces.msg.Int64(data=7)`]);lPublish('cli','/number',7)},500)}lUI()});
+$('#lifs').addEventListener('click',()=>T4.push(['p','$ ros2 interface show example_interfaces/msg/Int64'],['d','# some comments'],['','int64 data']));
+const LG=dynFig($('#lrqt'),0);
+LG.tick=function(){if(!this.d)return;const now=performance.now(),P=lPubs(),S=lSubs(),tops=lTopics();if(!P.length&&!S.length){this.d.innerHTML='<text class="lab" x="280" y="125" font-size="14" text-anchor="middle">No node running yet</text>';return}
+const NY={pub1:50,pub2:125,cli:200,cnt:90,echo:170},LAB={pub1:'/number_publisher',pub2:'/number_publisher_2',cli:'ros2 topic pub',cnt:'/number_counter',echo:'ros2 topic echo'},ty=tops.length===1?[125]:tops.length===2?[85,165]:[50,125,200];
+const NG={},TG={};for(const p of P)NG[p.k]={x:88,y:NY[p.k],hw:LAB[p.k].length*3.45+12,hh:15};for(const q of S)NG[q.k]={x:472,y:NY[q.k],hw:LAB[q.k].length*3.45+12,hh:15};tops.forEach((t,i)=>TG[t]={x:280,y:ty[i],hw:t.length*3.7+14,hh:14});
+let s='';for(const p of P)s+=arrow(clip(NG[p.k],TG[p.t],4),7);for(const q of S)s+=arrow(clip(TG[q.t],NG[q.k],4),7);
+for(const ev of LB.ev){const a=(now-ev.at)/800;if(a>=1||!TG[ev.t]||!NG[ev.src])continue;if(a<.5)s+=dotAt(clip(NG[ev.src],TG[ev.t],4),a/.5,4.5);else for(const q of S.filter(x=>x.t===ev.t))s+=dotAt(clip(TG[ev.t],NG[q.k],4),(a-.5)/.5,4.5)}
+for(const t of tops){const g=TG[t];s+=topicBox(g.x,g.y,g.hw,g.hh,t,'',11.5)}
+for(const k in NG){const g=NG[k];s+=ellN(g.x,g.y,g.hw,g.hh,LAB[k],11,k==='cli'||k==='echo'?' stroke-dasharray="4 3"':'')}
+this.d.innerHTML=s};
+T4.set([['p','$ ']]);for(const k of['pub1','pub2','cnt'])LBT[k].set([['p','$ ']]);
+
+/* bags */
+const BG={pub:false,piv:0,cnt:false,c:0,rec:null,bags:[],play:null};const BGT={pub:Term($('#bgt1'),60),bag:Term($('#bgt2'),80),cnt:Term($('#bgt3'),60)};
+const bgCap=t=>{$('#bgcap').textContent=t};
+function bgMsg(){if(BG.cnt){BG.c+=2;BGT.cnt.push(info('number_counter','Counter:  '+BG.c))}if(BG.rec)BG.rec.ticks.push((performance.now()-BG.rec.t0)/1000)}
+function bgUI(){const n='bag'+(BG.bags.length+1),lb=BG.bags[BG.bags.length-1];$('#bgp').innerHTML=BG.pub?'Ctrl+C (publisher)':'<code>ros2 run my_py_pkg number_publisher</code>';$('#bgc').innerHTML=BG.cnt?'Ctrl+C (counter)':'<code>ros2 run my_py_pkg number_counter</code>';
+$('#bgr').innerHTML=BG.rec?'Ctrl+C (stop recording)':`<code>ros2 bag record /number -o ${n}</code>`;$('#bgr').disabled=!BG.rec&&(!BG.pub||!!BG.play);$('#bgy').innerHTML=`<code>ros2 bag play ~/bags/${lb?lb.name:'bag1'}/</code>`;$('#bgy').disabled=!lb||!!BG.play||!!BG.rec;
+$('#bgtree').innerHTML=renderTree({t:'~/bags/',nc:'m',k:BG.bags.map(b=>({t:b.name+'/',k:[{t:b.name+'_0.mcap'},{t:'metadata.yaml',nc:'y'}]}))});
+$('#bgyaml').innerHTML=lb?codeHTML(['rosbag2_bagfile_information:','  storage_identifier: mcap','  duration:',`    nanoseconds: ${lb.ns}`,`  message_count: ${lb.ticks.length}`,'  topics_with_message_count:','    - topic_metadata:','        name: /number','        type: example_interfaces/msg/Int64',`      message_count: ${lb.ticks.length}`],'yaml'):codeHTML(['# appears after the first recording'],'yaml');paint(BF)}
+$('#bgp').addEventListener('click',()=>{if(BG.pub){clearInterval(BG.piv);BG.pub=false;BGT.pub.push(['d','^C'],['p','$ ']);bgCap(BG.rec?'The publisher stopped, so the bag has nothing new to record.':BG.bags.length?'Now play the bag: it publishes on /number in the publisher\'s place.':'Stopped.')}else{BG.pub=true;BGT.pub.set([['p','$ ros2 run my_py_pkg number_publisher'],info('number_publisher','Number publisher has been started.')]);BG.piv=setInterval(bgMsg,1000);bgCap(BG.play?'Careful: the bag and the publisher both publish on /number now. The book stops the publisher before playing.':'Publishing on /number. Now record it.')}bgUI()});
+$('#bgc').addEventListener('click',()=>{if(BG.cnt){BG.cnt=false;BGT.cnt.push(['d','^C'],['p','$ '])}else{BG.cnt=true;BG.c=0;BGT.cnt.set([['p','$ ros2 run my_py_pkg number_counter'],info('number_counter','Number Counter has been started.')])}bgUI()});
+$('#bgr').addEventListener('click',()=>{if(BG.rec){const r=BG.rec,dur=(performance.now()-r.t0)/1000;BGT.bag.push(['d','^C'],info('rosbag2_cpp','Writing remaining messages from cache to the bag. It may take a while'),info('rosbag2_recorder','Event publisher thread: Exiting'),info('rosbag2_recorder','Recording stopped'),['p','$ ']);BG.bags.push({name:r.name,ticks:r.ticks,dur,ns:Math.round(dur*1e9)+Math.floor(Math.random()*999999)});BG.rec=null;bgCap(`${r.name} holds ${r.ticks.length} message${r.ticks.length===1?'':'s'} over ${dur.toFixed(1)} s. Stop the publisher, start the counter, and play the bag.`)}
+else{const name='bag'+(BG.bags.length+1);BG.rec={name,t0:performance.now(),ticks:[]};BGT.bag.set([['p','$ mkdir ~/bags'],['p','$ cd ~/bags/'],['p',`$ ros2 bag record /number -o ${name}`],['d','...'],info('rosbag2_recorder',"Subscribed to topic '/number'"),info('rosbag2_recorder','Recording...'),info('rosbag2_recorder','All requested topics are subscribed. Stopping discovery...')]);bgCap('Recording: each message on /number goes into the bag. Let it run a few seconds, then press Ctrl+C.')}bgUI()});
+$('#bgy').addEventListener('click',()=>{const b=BG.bags[BG.bags.length-1];if(!b||BG.play)return;BG.play={t0:performance.now(),bag:b,tm:[]};BGT.bag.push(['p',`$ ros2 bag play ~/bags/${b.name}/`]);for(const t of b.ticks)BG.play.tm.push(setTimeout(()=>{if(BG.cnt){BG.c+=2;BGT.cnt.push(info('number_counter','Counter:  '+BG.c))}},t*1000));
+BG.play.tm.push(setTimeout(()=>{BG.play=null;BGT.bag.push(['p','$ ']);bgCap('The bag finished after the same duration as the recording. Play it again whenever you like.');bgUI()},b.dur*1000+150));bgCap(BG.pub?'Careful: the bag and the publisher both publish on /number now. The book stops the publisher before playing.':BG.cnt?'Playing: the counter receives the recorded messages, with their original timing.':'Playing. Start the counter to receive the recorded messages.');bgUI()});
+const BF=dynFig($('#bgfig'),0);
+BF.tick=function(){if(!this.d)return;const now=performance.now(),r=BG.rec,b=BG.bags[BG.bags.length-1],pl=BG.play,src=r?{name:r.name,ticks:r.ticks,dur:(now-r.t0)/1000}:b;if(!src){this.d.innerHTML='<text class="lab" x="220" y="70" font-size="14" text-anchor="middle">No bag yet</text>';return}
+const W=Math.max(10,Math.ceil(src.dur+1)),X=t=>20+t/W*400,step=W>24?5:W>12?2:1,ph=pl&&pl.bag===src?(now-pl.t0)/1000:-1;let s=`<text class="tg" x="14" y="22" style="text-anchor:start;font-size:12px">${src.name} · /number · ${src.ticks.length} messages</text>`;
+if(r&&Math.floor(now/500)%2)s+='<circle cx="398" cy="22" r="6" fill="var(--bad)"/><text class="lab" x="388" y="22" font-size="12" text-anchor="end" dominant-baseline="central">REC</text>';if(ph>=0)s+='<text class="lab" x="426" y="22" font-size="12" text-anchor="end" dominant-baseline="central" style="fill:var(--acc)">playing</text>';
+s+='<line class="pipe" x1="20" y1="104" x2="420" y2="104"/>';for(let t=0;t<=W;t+=step)s+=`<line class="pipe" x1="${f(X(t))}" y1="100" x2="${f(X(t))}" y2="108"/><text class="lab" x="${f(X(t))}" y="124" font-size="11" text-anchor="middle">${t} s</text>`;
+for(const t of src.ticks)s+=`<circle class="${ph>=t?'pk':'fb'}" cx="${f(X(t))}" cy="74" r="5"/>`;
+if(r)s+=`<line x1="${f(X(src.dur))}" y1="44" x2="${f(X(src.dur))}" y2="104" stroke="var(--bad)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;if(ph>=0)s+=`<line x1="${f(X(Math.min(ph,src.dur)))}" y1="44" x2="${f(X(Math.min(ph,src.dur)))}" y2="104" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+this.d.innerHTML=s};
+for(const k in BGT)BGT[k].set([['p','$ ']]);
+
+/* custom interface: design, build, use */
+$('#ifset').innerHTML=codeHTML(['$ cd ~/ros2_ws/src/','$ ros2 pkg create my_robot_interfaces','$ cd my_robot_interfaces/','$ rm -r src/ include/','$ mkdir msg','','# package.xml, after <buildtool_depend>ament_cmake</buildtool_depend>','<build_depend>rosidl_default_generators</build_depend>','<exec_depend>rosidl_default_runtime</exec_depend>','<member_of_group>rosidl_interface_packages</member_of_group>','','# CMakeLists.txt, after find_package(ament_cmake REQUIRED)','find_package(rosidl_default_generators REQUIRED)','rosidl_generate_interfaces(${PROJECT_NAME}','  # one line per interface',')','ament_export_dependencies(rosidl_default_runtime)'],'mix');
+const MT=['bool','int64','float64','string','int64[]'],MNAME=/^[A-Z][A-Za-z0-9]*$/,FNAME=/^(?!.*__)(?!.*_$)[a-z][a-z0-9_]*$/;
+const snake=v=>v.replace(/(.)([A-Z][a-z]+)/g,'$1_$2').replace(/([a-z0-9])([A-Z])/g,'$1_$2').toLowerCase();
+const MB={f:[['int64','version'],['float64','temperature'],['bool','are_motors_ready'],['string','debug_message']],built:null,busy:false,bt0:-1e9,fresh:''};
+const MTERM=Term($('#mterm'),80);
+const mName=()=>$('#mnm').value.trim(),mSig=()=>mName()+'|'+MB.f.map(x=>x.join(' ')).join(',');
+function mErr(){const e=[],N=mName(),names=MB.f.map(x=>x[1]);if(!MNAME.test(N))e.push('Message name: UpperCamelCase, a capital letter first, then letters and digits only.');if(names.some(n=>!FNAME.test(n)))e.push('Field names: lowercase letters, digits and underscores, starting with a letter, with no double or trailing underscore.');if(new Set(names).size!==names.length)e.push('Each field needs its own name.');return e}
+const SAMPLE={bool:['True','true'],int64:['3','3'],float64:['34.5','34.5'],string:['"ok"','"ok"'],'int64[]':['[1, 2, 3]','{1, 2, 3}']};
+function mRows(){$('#mfl').innerHTML=MB.f.map(([t,n],i)=>`<div class="mrow"><select data-i="${i}" aria-label="Type of field ${i+1}">${MT.map(x=>`<option${x===t?' selected':''}>${x}</option>`).join('')}</select><input type="text" data-i="${i}" value="${esc(n)}" aria-label="Name of field ${i+1}" spellcheck="false" autocomplete="off" autocapitalize="off"><button class="btn xb" type="button" data-i="${i}" aria-label="Remove field ${i+1}"${MB.f.length<2?' disabled':''}>✕</button></div>`).join('');
+for(const s of $$('#mfl select'))s.addEventListener('change',()=>{MB.f[+s.dataset.i][0]=s.value;mRender()});for(const i of $$('#mfl input'))i.addEventListener('input',()=>{MB.f[+i.dataset.i][1]=i.value.trim();mRender()});for(const b of $$('#mfl .xb'))b.addEventListener('click',()=>{MB.f.splice(+b.dataset.i,1);mRows();mRender()});$('#madd').disabled=MB.f.length>=8}
+function mRender(){const N=mName(),e=mErr(),ok=!e.length,cur=ok&&MB.built===mSig();
+$('#mval').innerHTML=e.length?`<span style="color:#ffb0b0">${esc(e.join(' '))}</span>`:/Msg|Interface/.test(N)?'Valid, but the book\'s rule says to leave Msg and Interface out of the name.':cur?'Built and up to date.':MB.built?'Changed since the last build: build again.':'Valid. Build the package to generate the code.';
+$('#mbld').disabled=!ok||MB.busy;$('#mmsgh').textContent=`msg/${ok?N:'…'}.msg`;$('#mmsg').innerHTML=codeHTML(MB.f.map(([t,n])=>`${t} ${n}`),'msg');$('#mcm').innerHTML=codeHTML(['rosidl_generate_interfaces(${PROJECT_NAME}',`  "msg/${N}.msg"`,')'],'cm');
+$('#mpy').innerHTML=codeHTML([`from my_robot_interfaces.msg import ${N}`,'',`msg = ${N}()`,...MB.f.map(([t,n])=>`msg.${n} = ${SAMPLE[t][0]}`)],'py');$('#mcp').innerHTML=codeHTML([`#include "my_robot_interfaces/msg/${snake(N)}.hpp"`,'',`auto msg = my_robot_interfaces::msg::${N}();`,...MB.f.map(([t,n])=>`msg.${n} = ${SAMPLE[t][1]};`)],'cpp');
+for(const id of['mpyw','mcpw'])$('#'+id).classList.toggle('dim',!cur);paint(MP)}
+$('#mnm').addEventListener('input',mRender);$('#madd').addEventListener('click',()=>{if(MB.f.length>=8)return;let n='field_'+(MB.f.length+1);MB.f.push(['float64',n]);mRows();mRender()});
+$('#mbld').addEventListener('click',async()=>{if(MB.busy||mErr().length)return;const N=mName(),sig=mSig();MB.busy=true;MB.bt0=performance.now();mRender();MTERM.set([['p','$ cd ~/ros2_ws/'],['p','$ colcon build --packages-select my_robot_interfaces'],['','Starting >>> my_robot_interfaces']]);await wait(4000);MTERM.push(['ok','Finished <<< my_robot_interfaces [4.00s]'],['','Summary: 1 package finished [4.28s]']);await wait(400);
+MTERM.push(['p','$ source ~/.bashrc'],['p',`$ ros2 interface show my_robot_interfaces/msg/${N}`],...MB.f.map(([t,n])=>['',`${t} ${n}`]));MB.built=sig;MB.busy=false;mRender()});
+const MP=dynFig($('#mpipe'),5);
+MP.tick=function(){if(!this.d)return;const now=performance.now(),a=MB.busy?(now-MB.bt0)/1000:9,N=mName(),ok=!mErr().length,cur=ok&&MB.built===mSig(),sh=v=>v.length>17?v.slice(0,16)+'…':v;let s='';
+s+=`<rect class="pt" x="10" y="80" width="122" height="60" rx="6"/><text class="tg" x="71" y="100" style="font-size:10.5px">${esc(sh((ok?N:'…')+'.msg'))}</text><text class="lab" x="71" y="122" font-size="11" text-anchor="middle" dominant-baseline="central">your definition</text>`;
+s+=`<rect class="pt${MB.busy&&a>.6&&a<3.4?' hot':''}" x="166" y="70" width="104" height="80" rx="8"/><text x="218" y="100" text-anchor="middle" dominant-baseline="central" style="font:600 14px Barlow,sans-serif;fill:var(--ink)">build system</text><text class="lab" x="218" y="122" font-size="11" text-anchor="middle" dominant-baseline="central">rosidl</text>`;
+if(MB.busy&&a>.6&&a<3.4)s+=`<rect x="176" y="138" width="${f(84*seg(a,.6,3.4))}" height="4" rx="2" fill="var(--acc)"/>`;
+s+=arrow([134,110,164,110],7);const outs=[[44,'Python',`class ${sh(ok?N:'…')}`],[110,'C++',sh(ok?snake(N)+'.hpp':'…')],[176,'…','other languages']];
+outs.forEach(([y,h,t2])=>{const lit=cur&&!MB.busy;s+=arrow([272,110,300,y],7)+`<rect class="pt${lit?' hot':''}" x="302" y="${y-20}" width="130" height="40" rx="6" opacity="${lit||MB.busy?1:.45}"/><text x="314" y="${y-7}" dominant-baseline="central" style="font:600 12px Barlow,sans-serif;fill:${lit?'var(--acc)':'var(--mute)'}">${h}</text><text class="tg" x="314" y="${y+9}" style="text-anchor:start;font-size:10px">${esc(t2)}</text>`});
+if(MB.busy&&a<.6)s+=`<circle class="pk" cx="${f(lerp(71,218,a/.6))}" cy="110" r="6"/>`;if(MB.busy&&a>=3.4&&a<4)for(const[y]of outs)s+=`<circle class="pk" cx="${f(lerp(218,367,(a-3.4)/.6))}" cy="${f(lerp(110,y,(a-3.4)/.6))}" r="5"/>`;
+this.d.innerHTML=s};
+MTERM.set([['p','$ ']]);mRows();
+
+/* challenge: closed-loop control of turtlesim */
+const WS=11.08889,MID=5.544445,wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<=-Math.PI)a+=2*Math.PI;return a};
+function turtle(x,y,s,rot){return`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})"><ellipse class="pt" cx="13" cy="0" rx="5" ry="4.2"/><ellipse class="pt" cx="-6" cy="-11" rx="3.6" ry="2.4" transform="rotate(-35 -6 -11)"/><ellipse class="pt" cx="-6" cy="11" rx="3.6" ry="2.4" transform="rotate(35 -6 11)"/><ellipse class="pt" cx="6" cy="-11" rx="3.6" ry="2.4" transform="rotate(35 6 -11)"/><ellipse class="pt" cx="6" cy="11" rx="3.6" ry="2.4" transform="rotate(-35 6 11)"/><path class="pt" d="M-12,0L-17,-2.5L-17,2.5Z"/><ellipse class="pt" cx="0" cy="0" rx="12" ry="10"/><path class="ln" d="M-4,-5H4L7,0L4,5H-4L-7,0Z"/></g>`}
+const CH={sim:false,ctl:false,t:null,side:'',cmd:[0,0],v:{l:[1,1],r:[2,2]},n:0};
+const chReset=()=>{CH.t={x:MID,y:MID,th:0,v:0,w:0,until:-1,pen:[]}};chReset();
+const fx=v=>(Math.round(v*100)/100).toFixed(1);
+function chCode(){$('#chcode').innerHTML=codeHTML(['class TurtleControllerNode(Node):','    def __init__(self):','        super().__init__("turtle_controller")','        self.cmd_vel_pub_ = self.create_publisher(Twist, "/turtle1/cmd_vel", 10)','        self.pose_sub_ = self.create_subscription(Pose, "/turtle1/pose", self.callback_pose, 10)','','    def callback_pose(self, pose: Pose):','        cmd = Twist()','        if pose.x < 5.5:',`            cmd.linear.x = ${fx(CH.v.l[0])}`,`            cmd.angular.z = ${fx(CH.v.l[1])}`,'        else:',`            cmd.linear.x = ${fx(CH.v.r[0])}`,`            cmd.angular.z = ${fx(CH.v.r[1])}`,'        self.cmd_vel_pub_.publish(cmd)'],'py');chMark()}
+function chMark(){mark($('#chcode'),CH.sim&&CH.ctl?(CH.side==='l'?[7,9,10,11,15]:[7,12,13,14,15]):[])}
+const CS=dynFig($('#chsim'),0);
+CS.step=function(T,dt){if(!CH.sim)return;const t=CH.t;if(CH.ctl){const side=t.x<5.5?'l':'r',c=CH.v[side];t.v=c[0];t.w=c[1];t.until=T+1;CH.cmd=c;CH.n++;if(side!==CH.side){CH.side=side;chMark()}}
+if(T<t.until){t.th=wrapA(t.th+t.w*dt);const nx=clamp(t.x+t.v*Math.cos(t.th)*dt,0,WS),ny=clamp(t.y+t.v*Math.sin(t.th)*dt,0,WS);if(t.v){if(!t.pen.length)t.pen.push([t.x,t.y,t.x>=5.5]);t.pen.push([nx,ny,nx>=5.5]);if(t.pen.length>1800)t.pen.shift()}t.x=nx;t.y=ny}};
+CS.tick=function(T){if(!this.d)return;if(!CH.sim){this.d.innerHTML='<rect width="300" height="300" fill="#071f4d"/><text x="150" y="150" text-anchor="middle" dominant-baseline="central" style="font:500 26px Barlow,sans-serif;fill:var(--mute)">not running</text>';return}
+const X=x=>f(x/WS*300),Y=y=>f(300-y/WS*300),t=CH.t;let s=`<rect width="300" height="300" fill="rgb(69,86,255)"/><line x1="${X(5.5)}" y1="0" x2="${X(5.5)}" y2="300" stroke="#fff" stroke-opacity=".6" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><text x="${f(+X(5.5)+5)}" y="16" style="font:500 12px var(--mono);fill:#fff">x = 5.5</text>`;
+let run=[],side=null;const flush=()=>{if(run.length>1)s+=`<polyline points="${run.join(' ')}" fill="none" stroke="${side?'#ffd23f':'rgb(179,184,255)'}" stroke-width="2.4"/>`};for(const p of t.pen){if(p[2]!==side){flush();run=run.length?[run[run.length-1]]:[];side=p[2]}run.push(X(p[0])+','+Y(p[1]))}flush();
+s+=turtle(+X(t.x),+Y(t.y),.95,-t.th*D);this.d.innerHTML=s;
+if(Math.floor(T*8)!==this.q){this.q=Math.floor(T*8);$('#chst').innerHTML=`<span>pose.x = ${t.x.toFixed(2)}</span><span class="${CH.ctl?'ok':''}">${CH.ctl?`cmd: linear.x ${fx(CH.cmd[0])}, angular.z ${fx(CH.cmd[1])}`:'no controller'}</span>`}};
+const CL=dynFig($('#chloop'),0);
+CL.tick=function(T){if(!this.d)return;const on=CH.sim&&CH.ctl;let s=`<g opacity="${CH.sim?1:.3}">${ellN(95,38,68,19,'turtlesim_node',13)}</g>`+topicBox(285,38,70,16,'/turtle1/pose','',13)+`<g opacity="${CH.ctl?1:.3}">${ellN(285,112,80,19,'turtle_controller',13)}</g>`+topicBox(95,112,72,16,'/turtle1/cmd_vel','',13);
+const E=[[165,38,213,38],[285,56,285,91],[203,112,169,112],[95,94,95,59]];for(const q of E)s+=arrow(q,7);
+if(on)for(let i=0;i<4;i++){const u=((T*2.2-i*.25)%1+1)%1,k=Math.floor(u*4),v=u*4-k;s+=dotAt(E[k],v,4.5)}
+this.d.innerHTML=s};
+const chCap=t=>{$('#chcap').textContent=t};
+function chUI(){$('#chs').innerHTML=CH.sim?'Ctrl+C (turtlesim)':'<code>ros2 run turtlesim turtlesim_node</code>';$('#chc').innerHTML=CH.ctl?'Ctrl+C (controller)':'<code>ros2 run turtle_controller turtle_controller</code>';$('#chr').disabled=!CH.sim;chMark();paint(CS);paint(CL)}
+$('#chs').addEventListener('click',()=>{CH.sim=!CH.sim;chReset();CH.side='';chCap(CH.sim?(CH.ctl?'Each new pose makes the callback publish a command: measure, decide, act, about 60 times a second.':'turtlesim is up and publishing /turtle1/pose. Now start the controller.'):'turtlesim stopped.');chUI()});
+$('#chc').addEventListener('click',()=>{CH.ctl=!CH.ctl;CH.side='';chCap(CH.ctl?(CH.sim?'Each new pose makes the callback publish a command: measure, decide, act, about 60 times a second. With linear and angular speeds equal, the radius stays 1.0: same circle, twice as fast on the right.':'The controller waits for /turtle1/pose: start turtlesim.'):'Controller stopped: with no new command, turtlesim stops the turtle after about a second.');chUI()});
+$('#chr').addEventListener('click',()=>{CH.t.pen=[]});
+for(const[id,s,i]of[['cvl1','l',0],['cvl2','l',1],['cvr1','r',0],['cvr2','r',1]])$('#'+id).addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){CH.v[s][i]=clamp(v,-3,3);chCode();chCap('Your own values: when linear and angular speeds differ, the radius changes and the turtle drifts across the line.')}});
+chCode();chUI();
+
+/* controls and the animation clock */
+const pbs=$$('.pausebtn');
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,PB,SB,MX,LG,BF,MP,CS,CL])add(g);
+lUI();bgUI();mRender();setPlay(playing);
+function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(playing){T+=dt;for(const g of figs){try{if(g.step)g.step(T,dt);if(g.vis)g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 1 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ul{padding-left:1.2em}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .fa{fill:none;stroke:var(--faint);stroke-width:1;vector-effect:non-scaling-stroke}svg .dash{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}svg .flash{fill:none;stroke:var(--acc);stroke-width:1.6;vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 1 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,290px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:17ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.key{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px;color:var(--mute);font-size:15px}
+.key li{display:flex;align-items:center;gap:10px}
+.key svg{flex:none}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tog{display:inline-flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:600}
+.tog input{width:20px;height:20px;accent-color:var(--acc);margin:0}
+.herofig{margin-top:20px}
+@media(max-width:599px){.tog{display:none}}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>What ROS 2 is, drawn as a working robot</h1>
+<p class="lede">Chapter 1 of <i>ROS 2 from Scratch</i> by Edouard Renard, explained with one real system: a warehouse cell where a six-axis arm lifts boxes off a conveyor and loads a two-wheel mobile robot that carries a laser scanner. Every drawing on this page is that same cell.</p>
+</div>
+<div>
+<ul class="key">
+<li><svg width="40" height="22" viewBox="0 0 40 22" aria-hidden="true"><rect class="pt" x="1" y="2" width="38" height="18" rx="9"/></svg>node: one small program</li>
+<li><svg width="40" height="22" viewBox="0 0 40 22" aria-hidden="true"><line class="pipe" x1="2" y1="11" x2="38" y2="11"/><circle class="pk" cx="20" cy="11" r="5"/></svg>message passed between nodes</li>
+</ul>
+<div class="ctrl"><label class="tog"><input type="checkbox" id="showNodes" checked>Show the nodes</label><button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button></div>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 600" role="img" aria-label="Animated side view of a warehouse cell. A ceiling camera watches boxes on a conveyor, a six-axis arm lifts each box onto a two-wheel mobile robot, and the robot drives it to a rack. Above the machines, six ROS 2 nodes pass messages, drawn as moving yellow dots."></svg></div>
+<figcaption class="cap">Each part of the cell has its own small program, a node. ROS 2 carries the messages between them: the camera's images reach the motion planner, which moves the arm and then tells navigation the robot is loaded, so the wheels drive it to the rack.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 11px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#names">Names</a><a href="#why">Why ROS</a><a href="#not-os">Not an OS</a><a href="#framework">Framework</a><a href="#tools">Tools</a><a href="#plugins">Plugins</a><a href="#community">Community</a><a href="#when">When to use it</a><a href="#versions">ROS 1 vs ROS 2</a><a href="#start">Before you start</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="names">
+<style>
+.fam{padding:clamp(18px,3vw,28px)}
+.fam b{display:block;font:700 30px/1 "Barlow Condensed",sans-serif;margin-bottom:6px}
+.fam span{color:var(--mute);font-size:15px;display:block}
+.famtop,.cell{border:1.5px solid var(--line);border-radius:6px;padding:14px;text-align:center;background:var(--bg)}
+.famtop{max-width:360px;margin:0 auto}
+.brk{position:relative;height:36px}
+.brk::before{content:"";position:absolute;left:50%;top:0;height:18px;border-left:1.5px solid var(--line)}
+.brk::after{content:"";position:absolute;left:25%;right:25%;top:18px;height:18px;border:1.5px solid var(--line);border-bottom:0}
+.famrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cell.hot{border-color:var(--acc);box-shadow:inset 0 0 0 1.5px var(--acc)}
+.cell.hot b{color:var(--acc)}
+</style>
+<div class="wrap two">
+<div>
+<h2>Three names, one family</h2>
+<p><b>ROS 1</b> is the original Robot Operating System. <b>ROS 2</b> is the newer, rebuilt version, and the only one this book teaches. Plain <b>ROS</b> means the ideas and philosophy both versions share, and the author often writes ROS and ROS 2 interchangeably.</p>
+<p class="cap">He even guesses the "2" may one day be dropped, the way AngularJS and Angular 2 ended up as simply Angular.</p>
+</div>
+<figure>
+<div class="sheet fam" role="img" aria-label="ROS is the family name. ROS 1 is the first version; ROS 2 is the version this book teaches.">
+<div class="famtop"><b>ROS</b><span>ideas and philosophy both versions share</span></div>
+<div class="brk" aria-hidden="true"></div>
+<div class="famrow"><div class="cell"><b>ROS 1</b><span>the first version, from 2007; support ended in May 2025</span></div><div class="cell hot"><b>ROS 2</b><span>the rebuilt version this book teaches</span></div></div>
+</div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="why">
+<style>
+.tlw{padding:20px clamp(14px,2.5vw,24px) 18px}
+.ax{position:relative;height:20px;margin-bottom:4px;color:var(--mute);font-size:13px}
+.ax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ax span:first-child{transform:none}.ax span:last-child{transform:translateX(-100%)}
+.rw{margin-top:16px}.rw>b{display:block;font-weight:600;margin-bottom:6px}
+.tr{position:relative;display:flex;height:34px;border:1.5px solid var(--line);border-radius:4px}
+.sg{display:block;height:100%}
+.hb{background:repeating-linear-gradient(135deg,rgba(230,238,255,.55) 0 2px,transparent 2px 9px)}
+.rs{background:var(--acc)}
+.whl{position:absolute;top:2px;left:0;width:28px;height:28px;animation:roll 5s linear infinite}
+@keyframes roll{0%{left:0;transform:rotate(0);opacity:0}6%{opacity:1}80%{left:calc(75% - 30px);transform:rotate(1080deg);opacity:1}90%,100%{left:calc(75% - 30px);transform:rotate(1080deg);opacity:0}}
+.loop{position:relative;height:26px;margin:0 25% 0 14px;border:1.5px dashed var(--mute);border-top:0;border-radius:0 0 12px 12px}
+.loop::before{content:"";position:absolute;left:-7.5px;top:-6px;border:6px solid transparent;border-bottom:9px solid var(--mute);border-top:0}
+.note{color:var(--mute);font-size:15px;margin:6px 0 0}
+.wkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px;color:var(--mute);font-size:14px}
+.wkey span{display:inline-flex;align-items:center;gap:8px}
+.wkey i{width:26px;height:14px;border:1px solid var(--line);border-radius:2px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Why ROS exists: to stop reinventing the wheel</h2>
+<p>Picture a two-year thesis that needs the warehouse robot on this page. Nothing on the market fits, so you build your own. Months go into basics such as motor drivers, wheel control and navigation, and the research you came for gets the rushed final stretch.</p>
+<p>The result works only on your robot and has no documentation, so whoever replaces you starts again from zero. Breaking that loop is the main reason ROS was created: a shared standard for robot software, so the basics are reused and your time goes into what is actually new. It also lets you join other teams' projects quickly.</p>
+</div>
+<figure>
+<div class="sheet tlw" role="img" aria-label="Two timelines of a two-year project. Without ROS, about three quarters of the time goes to rebuilding robot basics, and the next student repeats it. With ROS, setup is short and most of the time goes to research.">
+<div class="ax" aria-hidden="true"><span style="left:0">0</span><span style="left:25%">6</span><span style="left:50%">12</span><span style="left:75%">18</span><span style="left:100%">24 months</span></div>
+<div class="rw"><b>Without ROS</b>
+<div class="tr"><i class="sg hb" style="width:75%"></i><i class="sg rs" style="width:25%"></i><svg class="whl" viewBox="-14 -14 28 28" aria-hidden="true"><circle class="pt" r="12"/><path class="ln" d="M-11,0H11M0,-11V11M-7.8,-7.8L7.8,7.8M-7.8,7.8L7.8,-7.8"/></svg></div>
+<div class="loop" aria-hidden="true"></div>
+<p class="note">The next student starts again from zero.</p>
+</div>
+<div class="rw"><b>With ROS</b>
+<div class="tr"><i class="sg hb" style="width:10%"></i><i class="sg rs" style="width:90%"></i></div>
+<p class="note">What you build can become a package the next project reuses.</p>
+</div>
+<div class="wkey"><span><i class="hb"></i>rebuilding robot basics</span><span><i class="rs"></i>your actual research</span></div>
+</div>
+<figcaption class="cap">An illustrative split of a two-year project, following the chapter's story.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="not-os">
+<style>
+.stk{padding:clamp(14px,2.5vw,22px);display:grid;gap:8px}
+.ly{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;align-items:center;gap:6px 12px;border:1.5px solid var(--line);border-radius:6px;padding:12px 14px;background:var(--bg);animation:drop .7s cubic-bezier(.2,.8,.2,1) both}
+.ly b{font:700 23px/1 "Barlow Condensed",sans-serif}
+.ly span{color:var(--mute);font-size:15px}
+.ly em{font-style:normal;font-size:13px;border-radius:999px;padding:3px 10px;white-space:nowrap}
+.l3{border-color:var(--acc)}.l3 b{color:var(--acc)}
+.l4{animation-delay:.45s}.l3{animation-delay:.3s}.l2{animation-delay:.15s}
+.no{color:#ffc4c4;border:1px solid var(--bad);text-decoration:line-through}
+.yes{border:1px solid var(--line)}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+@media(max-width:560px){.ly{grid-template-columns:minmax(0,1fr) auto}.ly span{grid-column:1/-1;grid-row:2}}
+.pils{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.pils a{display:grid;grid-template-columns:34px minmax(0,1fr);gap:2px 10px;padding:12px;border:1.5px solid var(--faint);border-radius:6px;color:var(--ink);text-decoration:none}
+.pils a:hover{border-color:var(--line)}
+.pils svg{grid-row:span 2;width:34px;height:34px}
+.pils b{font-weight:600}.pils span{color:var(--mute);font-size:14px}
+@media(max-width:420px){.pils{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="wrap two">
+<div>
+<h2>ROS is not an operating system</h2>
+<p>Despite its name, ROS doesn't replace Windows or Linux. Ubuntu is the operating system; ROS 2 is installed on top of it, and your programs run on ROS 2. ROS is really four things at once, and the next four sheets take them one by one.</p>
+<div class="pils">
+<a href="#framework"><svg viewBox="0 0 34 34" aria-hidden="true"><rect class="ln" x="2" y="11" width="11" height="11" rx="5.5"/><rect class="ln" x="21" y="11" width="11" height="11" rx="5.5"/><path class="ln" d="M13,16.5H21"/><circle class="pk" cx="17" cy="16.5" r="2.6"/></svg><b>A framework</b><span>rules, plus the plumbing</span></a>
+<a href="#tools"><svg viewBox="0 0 34 34" aria-hidden="true"><rect class="ln" x="3" y="6" width="28" height="21" rx="2"/><path class="ln" d="M8,13L12,16.5L8,20M15,21H22"/></svg><b>A set of tools</b><span>build, inspect, record, simulate</span></a>
+<a href="#plugins"><svg viewBox="0 0 34 34" aria-hidden="true"><rect class="ln" x="6" y="13" width="22" height="16" rx="3"/><path class="ln" d="M12,13V5M22,13V5"/></svg><b>Plugins</b><span>ready-made capabilities</span></a>
+<a href="#community"><svg viewBox="0 0 34 34" aria-hidden="true"><circle class="ln" cx="17" cy="7" r="4"/><circle class="ln" cx="7" cy="25" r="4"/><circle class="ln" cx="27" cy="25" r="4"/><path class="ln" d="M14.5,10.5L9,21.5M19.5,10.5L25,21.5M11,25H23"/></svg><b>A community</b><span>open code and help</span></a>
+</div>
+</div>
+<figure>
+<div class="sheet stk" role="img" aria-label="Software stack, top to bottom: your nodes, ROS 2, Ubuntu 24.04 as the real operating system, and the robot computer.">
+<div class="ly l4"><b>Your nodes</b><span>Python or C++ programs, such as <code>camera_driver</code></span></div>
+<div class="ly l3"><b>ROS 2</b><span>framework, tools, plugins, community</span><em class="no">operating system</em></div>
+<div class="ly l2"><b>Ubuntu 24.04</b><span>Linux: drivers, files, running programs</span><em class="yes">operating system</em></div>
+<div class="ly l1"><b>Robot computer</b><span>wired to the sensors and motors</span></div>
+</div>
+<figcaption class="cap">The book runs ROS 2 on Ubuntu 24.04. The real operating system sits one layer below ROS.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="framework">
+<style>
+.graph{height:380px;overflow:hidden}
+.graph>svg{position:absolute;inset:0;width:100%;height:100%}
+.pill{position:absolute;transform:translate(-50%,-50%);font:500 13px/1 var(--mono);color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:999px;padding:0 12px;min-height:44px;cursor:pointer;white-space:nowrap;transition:opacity .3s}
+.pill:hover{background:#174a9e}
+.pill.idle{opacity:.5}
+.pill.down{border:1.5px dashed var(--bad);color:#ffc4c4;background:#3a2f66}
+.graph.narrow .pill{font-size:12px;padding:0 10px}
+.gbar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:12px}
+.gstat{margin:0;flex:1 1 280px;min-height:3.1em}
+svg .glab{font:500 12px var(--mono);fill:var(--mute)}
+svg .tlab{font:500 12px var(--mono);fill:var(--acc);paint-order:stroke;stroke:var(--deep);stroke-width:4px;stroke-linejoin:round}
+svg .pipe.dead{stroke:var(--faint);stroke-dasharray:4 5}svg .ahd.dead{fill:var(--faint)}
+.try{font-weight:600;color:var(--acc)}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Pillar 1: a framework that includes the plumbing</h2>
+<p>A framework is a set of rules. In ROS, code lives in <b>packages</b>, each package holds programs called <b>nodes</b>, and standard tools build and run them. Because every team follows the same rules, a stranger's package looks familiar, and each new project starts faster than the last.</p>
+</div>
+<div>
+<p>The payoff is the plumbing: ROS 2 delivers messages between nodes for you, like moving into a house whose pipes and wiring are already in place. And since every node is its own program, you can test one on its own, and a crash in one leaves the others running.</p>
+<p class="try">Try it: click a node to crash it, then watch which messages stop.</p>
+</div>
+</div>
+<figure style="margin-top:8px">
+<div class="sheet graph" id="graph">
+<svg aria-hidden="true"></svg>
+<button class="pill" type="button" data-id="camera_driver" aria-pressed="false">camera_driver</button>
+<button class="pill" type="button" data-id="box_detector" aria-pressed="false">box_detector</button>
+<button class="pill" type="button" data-id="motion_planner" aria-pressed="false">motion_planner</button>
+<button class="pill" type="button" data-id="arm_driver" aria-pressed="false">arm_driver</button>
+<button class="pill" type="button" data-id="lidar_driver" aria-pressed="false">lidar_driver</button>
+<button class="pill" type="button" data-id="navigation" aria-pressed="false">navigation</button>
+<button class="pill" type="button" data-id="wheel_controller" aria-pressed="false">wheel_controller</button>
+</div>
+<div class="gbar"><p class="gstat" id="gstat" aria-live="polite">All seven nodes are running. Click any node to crash it.</p><button class="btn" id="greset" type="button">Restart all nodes</button></div>
+<figcaption class="cap">Dashed boxes are packages. The yellow names on the arrows are the channels the messages travel on; the book calls them topics and covers them in Chapters 3 and 5.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="tools">
+<style>
+.tl{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.tl li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.tl svg{width:34px;height:34px}
+.duo{display:grid;gap:16px;margin-top:24px}
+@media(min-width:760px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ph{font-weight:600;margin:0 0 8px}
+svg .rain{fill:none;stroke:rgba(230,238,255,.5);stroke-width:1.2;vector-effect:non-scaling-stroke}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Pillar 2: tools that speed you up</h2>
+<p>ROS ships with tools for every stage of the work. The chapter's favorite example is the bag: your robot has to cope with rain, but rain doesn't come on demand and the robot isn't always free. Record one rainy run, then replay it at your desk as often as you like while you develop.</p>
+</div>
+<ul class="tl">
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><rect class="ln" x="3" y="6" width="28" height="22" rx="2"/><path class="ln" d="M8,13L12,16.5L8,20M15,21H22"/></svg><span>Command-line tools that build your code and show the messages flowing between nodes</span></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><path class="ln" d="M5,5V29H30"/><path class="ln" d="M7,24L13,15L18,20L23,10L29,14"/></svg><span>Logging, and live plots of any value a node publishes</span></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><path class="ln" d="M17,4L29,10V24L17,30L5,24V10ZM5,10L17,16L29,10M17,16V30"/></svg><span>3D views of what the robot senses and does (RViz)</span></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><circle class="ln" cx="13" cy="10" r="5"/><path class="ln" d="M3,29H31M13,17V25M10,22L13,25L16,22M22,29L29,20"/></svg><span>Gazebo, a simulator with real physics, for testing before the real robot</span></li>
+<li><svg viewBox="0 0 34 34" aria-hidden="true"><ellipse class="ln" cx="17" cy="8" rx="11" ry="3.5"/><path class="ln" d="M6,8V26A11,3.5 0 0 0 28,26V8M6,17A11,3.5 0 0 0 28,17"/></svg><span>Bags: recordings of message streams that you can replay later</span></li>
+</ul>
+</div>
+<figure>
+<div class="duo">
+<div><p class="ph">Rainy test day: record a bag</p><div class="sheet"><svg id="rainfig" viewBox="0 0 520 300" role="img" aria-label="The mobile robot drives in the rain; its laser scanner picks up raindrops, and the messages stream into a bag file that is recording."></svg></div></div>
+<div><p class="ph">Any day after: replay it at your desk</p><div class="sheet"><svg id="replayfig" viewBox="0 0 520 300" role="img" aria-label="On a sunny day the bag file replays the same messages into the navigation node running on a laptop, which shows the scan with the rain in it."></svg></div></div>
+</div>
+<figcaption class="cap">The bag stores the exact messages from the rainy run, raindrop echoes included, so your navigation code sees the same rain every time you replay it.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="plugins">
+<style>
+.eff{margin-top:24px;display:grid;gap:10px;max-width:920px}
+.er{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 8.5em;gap:6px 14px;align-items:center}
+.eb{height:16px;border:1px solid var(--faint);border-radius:3px;overflow:hidden}
+.eb i{display:block;height:100%;background:var(--acc)}
+.eb.hb2 i{background:repeating-linear-gradient(135deg,rgba(230,238,255,.55) 0 2px,transparent 2px 9px)}
+.er em{font-style:normal;color:var(--mute);white-space:nowrap}
+@media(max-width:640px){.er{grid-template-columns:minmax(0,1fr) auto}.er span{grid-column:1/-1}}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Pillar 3: capabilities you plug in</h2>
+<p>This is where ROS saves the most time. The chapter names two jobs that would take months to write well: driving a mobile robot on its own through a space where people move, and planning smooth motion across all six joints of an arm. Ready-made plugins and stacks already do both.</p>
+</div>
+<div>
+<p>You install them and configure them for your robot. That is still real work, but it takes days or weeks instead of months or years, and your next project goes faster again. Your job as a ROS developer becomes gluing these components together and writing the ones that don't exist yet.</p>
+</div>
+</div>
+<div class="duo">
+<figure><div class="sheet"><svg id="navfig" viewBox="0 -30 520 380" role="img" aria-label="Top view of a warehouse aisle. The mobile robot follows a straight plan from the conveyor to the drop-off, a person steps into the aisle, and the navigation stack replans a path around them."></svg></div><figcaption class="cap">Navigation stack, top view (Nav2 is the usual one). Dashed: the first plan. Yellow: the new plan, computed the moment a person steps into the aisle.</figcaption></figure>
+<figure><div class="sheet"><svg id="armfig" viewBox="0 0 520 380" role="img" aria-label="Side view of the arm moving a box from a table to a shelf, lifting it over a post. Below, the shoulder and elbow angles change along smooth curves."></svg></div><figcaption class="cap">Motion planning, side view (MoveIt 2 is the usual one). The box clears the post, and the joint angles below change smoothly. Three of the six joints show in this view.</figcaption></figure>
+</div>
+<div class="eff" role="img" aria-label="Writing navigation and motion planning yourself takes months to years; installing and configuring existing stacks takes days to weeks.">
+<div class="er"><span>Write navigation and motion planning yourself</span><div class="eb hb2"><i style="width:100%"></i></div><em>months to years</em></div>
+<div class="er"><span>Install and configure existing stacks</span><div class="eb"><i style="width:9%"></i></div><em>days to weeks</em></div>
+<p class="cap" style="margin:0">Bar lengths are illustrative.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="community">
+<div class="wrap two">
+<div>
+<h2>Pillar 4: an open community</h2>
+<p>All of ROS, and the code of its plugins, is open source and lives on GitHub. The license is permissive: the author notes that you can ship ROS in a commercial product without publishing your own code, while making clear that this isn't legal advice.</p>
+<p>When you're stuck, ask on <a href="https://robotics.stackexchange.com/">Robotics Stack Exchange</a> (robotics.stackexchange.com), the Stack Overflow of robotics. To follow news, jobs and community projects, read <a href="https://discourse.ros.org/">ROS Discourse</a> (discourse.ros.org).</p>
+</div>
+<figure>
+<div class="sheet"><svg id="commfig" viewBox="0 0 640 300" role="img" aria-label="A loop: you install packages from GitHub into your robot, ask and learn on the forums, publish your own package, and others reuse it."></svg></div>
+<figcaption class="cap">The same loop that ends reinvention: take what exists, learn from others, give your work back.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="when">
+<style>
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,264px),1fr));margin-top:14px}
+.card{display:flex;flex-direction:column;gap:10px;padding:16px;border:1.5px solid var(--faint);border-radius:6px;background:var(--deep)}
+.card p{margin:0}
+.card .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.card .ch .btn{flex:1 1 7em}
+.card .btn.chosen{opacity:1;border-color:var(--acc);background:rgba(255,210,63,.14)}
+.card.ok{border-color:var(--acc)}.card.no{border-color:var(--bad)}
+.ver{font-size:15px;color:var(--mute)}.ver b{color:var(--ink)}
+.tagx{font-size:13px;color:var(--acc)}
+.score{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px}
+.score p{margin:0;font-weight:600}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>When ROS is worth it</h2>
+<p>Reduce any robot to three kinds of parts. <b>Sensors</b> read the world, like a camera or a laser scanner. <b>Actuators</b> create motion, like a wheel motor. A <b>controller</b> sits between them and turns readings into commands; it is the robot's brain.</p>
+<p>With a few sensors and actuators, a script or a microcontroller board does the job, and ROS would be like using a full web framework for one static page. ROS pays off as sensors, machines and developers multiply, or when a big part of the job already exists as a plugin. With experience it is fast: the author reckons a senior ROS developer can get a working arm or a navigating mobile robot running in under a week, if the hardware already has ROS drivers.</p>
+</div>
+<figure>
+<div class="sheet"><svg id="loopfig" viewBox="0 0 640 260" role="img" aria-label="The robot loop: a sensor sends readings to a controller, the controller sends commands to an actuator, the robot moves, and the sensor reads the changed world."></svg></div>
+<figcaption class="cap">The mobile robot as that loop: laser scanner, navigation, wheel motors.</figcaption>
+</figure>
+</div>
+<h3>Sort the chapter's examples</h3>
+<div class="cards" id="cards"></div>
+<div class="score"><p id="score" aria-live="polite">Sorted 0 of 8.</p><button class="btn" id="creset" type="button">Start over</button></div>
+</div>
+</section>
+
+<section class="band" id="versions">
+<style>
+.tl2{padding:18px clamp(12px,2.5vw,24px) 22px;margin-top:22px}
+.yrs{position:relative;height:18px;margin-left:88px;font-size:13px;color:var(--mute)}
+.yrs span{position:absolute;transform:translateX(-50%)}.yrs span:first-child{transform:none}
+.lane{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
+.lane b{font:700 20px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.trk{position:relative;height:30px;border-bottom:1px solid var(--faint)}
+.trk i{position:absolute;top:50%;transform-origin:left;animation:grow 1.4s ease-out both}
+.r1{height:10px;margin-top:-5px;background:var(--line);border-radius:5px 0 0 5px}
+.r1x{height:0;border-top:2px dashed var(--line);margin-top:-1px;opacity:.7}
+.r2a{height:0;border-top:2px dashed var(--acc);margin-top:-1px}
+.r2b{height:6px;margin-top:-3px;background:var(--acc)}
+.r2c{height:14px;margin-top:-7px;background:var(--acc);border-radius:0 7px 7px 0}
+.trk s{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.trk s.y{border-color:var(--acc)}
+@keyframes grow{from{transform:scaleX(0)}}
+.ms{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:8px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.ms li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px}
+.ms b{font-weight:600;white-space:nowrap}
+.ms .new b::after{content:" *";color:var(--acc)}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>ROS 1 versus ROS 2</h2>
+<p>ROS 1 appeared in 2007 and spread quickly through research and teaching. It lacked what industry needed, such as real-time support and safety, and fixing that would have broken every existing project. So in 2014 the developers announced a rewrite from scratch: ROS 2.</p>
+<p>The first ROS 2 release came in December 2017, but it took years to catch up on features and plugins. The author counts 2022, with the stable long-term Humble release, as the point where ROS 2 became the better choice, and 2023 saw the biggest move from ROS 1 to ROS 2.</p>
+</div>
+<div>
+<h3 style="margin-top:0">Is ROS 1 dead?</h3>
+<p>Officially, yes. In practice, companies keep robots on the market with the ROS 1 version they shipped, the way banks still hire COBOL programmers, so the switch takes years. If you meet a ROS 1 project at work, your ROS 2 knowledge carries over, because the core ideas are the same.</p>
+</div>
+</div>
+<div class="sheet tl2" role="img" aria-label="Timeline 2007 to 2026. ROS 1 runs from 2007 to May 2025, then continues only as legacy. ROS 2 is announced in 2014, first released in December 2017, and grows stronger from 2022.">
+<div class="yrs" aria-hidden="true"><span style="left:0">2007</span><span style="left:15%">2010</span><span style="left:40%">2015</span><span style="left:65%">2020</span><span style="left:90%">2025</span></div>
+<div class="lane"><b>ROS 1</b><div class="trk"><i class="r1" style="left:0;width:92%"></i><i class="r1x" style="left:92%;width:8%"></i><s style="left:0"></s><s style="left:92%"></s></div></div>
+<div class="lane"><b>ROS 2</b><div class="trk"><i class="r2a" style="left:35%;width:19.8%"></i><i class="r2b" style="left:54.8%;width:22.2%"></i><i class="r2c" style="left:77%;width:22.7%"></i><s class="y" style="left:35%"></s><s class="y" style="left:54.8%"></s><s class="y" style="left:77%"></s><s class="y" style="left:82.5%"></s><s class="y" style="left:87%"></s><s class="y" style="left:97%"></s></div></div>
+</div>
+<ol class="ms">
+<li><b>2007</b><span>ROS, now called ROS 1, is first developed.</span></li>
+<li><b>2014</b><span>ROS 2 is announced as a rewrite for industrial use.</span></li>
+<li><b>Dec 2017</b><span>First ROS 2 release; the two versions coexist.</span></li>
+<li><b>2022</b><span>Humble, a stable long-term release: the author's turning point.</span></li>
+<li><b>2023</b><span>The biggest migration year from ROS 1 to ROS 2.</span></li>
+<li><b>2024</b><span>Jazzy, the release this book uses, on Ubuntu 24.04.</span></li>
+<li class="new"><b>31 May 2025</b><span>ROS 1 support ends. The book announced the month; this is the exact date.</span></li>
+<li class="new"><b>May 2026</b><span>Lyrical Luth, the newest long-term release, supported until 2031.</span></li>
+</ol>
+<p class="cap">* Added after the book was written.</p>
+</div>
+</section>
+
+<section class="band" id="start">
+<style>
+.pre{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));margin-top:8px}
+.pre>div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 12px;padding:14px;border:1.5px solid var(--faint);border-radius:6px;align-content:start}
+.pre i{grid-row:span 2;width:44px;height:44px;border:1.5px solid var(--line);border-radius:8px;display:grid;place-items:center;font:500 14px var(--mono);font-style:normal}
+.pre b{font-weight:600}.pre span{color:var(--mute);font-size:15px}
+.route{display:grid;gap:16px;margin-top:26px}
+@media(min-width:760px){.route{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.part{padding:16px 18px}
+.part h3{margin:0;font-size:21px}
+.part ol{list-style:none;margin:12px 0 0;padding:0;position:relative}
+.part ol::before{content:"";position:absolute;left:15px;top:20px;bottom:20px;border-left:2px solid var(--line)}
+.part li{position:relative;display:flex;align-items:center;gap:12px;min-height:44px}
+.part li b{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:var(--deep);display:grid;place-items:center;font:600 14px Barlow,sans-serif;z-index:1}
+.part li.here b{background:var(--acc);border-color:var(--acc);color:#0b2a63;animation:ping 2.2s ease-out infinite}
+.part li.here em{font-style:normal;font-size:13px;font-weight:600;color:#0b2a63;background:var(--acc);padding:2px 8px;border-radius:999px;white-space:nowrap}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(255,210,63,.65)}70%,100%{box-shadow:0 0 0 12px rgba(255,210,63,0)}}
+</style>
+<div class="wrap">
+<h2>Before you start, and how to read the book</h2>
+<div class="pre">
+<div><i aria-hidden="true">&gt;_</i><b>Linux command line: required</b><span>Many ROS 2 tools run in a terminal, so know the basics: opening one, moving between folders, running commands.</span></div>
+<div><i aria-hidden="true">py</i><b>Python: required</b><span>The book explains everything in Python. Know the basics; object-oriented programming helps, since ROS 2 uses classes everywhere.</span></div>
+<div><i aria-hidden="true">C++</i><b>C++: optional</b><span>Every example also comes in C++, if you want to follow that side too.</span></div>
+<div><i aria-hidden="true">PC</i><b>A computer with Ubuntu 24.04</b><span>If it runs a browser with a few tabs smoothly, it's enough to start. All the software is free and open source.</span></div>
+</div>
+<p class="cap" style="margin-top:12px">Learning ROS, Linux and Python all at once is overwhelming. If you can't yet write a Python function or move around in a terminal, the author suggests learning those basics first.</p>
+<div class="route">
+<div class="part sheet"><h3>Part 1: Getting started with ROS 2</h3><ol>
+<li class="here"><b>1</b><span>What is ROS 2?</span><em>You are here</em></li>
+<li><b>2</b><span>Installing and setting up</span></li>
+<li><b>3</b><span>Core concepts, hands-on</span></li>
+</ol></div>
+<div class="part sheet"><h3>Part 2: Developing in Python and C++</h3><ol>
+<li><b>4</b><span>Writing and building a node</span></li>
+<li><b>5</b><span>Topics</span></li>
+<li><b>6</b><span>Services</span></li>
+<li><b>7</b><span>Actions</span></li>
+<li><b>8</b><span>Parameters</span></li>
+<li><b>9</b><span>Launch files</span></li>
+</ol></div>
+<div class="part sheet"><h3>Part 3: Creating and simulating a custom robot</h3><ol>
+<li><b>10</b><span>TFs with RViz</span></li>
+<li><b>11</b><span>A URDF for a robot</span></li>
+<li><b>12</b><span>Publishing TFs, packaging the URDF</span></li>
+<li><b>13</b><span>Simulating the robot in Gazebo</span></li>
+<li><b>14</b><span>Going further</span></li>
+</ol></div>
+</div>
+<p style="margin-top:18px">Read the chapters in order the first time, since each builds on the ones before. Then come back freely: concepts often click only after you've used them alongside newer ones. All the code is on the book's <a href="https://github.com/PacktPublishing/ROS-2-from-Scratch">GitHub repository</a> (github.com/PacktPublishing/ROS-2-from-Scratch).</p>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Chapter 2 installs Ubuntu 24.04 and ROS 2, so you can run your first nodes.</p>
+<p class="cap">The text paraphrases Chapter 1 of <i>ROS 2 from Scratch</i> (Packt, 2024). The drawings and the warehouse cell are an original illustration.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const sm=u=>u*u*(3-2*u);
+const mj=u=>u*u*u*(10-15*u+6*u*u);
+const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+
+/* drawing helpers, all in the SVG's own units */
+function cap(x1,y1,x2,y2,r){const a=Math.atan2(y2-y1,x2-x1),nx=-Math.sin(a)*r,ny=Math.cos(a)*r;return`M${f(x1+nx)},${f(y1+ny)}L${f(x2+nx)},${f(y2+ny)}A${f(r)},${f(r)} 0 0 0 ${f(x2-nx)},${f(y2-ny)}L${f(x1-nx)},${f(y1-ny)}A${f(r)},${f(r)} 0 0 0 ${f(x1+nx)},${f(y1+ny)}Z`}
+function ik(S,W,a,b){const dx=W[0]-S[0],dy=W[1]-S[1],d=clamp(Math.hypot(dx,dy),Math.abs(a-b)+.01,a+b-.01),ph=Math.atan2(dy,dx),al=Math.acos(clamp((a*a+d*d-b*b)/(2*a*d),-1,1));return[S[0]+a*Math.cos(ph-al),S[1]+a*Math.sin(ph-al)]}
+function arm(S,rho,y,c,sp,k){const L1=170*k,L2=150*k,Wl=[S[0]+rho,y],El=ik(S,Wl,L1,L2),X=x=>S[0]+(x-S[0])*c,E=[X(El[0]),El[1]],W=[X(Wl[0]),Wl[1]],P=[W[0],W[1]+24*k];
+let s=`<path class="pt" d="${cap(S[0],S[1],E[0],E[1],16*k)}"/><path class="pt" d="${cap(E[0],E[1],W[0],W[1],13*k)}"/><path class="pt" d="${cap(W[0],W[1],P[0],P[1],9*k)}"/><rect class="pt" x="${f(P[0]-36*k)}" y="${f(P[1]-5*k)}" width="${f(72*k)}" height="${f(10*k)}" rx="${f(3*k)}"/>`;
+for(const q of[-1,1])s+=`<rect class="pt" x="${f(P[0]+q*sp*k-4*k)}" y="${f(P[1]+5*k)}" width="${f(8*k)}" height="${f(34*k)}" rx="${f(2*k)}"/>`;
+for(const[p,r1,r2]of[[S,20,6],[E,15,5],[W,11,4]])s+=`<circle class="pt" cx="${f(p[0])}" cy="${f(p[1])}" r="${f(r1*k)}"/><circle class="ln" cx="${f(p[0])}" cy="${f(p[1])}" r="${f(r2*k)}"/>`;
+return{s,E,W,P}}
+function box(x,y,k,op=1){if(op<=0)return'';const w=56*k,h=46*k;return`<g opacity="${f(op*100)/100}"><rect class="pt" x="${f(x-w/2)}" y="${f(y-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(3*k)}"/><path class="ln" d="M${f(x-w/2)},${f(y-h/6)}H${f(x+w/2)}M${f(x)},${f(y-h/2)}V${f(y-h/6)}"/></g>`}
+function amr(x,g,k,rot){const K=v=>f(v*k);let s=`<rect class="pt" x="${f(x-100*k)}" y="${f(g-90*k)}" width="${K(200)}" height="${K(56)}" rx="${K(10)}"/><rect class="pt" x="${f(x-90*k)}" y="${f(g-98*k)}" width="${K(180)}" height="${K(8)}" rx="${K(2)}"/><line class="fa" x1="${f(x-88*k)}" y1="${f(g-70*k)}" x2="${f(x+80*k)}" y2="${f(g-70*k)}"/><rect class="ln" x="${f(x+93*k)}" y="${f(g-74*k)}" width="${K(9)}" height="${K(18)}" rx="${K(2)}"/><circle class="ln" cx="${f(x-80*k)}" cy="${f(g-80*k)}" r="${K(4)}"/>`;
+for(const wx of[-60,60]){const cx=x+wx*k,cy=g-26*k;s+=`<circle class="pt" cx="${f(cx)}" cy="${f(cy)}" r="${K(26)}"/><g transform="rotate(${f(rot)} ${f(cx)} ${f(cy)})">`;for(const a of[0,60,120]){const c=Math.cos(a/D)*20*k,n=Math.sin(a/D)*20*k;s+=`<line class="ln" x1="${f(cx-c)}" y1="${f(cy-n)}" x2="${f(cx+c)}" y2="${f(cy+n)}"/>`}s+=`</g><circle class="pt" cx="${f(cx)}" cy="${f(cy)}" r="${K(6)}"/>`}
+return s}
+function drum(cx,cy){return`<path class="pt" d="M${cx-30},${cy-32}V${cy+32}A30,8 0 0 0 ${cx+30},${cy+32}V${cy-32}"/><ellipse class="pt" cx="${cx}" cy="${cy-32}" rx="30" ry="8"/><path class="fa" d="M${cx-30},${cy-8}A30,8 0 0 0 ${cx+30},${cy-8}M${cx-30},${cy+14}A30,8 0 0 0 ${cx+30},${cy+14}"/>`}
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+function dots(x1,y1,x2,y2,n,u0,r){let s='';for(let i=0;i<n;i++){const u=(u0+i/n)%1;s+=`<circle class="pk" cx="${f(lerp(x1,x2,u))}" cy="${f(lerp(y1,y2,u))}" r="${r}"/>`}return s}
+function rnd(seed){let q=(seed*9301+49297)%2147483647||1;return()=>(q=q*16807%2147483647)/2147483647}
+
+/* hero: the warehouse cell */
+const H={el:$('#hero'),vis:true,still:5.2,show:true,P:[],fs:16};
+const HN={cam:['camera_driver',180,45],plan:['motion_planner',480,45],armd:['arm_driver',780,45],lid:['lidar_driver',480,112],nav:['navigation',780,112],whl:['wheel_controller',1040,112]};
+const HE=[['cam','plan',[1.4,3.2]],['plan','armd',[2.2,8.6]],['lid','nav',[0,12]],['nav','whl',[0,12]],['plan','nav',null,[6.8,7.6]]];
+function hpose(t){const O=42,C=32,R={p:Math.PI,r:80,y:270},U1={p:Math.PI,r:170,y:255},PK={p:Math.PI,r:170,y:325},U2={p:0,r:240,y:300},PL={p:0,r:240,y:367};
+const mx=(A,B,u,b=0)=>({p:lerp(A.p,B.p,u),r:lerp(A.r,B.r,u),y:lerp(A.y,B.y,u)-b*Math.sin(Math.PI*u)});
+if(t<2.2)return{...R,sp:O};if(t<3)return{...mx(R,U1,sm(seg(t,2.2,3))),sp:O};if(t<3.6)return{...mx(U1,PK,sm(seg(t,3,3.6))),sp:O};if(t<3.9)return{...PK,sp:lerp(O,C,seg(t,3.6,3.9))};if(t<4.5)return{...mx(PK,U1,sm(seg(t,3.9,4.5))),sp:C};if(t<5.9)return{...mx(U1,U2,mj(seg(t,4.5,5.9)),45),sp:C};if(t<6.5)return{...mx(U2,PL,sm(seg(t,5.9,6.5))),sp:C};if(t<6.8)return{...PL,sp:lerp(C,O,seg(t,6.5,6.8))};if(t<7.4)return{...mx(PL,U2,sm(seg(t,6.8,7.4))),sp:O};if(t<8.6)return{...mx(U2,R,mj(seg(t,7.4,8.6)),40),sp:O};return{...R,sp:O}}
+H.draw=function(){
+const el=this.el,W=el.clientWidth||900;this.wide=this.show&&W>=600;
+const vy=this.wide?0:150,vh=this.wide?600:450;el.setAttribute('viewBox',`0 ${vy} 1200 ${vh}`);el.style.aspectRatio=`1200 / ${vh}`;
+const fs=this.fs=clamp(13.5*1200/W,16,27);let s='';this.P=[];
+if(this.wide){
+s+=`<rect x="0" y="0" width="1200" height="150" fill="rgba(230,238,255,.05)"/><line class="dash" x1="0" y1="150" x2="1200" y2="150"/><text class="lab" x="14" y="${f(112+fs*.3)}" font-size="${f(fs*.85)}">software</text>`;
+const B={};for(const k in HN){const[n,x,y]=HN[k];B[k]={n,x,y,hw:(n.length*.6*fs+fs*1.4)/2,hh:fs*.875}}
+for(const[a,b,on,ev]of HE){const[x1,y1,x2,y2]=clip(B[a],B[b],3);this.P.push({x1,y1,x2,y2,len:Math.hypot(x2-x1,y2-y1),on,ev});s+=`<line class="pipe" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/><path class="ahd" d="${ahd(x1,y1,x2,y2,fs*.6)}"/>`}
+for(const k in B){const q=B[k];s+=`<rect class="pt" x="${f(q.x-q.hw)}" y="${f(q.y-q.hh)}" width="${f(q.hw*2)}" height="${f(q.hh*2)}" rx="${f(q.hh)}"/><text class="tg" x="${q.x}" y="${q.y}" font-size="${f(fs)}">${q.n}</text>`}
+}
+s+=`<text class="lab" x="14" y="${f(190+fs*.3)}" font-size="${f(fs*.85)}">hardware</text><line class="ln" x1="0" y1="540" x2="1200" y2="540"/>`;
+for(let x=14;x<1200;x+=22)s+=`<line class="fa" x1="${x}" y1="541" x2="${x-12}" y2="553"/>`;
+s+=`<line class="ln" x1="300" y1="170" x2="520" y2="170"/>`;for(let x=304;x<516;x+=16)s+=`<line class="fa" x1="${x}" y1="169" x2="${x+10}" y2="159"/>`;
+s+=`<path id="h-frf" d="M400,238L330,400H470Z" fill="#ffd23f" opacity="0"/><path id="h-fr" class="dash" d="M400,238L330,400M400,238L470,400"/><line class="ln" x1="400" y1="170" x2="400" y2="200"/><rect class="pt" x="378" y="200" width="44" height="26" rx="4"/><circle class="pt" cx="400" cy="232" r="6"/>`;
+for(const x of[100,270,450])s+=`<line class="ln" x1="${x}" y1="428" x2="${x}" y2="534"/><rect class="pt" x="${x-14}" y="534" width="28" height="6"/>`;
+s+=`<line class="fa" x1="100" y1="476" x2="450" y2="476"/><rect class="pt" x="60" y="400" width="420" height="28" rx="14"/><path class="ln" d="M466,400V386"/>`;
+for(let i=0;i<11;i++){const cx=80+i*36;s+=`<circle class="ln" cx="${cx}" cy="414" r="9"/><line class="ln spk" x1="${cx-6}" y1="414" x2="${cx+6}" y2="414"/>`}
+s+=`<rect class="pt" x="565" y="450" width="70" height="90"/><rect class="pt" x="548" y="432" width="104" height="18" rx="3"/><line class="fa" x1="575" y1="476" x2="625" y2="476"/>`;
+s+=`<path class="ln" d="M1105,280V540M1190,280V540M1099,342H1196M1099,442H1196"/>`+box(1148,319,1);
+s+=`<path class="ln" d="M840,558V576M990,558V576M848,567H982"/><path class="ahd" d="${ahd(900,567,846,567,12)}"/><path class="ahd" d="${ahd(930,567,984,567,12)}"/><text class="lab" x="915" y="596" font-size="${f(fs*.8)}" text-anchor="middle">to the rack</text>`;
+el.innerHTML=s+'<g class="h-amr"></g><g class="h-box"></g><g class="h-arm"></g><g class="h-pk"></g>';
+this.r={amr:el.querySelector('.h-amr'),box:el.querySelector('.h-box'),arm:el.querySelector('.h-arm'),pk:el.querySelector('.h-pk'),sp:[...el.querySelectorAll('.spk')],fr:el.querySelector('#h-fr'),frf:el.querySelector('#h-frf')};
+};
+H.tick=function(T){const r=this.r;if(!r)return;const t=T%12;
+let ax=840;if(t>=7.6&&t<9.4)ax=lerp(840,990,sm(seg(t,7.6,9.4)));else if(t>=9.4&&t<10.1)ax=990;else if(t>=10.1&&t<11.8)ax=lerp(990,840,sm(seg(t,10.1,11.8)));
+let sc='';for(let i=0;i<3;i++){const u=(T*.9+i/3)%1,rr=10+40*u,c=Math.cos(.61)*rr,n=Math.sin(.61)*rr;sc+=`<path class="ln" opacity="${f((1-u)*100)/100}" d="M${f(ax+104+c)},${f(475-n)}A${f(rr)},${f(rr)} 0 0 1 ${f(ax+104+c)},${f(475+n)}"/>`}
+r.amr.innerHTML=amr(ax,540,1,(ax-840)/26*D)+sc;
+const p=hpose(t),A=arm([600,410],p.r,p.y,Math.cos(p.p),p.sp,1);r.arm.innerHTML=A.s;
+let bx=430,by=377,op=1;
+if(t<3)bx=lerp(200,430,1-(1-seg(t,0,3))**2);else if(t<3.9)bx=430;else if(t<6.8){bx=A.P[0];by=A.P[1]+28}else if(t<7.6){bx=840;by=419}else if(t<9.4){bx=ax;by=419}else if(t<10){bx=lerp(990,1148,sm(seg(t,9.4,10)));by=419}else{bx=1148;by=419;op=1-seg(t,11,11.8)}
+let bs=box(bx,by,1,op);if(t>=9)bs+=box(lerp(95,200,seg(t,9,12)),377,1,seg(t,9,9.6));r.box.innerHTML=bs;
+const bp=t<3?230*(1-(1-seg(t,0,3))**2):t<9?230:230+105*seg(t,9,12),ang=f(bp/8.886*D);
+r.sp.forEach((l,i)=>l.setAttribute('transform',`rotate(${ang} ${80+i*36} 414)`));
+const fl=t>=2&&t<2.8;r.fr.setAttribute('class',fl?'flash':'dash');r.frf.setAttribute('opacity',fl?.12:0);
+let k='';if(this.wide){const pr=f(this.fs*.32);for(const q of this.P){if(q.ev){const u=seg(t,q.ev[0],q.ev[1]);if(u>0&&u<1)k+=`<circle class="pk" cx="${f(lerp(q.x1,q.x2,u))}" cy="${f(lerp(q.y1,q.y2,u))}" r="${f(this.fs*.42)}"/>`;continue}if(t<q.on[0]||t>q.on[1])continue;k+=dots(q.x1,q.y1,q.x2,q.y2,Math.max(1,Math.round(q.len/120)),T*140/q.len,pr)}}
+r.pk.innerHTML=k};
+
+/* pillar 1: node graph you can crash */
+const G={el:$('#graph'),vis:false,still:1.3,down:new Set(),E:[]};
+const GN=[['camera_driver','perception',[12,24],[27,10]],['box_detector','perception',[37,24],[27,32]],['motion_planner','arm_control',[62,24],[27,56]],['arm_driver','arm_control',[86,24],[27,78]],['lidar_driver','mobile_base',[12,76],[73,22]],['navigation','mobile_base',[52,76],[73,56]],['wheel_controller','mobile_base',[85,76],[73,88]]];
+const GE=[['camera_driver','box_detector','/image'],['box_detector','motion_planner','/boxes'],['motion_planner','arm_driver','/joints'],['lidar_driver','navigation','/scan'],['navigation','wheel_controller','/cmd_vel'],['motion_planner','navigation','/box_loaded']];
+const ORDER=['camera_driver','lidar_driver','box_detector','motion_planner','arm_driver','navigation','wheel_controller'];
+function gState(){const st={};for(const id of ORDER){if(G.down.has(id)){st[id]='down';continue}const ins=GE.filter(e=>e[1]===id);st[id]=!ins.length||ins.some(e=>st[e[0]]==='up')?'up':'idle'}return st}
+G.draw=function(){
+const el=this.el,svg=el.querySelector('svg'),Wd=el.clientWidth,nr=Wd<640,Hh=nr?560:380;if(el.style.height!==Hh+'px')el.style.height=Hh+'px';el.classList.toggle('narrow',nr);
+const pills=[...el.querySelectorAll('.pill')];for(const p of pills){const n=GN.find(x=>x[0]===p.dataset.id),q=nr?n[3]:n[2];p.style.left=q[0]+'%';p.style.top=q[1]+'%'}
+const er=el.getBoundingClientRect(),B={};for(const p of pills){const b=p.getBoundingClientRect();B[p.dataset.id]={x:b.left-er.left-el.clientLeft+b.width/2,y:b.top-er.top-el.clientTop+b.height/2,hw:b.width/2,hh:b.height/2}}
+svg.setAttribute('viewBox',`0 0 ${Wd} ${el.clientHeight}`);
+const st=gState();let s='';
+for(const pk of['perception','arm_control','mobile_base']){const ms=GN.filter(n=>n[1]===pk).map(n=>B[n[0]]),x0=Math.min(...ms.map(m=>m.x-m.hw))-12,x1=Math.max(...ms.map(m=>m.x+m.hw))+12,y0=Math.min(...ms.map(m=>m.y-m.hh))-28,y1=Math.max(...ms.map(m=>m.y+m.hh))+12;s+=`<rect class="dash" x="${f(x0)}" y="${f(y0)}" width="${f(x1-x0)}" height="${f(y1-y0)}" rx="8"/><text class="glab" x="${f(x0+10)}" y="${f(y0+18)}">${pk}</text>`}
+this.E=[];
+for(const[a,b,tp]of GE){const[x1,y1,x2,y2]=clip(B[a],B[b],4),live=st[a]==='up',dc=live?'':' dead';this.E.push({x1,y1,x2,y2,len:Math.hypot(x2-x1,y2-y1),live,ev:tp==='/box_loaded'});s+=`<line class="pipe${dc}" x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/><path class="ahd${dc}" d="${ahd(x1,y1,x2,y2,8)}"/>`;if(!nr){const mx=(x1+x2)/2,my=(y1+y2)/2,h=Math.abs(x2-x1)>Math.abs(y2-y1),fit=Math.abs(x2-x1)>=tp.length*7.4+12;s+=`<text class="tlab" x="${f(h?mx:mx+9)}" y="${f(h?(fit?my-9:my+50):my+4)}" text-anchor="${h?'middle':'start'}">${tp}</text>`}}
+svg.innerHTML=s+'<g class="gpk"></g>';this.pk=svg.querySelector('.gpk');
+for(const p of pills){const v=st[p.dataset.id];p.classList.toggle('down',v==='down');p.classList.toggle('idle',v==='idle');p.setAttribute('aria-pressed',String(v==='down'))}
+};
+G.tick=function(T){if(!this.pk)return;let k='';for(const e of this.E){if(!e.live)continue;if(e.ev){const u=seg(T%4,0,1.4);if(u>0&&u<1)k+=`<circle class="pk" cx="${f(lerp(e.x1,e.x2,u))}" cy="${f(lerp(e.y1,e.y2,u))}" r="5"/>`;continue}k+=dots(e.x1,e.y1,e.x2,e.y2,Math.max(1,Math.round(e.len/70)),T*80/e.len,4)}this.pk.innerHTML=k};
+function names(a){const c=a.map(x=>`<code>${x}</code>`);return c.length<2?c.join(''):c.slice(0,-1).join(', ')+' and '+c[c.length-1]}
+function gUpdate(){paint(G);const st=gState(),dn=ORDER.filter(i=>st[i]==='down'),id=ORDER.filter(i=>st[i]==='idle'),up=ORDER.filter(i=>st[i]==='up');let m;
+if(!dn.length)m='All seven nodes are running. Click any node to crash it.';
+else{m=`${names(dn)} crashed. `;if(id.length)m+=`${names(id)} ${id.length>1?'keep':'keeps'} running but ${id.length>1?'get':'gets'} no new messages. `;m+=up.length?`${names(up)} ${up.length>1?'carry':'carries'} on${st.wheel_controller==='up'?', so the robot can still drive':''}.`:'Nothing else is left working.'}
+$('#gstat').innerHTML=m}
+G.el.addEventListener('click',e=>{const p=e.target.closest('.pill');if(!p)return;const id=p.dataset.id;if(G.down.has(id))G.down.delete(id);else G.down.add(id);gUpdate()});
+$('#greset').addEventListener('click',()=>{G.down.clear();gUpdate()});
+
+/* pillar 2: record in the rain, replay in the sun */
+const DROPS=(()=>{const r=rnd(7);return Array.from({length:44},()=>[r()*600-40,r()*330,8+r()*10])})();
+const RN={el:$('#rainfig'),vis:false,still:2};
+RN.draw=function(){const el=this.el,W=el.clientWidth||400,fs=clamp(13*520/W,13,24);let s=`<line class="ln" x1="0" y1="250" x2="520" y2="250"/>`;for(let x=10;x<520;x+=20)s+=`<line class="fa" x1="${x}" y1="251" x2="${x-10}" y2="261"/>`;
+s+=`<ellipse class="dash" cx="120" cy="257" rx="40" ry="4"/><ellipse class="dash" cx="330" cy="257" rx="28" ry="3"/>`+drum(450,100)+`<text class="lab" x="450" y="${f(104+fs*.35)}" font-size="${f(fs)}" text-anchor="middle">bag</text><circle class="rec" cx="414" cy="38" r="6" fill="var(--bad)"/><text class="lab" x="426" y="${f(38+fs*.35)}" font-size="${f(fs)}">REC</text>`;
+el.innerHTML=s+'<g class="dyn"></g>';this.d=el.querySelector('.dyn');this.rec=el.querySelector('.rec')};
+RN.tick=function(T){if(!this.d)return;const g=250,k=.55,x=200+80*Math.sin(T*.5);let p='';for(const[x0,y0,l]of DROPS){const y=(y0+T*230)%330-20;p+=`M${f(x0-y*.18)},${f(y)}l${f(-l*.18)},${f(l)}`}
+let s=`<path class="rain" d="${p}"/>`+amr(x,g,k,(x-200)/(26*k)*D);const r=rnd(Math.floor(T*8));for(let i=0;i<9;i++)s+=`<circle fill="var(--line)" cx="${f(x+57+20+r()*90)}" cy="${f(g-36+(r()-.5)*60)}" r="1.8"/>`;
+s+=dots(x,g-58,418,104,4,T*.7,4);this.d.innerHTML=s;this.rec.setAttribute('opacity',T%1.2<.7?1:.15)};
+const RP={el:$('#replayfig'),vis:false,still:2};
+RP.draw=function(){const el=this.el,W=el.clientWidth||400,fs=clamp(12*520/W,12,22);let s=`<line class="ln" x1="30" y1="236" x2="490" y2="236"/><path class="ln" d="M60,236V292M460,236V292"/>`+drum(120,196)+`<text class="lab" x="120" y="${f(200+fs*.35)}" font-size="${f(fs)}" text-anchor="middle">bag</text>`;
+s+=`<rect class="pt" x="268" y="96" width="168" height="128" rx="6"/><rect class="ln" x="278" y="106" width="148" height="106" rx="2"/><path class="pt" d="M246,236L258,224H446L458,236Z"/><text class="tg" x="352" y="122" font-size="${f(Math.min(fs,17))}">navigation</text><circle class="ln" cx="470" cy="46" r="13"/>`;
+for(let i=0;i<8;i++){const a=i*Math.PI/4;s+=`<line class="ln" x1="${f(470+19*Math.cos(a))}" y1="${f(46+19*Math.sin(a))}" x2="${f(470+26*Math.cos(a))}" y2="${f(46+26*Math.sin(a))}"/>`}
+el.innerHTML=s+'<g class="dyn"></g>';this.d=el.querySelector('.dyn')};
+RP.tick=function(T){if(!this.d)return;let s=dots(154,186,264,166,3,T*.8,4)+`<circle class="ln" cx="352" cy="198" r="4"/>`;const r=rnd(Math.floor(T*8));
+for(let i=0;i<14;i++){const a=Math.PI*(1.1+.8*i/13),d=50+r()*6;s+=`<circle fill="var(--line)" cx="${f(352+d*Math.cos(a))}" cy="${f(198+d*Math.sin(a))}" r="1.6"/>`}
+for(let i=0;i<6;i++){const a=Math.PI*(1.15+.7*r()),d=14+r()*28;s+=`<circle fill="var(--acc)" cx="${f(352+d*Math.cos(a))}" cy="${f(198+d*Math.sin(a))}" r="1.8"/>`}
+this.d.innerHTML=s};
+
+/* pillar 3a: navigation replans around a person */
+const NA0=[75,160],NG=[485,160],NVV=50,NL=10.6;
+function nvPerson(t){if(t<1.2)return[290,372];if(t<3.4)return[290,lerp(372,160,sm(seg(t,1.2,3.4)))];if(t<6.4)return[290,160];if(t<8.4)return[290,lerp(160,-52,sm(seg(t,6.4,8.4)))];return[290,-52]}
+let NTR=2.8,NPR=[185,160];for(let t=.6;t<9;t+=.02){const x=75+NVV*(t-.6),p=nvPerson(t);if(p[1]>86&&p[1]<234&&Math.hypot(p[0]-x,p[1]-160)<115){NTR=t;NPR=[x,160];break}}
+const NB=[NPR,[235,208],[345,208],[395,160],NG];
+function along(pts,d){for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l){const u=d/l;return[lerp(a[0],b[0],u),lerp(a[1],b[1],u),Math.atan2(b[1]-a[1],b[0]-a[0])]}d-=l}const a=pts[pts.length-2],b=pts[pts.length-1];return[b[0],b[1],Math.atan2(b[1]-a[1],b[0]-a[0])]}
+const NV={el:$('#navfig'),vis:false,still:5.4};
+NV.draw=function(){const el=this.el,W=el.clientWidth||400,fs=clamp(13*520/W,12,22);let s=`<defs><pattern id="nvh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(230,238,255,.35)" stroke-width="1.5"/></pattern></defs><rect class="fa" x="4" y="-24" width="512" height="368" rx="4"/>`;
+for(const[x,y,w,h]of[[100,40,160,40],[320,40,120,40],[100,240,160,40],[320,240,120,40],[14,128,44,64]])s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#nvh)" stroke="var(--line)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+s+=`<rect class="dash" x="460" y="128" width="50" height="64" rx="3"/><circle class="ln" cx="485" cy="160" r="9"/><path class="ln" d="M477,160H493M485,152V168"/><text class="lab" x="12" y="${f(212+fs*.8)}" font-size="${f(fs)}">conveyor</text><text class="lab" x="510" y="${f(212+fs*.8)}" font-size="${f(fs)}" text-anchor="end">drop-off</text>`;
+s+=`<path class="dash na" d=""/><path class="na2" d="M${f(NPR[0])},160L${NG}" fill="none" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="6 6" vector-effect="non-scaling-stroke" opacity="0"/><path class="nb" d="M${NB.map(p=>f(p[0])+','+f(p[1])).join('L')}" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity="0"/>`;
+el.innerHTML=s+'<g class="dyn"></g>';this.r={a:el.querySelector('.na'),a2:el.querySelector('.na2'),b:el.querySelector('.nb'),d:el.querySelector('.dyn')}};
+NV.tick=function(T){const r=this.r;if(!r)return;const t=T%NL;let x=NA0[0],y=160,h=0;if(t>=.6&&t<NTR)x=75+NVV*(t-.6);else if(t>=NTR)[x,y,h]=along(NB,NVV*(t-NTR));
+const rep=t>=NTR;r.a.setAttribute('d',rep?`M${NA0}L${f(NPR[0])},160`:`M${NA0}L${NG}`);r.a2.setAttribute('opacity',rep?.8:0);r.b.setAttribute('opacity',rep?1:0);
+const op=Math.min(seg(t,0,.35),1-seg(t,NL-.4,NL)),p=nvPerson(t),fl=t>=NTR&&t<NTR+.7;
+r.d.innerHTML=`<g opacity="${f(op*100)/100}"><circle cx="${f(x)}" cy="${f(y)}" r="115" fill="none" stroke="${fl?'var(--acc)':'var(--faint)'}" stroke-width="1.2" stroke-dasharray="3 6" vector-effect="non-scaling-stroke"/><g transform="translate(${f(x)} ${f(y)}) rotate(${f(h*D)})"><rect class="pt" x="-18" y="-14" width="36" height="28" rx="6"/><rect class="pt" x="-9" y="-18" width="18" height="5" rx="1"/><rect class="pt" x="-9" y="13" width="18" height="5" rx="1"/><circle class="ln" cx="9" cy="0" r="4.5"/></g></g><g transform="translate(${f(p[0])} ${f(p[1])})"><ellipse class="pt" rx="12" ry="7"/><circle class="pt" r="5.5"/></g>`};
+
+/* pillar 3b: smooth arm motion over an obstacle */
+const AS=[150,230],AK=.75;
+function abz(u){const v=1-u,a=v*v*v,b=3*v*v*u,c=3*v*u*u,d=u*u*u;return[a*250+b*250+c*330+d*350,a*214+b*100+c*90+d*132]}
+const AQ=(()=>{const q1=[],q2=[];for(let i=0;i<=60;i++){const w=abz(mj(i/60)),e=ik(AS,w,170*AK,150*AK),a1=Math.atan2(AS[1]-e[1],e[0]-AS[0]);q1.push(a1);q2.push(Math.atan2(e[1]-w[1],w[0]-e[0])-a1)}return[q1,q2]})();
+const AF={el:$('#armfig'),vis:false,still:2.3,py:[]};
+AF.draw=function(){const el=this.el,W=el.clientWidth||400,fs=clamp(12*520/W,12,22);let s=`<defs><pattern id="afh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(230,238,255,.35)" stroke-width="1.5"/></pattern></defs><line class="ln" x1="10" y1="310" x2="510" y2="310"/>`;
+for(let x=20;x<510;x+=20)s+=`<line class="fa" x1="${x}" y1="311" x2="${x-10}" y2="320"/>`;
+s+=`<rect class="pt" x="132" y="254" width="36" height="56"/><rect class="pt" x="120" y="244" width="60" height="10" rx="2"/><rect class="pt" x="205" y="270" width="80" height="6"/><path class="ln" d="M212,276V310M278,276V310M324,194V310M396,194V310"/><rect class="pt" x="318" y="188" width="84" height="6"/><rect x="288" y="215" width="22" height="95" fill="url(#afh)" stroke="var(--line)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+let p='';for(let i=0;i<=40;i++){const w=abz(i/40);p+=(i?'L':'M')+f(w[0])+','+f(w[1])}s+=`<path d="${p}" fill="none" stroke="var(--acc)" stroke-width="1.6" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/>`;
+for(const u of[.35,.7]){const w=abz(u);s+=`<g opacity=".22">${arm(AS,w[0]-AS[0],w[1],1,32,AK).s}</g>`}
+const x0=56,x1=496,y0=330,y1=372;s+=`<path class="fa" d="M${x0},${y0-4}V${y1}H${x1}"/>`;this.py=[];
+AQ.forEach((q,qi)=>{const mn=Math.min(...q),mx=Math.max(...q),py=v=>y1-4-(v-mn)/((mx-mn)||1)*(y1-y0-8);this.py.push(py);let d='';q.forEach((v,i)=>{d+=(i?'L':'M')+f(x0+(x1-x0)*i/60)+','+f(py(v))});s+=`<path d="${d}" fill="none" stroke="${qi?'var(--mute)':'var(--line)'}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`;const ey=py(q[60]);s+=`<text class="lab" x="${x1-4}" y="${f(ey<(y0+y1)/2?ey+fs*1.05:ey-7)}" font-size="${f(fs*.9)}" text-anchor="end">${qi?'elbow':'shoulder'}</text>`});
+el.innerHTML=s+'<g class="dyn"></g>';this.d=el.querySelector('.dyn')};
+AF.tick=function(T){if(!this.d)return;const t=T%8;let s=0;if(t>=.5&&t<3.5)s=seg(t,.5,3.5);else if(t>=3.5&&t<4.5)s=1;else if(t>=4.5&&t<7.5)s=1-seg(t,4.5,7.5);
+const w=abz(mj(s)),A=arm(AS,w[0]-AS[0],w[1],1,32,AK),cx=56+440*s;let o=box(A.P[0],A.P[1]+28*AK,AK)+A.s+`<line x1="${f(cx)}" y1="324" x2="${f(cx)}" y2="376" stroke="var(--acc)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+const fi=s*60,i0=Math.floor(fi),i1=Math.min(60,i0+1);AQ.forEach((q,qi)=>{const v=lerp(q[i0],q[i1],fi-i0);o+=`<circle class="pk" cx="${f(cx)}" cy="${f(this.py[qi](v))}" r="4"/>`});this.d.innerHTML=o};
+
+/* pillar 4: the community loop */
+const CST=[[180,'GitHub','code'],[270,'your robot','robot'],[0,'forums','talk'],[90,'you share back','share']];
+const CAL=[[225,'install'],[315,'ask and learn'],[45,'publish'],[135,'others reuse']];
+function glyph(g,x,y){if(g==='code')return`<path class="ln" d="M${x-17},${y-1}h14v13h-14zM${x+3},${y-1}h14v13h-14zM${x-7},${y-16}h14v13h-14z"/>`;if(g==='robot')return amr(x,y+13,.19,0);if(g==='talk')return`<path class="ln" d="M${x-19},${y-15}h22v14h-12l-6,6v-6h-4zM${x-1},${y-3}h20v14h-4v6l-6,-6h-10z"/>`;return`<path class="ln" d="M${x-13},${y+1}h26v15h-26zM${x},${y+8}V${y-18}M${x-7},${y-11}L${x},${y-18}L${x+7},${y-11}"/>`}
+const CM={el:$('#commfig'),vis:false,still:1,g:[]};
+CM.draw=function(){const el=this.el,W=el.clientWidth||400,fs=clamp(13*640/W,13,26);let s=`<ellipse class="ln" cx="320" cy="150" rx="210" ry="88"/>`;
+for(const[a]of CAL){const t=a/D,x=320+210*Math.cos(t),y=150+88*Math.sin(t),tx=-210*Math.sin(t),ty=88*Math.cos(t),l=Math.hypot(tx,ty);s+=`<path class="ahd" d="${ahd(x-tx/l*10,y-ty/l*10,x+tx/l*7,y+ty/l*7,13)}"/>`}
+if(W>=480)for(const[a,lab]of CAL){const t=a/D,c=Math.cos(t),n=Math.sin(t);s+=`<text class="lab" x="${f(320+228*c)}" y="${f(150+104*n+(n>0?fs*.8:0))}" font-size="${f(fs*.85)}" text-anchor="${c<0?'end':'start'}">${lab}</text>`}
+for(const[a,lab,g]of CST){const t=a/D,x=Math.round(320+210*Math.cos(t)),y=Math.round(150+88*Math.sin(t));s+=`<circle class="pt stn" data-a="${a}" cx="${x}" cy="${y}" r="34"/>${glyph(g,x,y)}<text class="lab" x="${x}" y="${f(a===270?y-44:y+34+fs*1.1)}" font-size="${f(fs)}" text-anchor="middle">${lab}</text>`}
+el.innerHTML=s+'<g class="dyn"></g>';this.d=el.querySelector('.dyn');this.g=[...el.querySelectorAll('.stn')].map(c=>({c,a:+c.dataset.a}))};
+CM.tick=function(T){if(!this.d)return;const a=(180+T*45)%360,t=a/D;this.d.innerHTML=`<circle class="pk" cx="${f(320+210*Math.cos(t))}" cy="${f(150+88*Math.sin(t))}" r="7"/>`;for(const q of this.g){const d=Math.abs(((a-q.a)%360+540)%360-180);q.c.setAttribute('class',d<16?'pt stn hot':'pt stn')}};
+
+/* when: the sense, think, act loop */
+const LP={el:$('#loopfig'),vis:false,still:.6};
+LP.draw=function(){const el=this.el,W=el.clientWidth||400,fs=clamp(13*640/W,13,26);let s=`<line class="pipe" x1="152" y1="110" x2="276" y2="110"/><path class="ahd" d="${ahd(152,110,279,110,12)}"/><line class="pipe" x1="362" y1="110" x2="486" y2="110"/><path class="ahd" d="${ahd(362,110,489,110,12)}"/><path class="pipe" d="M530,152C530,232 110,232 110,152"/><path class="ahd" d="${ahd(110,168,110,151,12)}"/>`;
+for(const[x,lab]of[[110,'sensor'],[320,'controller'],[530,'actuator']])s+=`<circle class="pt" cx="${x}" cy="110" r="40"/><text class="lab" x="${x}" y="56" font-size="${f(fs)}" text-anchor="middle">${lab}</text>`;
+s+=`<rect class="ln" x="96" y="100" width="20" height="22" rx="3"/><path class="ln" d="M96,108H116"/>`;for(const rr of[10,17,24])s+=`<path class="ln" d="M${f(116+rr*Math.cos(.6))},${f(111-rr*Math.sin(.6))}A${rr},${rr} 0 0 1 ${f(116+rr*Math.cos(.6))},${f(111+rr*Math.sin(.6))}"/>`;
+s+=`<rect class="ln" x="305" y="95" width="30" height="30" rx="3"/><rect class="ln" x="313" y="103" width="14" height="14"/><path class="ln" d="M312,95V89M320,95V89M328,95V89M312,125V131M320,125V131M328,125V131M305,102H299M305,110H299M305,118H299M335,102H341M335,110H341M335,118H341"/><rect class="ln" x="502" y="99" width="22" height="22" rx="2"/><path class="ln" d="M524,110H532"/>`;
+if(W>=420)s+=`<text class="lab" x="214" y="98" font-size="${f(fs*.8)}" text-anchor="middle">readings</text><text class="lab" x="424" y="98" font-size="${f(fs*.8)}" text-anchor="middle">commands</text>`;
+s+=`<text class="lab" x="320" y="${f(232+fs*.85)}" font-size="${f(fs*.85)}" text-anchor="middle">the robot moves, so the world it senses changes</text>`;
+el.innerHTML=s+'<g class="dyn"></g>';this.d=el.querySelector('.dyn')};
+LP.tick=function(T){if(!this.d)return;const t=T%4.5;let x,y;if(t<1.2){x=lerp(110,320,t/1.2);y=110}else if(t<2.4){x=lerp(320,530,(t-1.2)/1.2);y=110}else if(t<2.7){x=530;y=lerp(110,152,(t-2.4)/.3)}else if(t<4.2){const u=(t-2.7)/1.5,v=1-u;x=v*v*v*530+3*v*v*u*530+3*v*u*u*110+u*u*u*110;y=v*v*v*152+3*v*v*u*232+3*v*u*u*232+u*u*u*152}else{x=110;y=lerp(152,110,(t-4.2)/.3)}
+const a=T*140;let s=`<circle class="ln" cx="546" cy="110" r="14"/><g transform="rotate(${f(a)} 546 110)"><path class="ln" d="M532,110H560M546,96V124"/></g><circle class="pk" cx="${f(x)}" cy="${f(y)}" r="7"/>`;this.d.innerHTML=s};
+
+/* when: sort the examples */
+const CARDS=[
+['Take a photo when someone presses a button on a Raspberry Pi, then upload it to a web server.','no','A short Python script does it. ROS here would be over-engineering, unless you are practicing.'],
+['Open a door with a servo motor when an infrared sensor detects movement.','no','A basic microcontroller board, such as an Arduino, handles this on its own.'],
+['Make a two-wheel robot follow a line using an infrared sensor.','no','A classic engineering-school project: a simple loop on an Arduino is enough.'],
+['A two-wheel robot with a laser scanner that maps a room, drives itself, and is simulated in 3D with real physics.','yes','Many parts must work together, and path planning and physics simulation already exist as ROS plugins and tools.'],
+['Six-axis arms, conveyor belts and mobile robots working together as one system.','yes','Many machines and many developers: the shared plumbing, tools and conventions pay off.'],
+['An application with lots of sensors and actuators that you want to develop separately and add one at a time.','yes','That kind of modular growth is exactly what nodes and packages are for.'],
+['A driver for a new sensor that other robotics developers should be able to use.','yes','Make it ROS-compatible and anyone who knows ROS can plug it into their system with little effort.'],
+['A piezo stage held in place by a 100 kHz feedback loop on a microcontroller.','no','A loop that fast belongs on the microcontroller. ROS can still sit above it for setpoints, logging and monitoring.','Extra example, not from the book']];
+let sorted=0,right=0;
+function deal(){sorted=0;right=0;$('#cards').innerHTML=CARDS.map((c,i)=>`<article class="card" data-i="${i}"><p>${c[0]}</p>${c[3]?`<p class="tagx">${c[3]}</p>`:''}<div class="ch"><button class="btn" type="button" data-a="yes">Use ROS</button><button class="btn" type="button" data-a="no">Skip ROS</button></div><p class="ver" hidden></p></article>`).join('');$('#score').textContent=`Sorted 0 of ${CARDS.length}.`}
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const card=b.closest('.card');if(card.dataset.done)return;const c=CARDS[+card.dataset.i],ok=b.dataset.a===c[1];card.dataset.done='1';card.classList.add(ok?'ok':'no');b.classList.add('chosen');for(const x of card.querySelectorAll('button'))x.disabled=true;const v=card.querySelector('.ver');v.hidden=false;v.innerHTML=`<b>${ok?'Right':'Not quite'}: ${c[1]==='yes'?'use ROS':'skip ROS'}.</b> ${c[2]}`;sorted++;if(ok)right++;$('#score').textContent=`Sorted ${sorted} of ${CARDS.length}, ${right} right.`});
+$('#creset').addEventListener('click',deal);
+deal();
+
+/* controls and the animation clock */
+$('#showNodes').addEventListener('change',e=>{H.show=e.target.checked;paint(H)});
+const pbs=[...document.querySelectorAll('.pausebtn')];
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,G,RN,RP,NV,AF,CM,LP])add(g);
+if(document.fonts)document.fonts.ready.then(()=>paint(G));
+setPlay(playing);
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing){T+=dt;for(const g of figs)if(g.vis){try{g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

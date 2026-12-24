@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 3 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.two>figure{position:sticky;top:76px}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}.btn[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=number]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}input[type=number]{width:6.5em}input[type=range]{accent-color:var(--acc);width:100%;height:44px;margin:0}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.ph{font-weight:600;margin:0 0 6px}.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}.row label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.term{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;margin:0;overflow-y:auto}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .d{color:var(--mute)}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .fa{fill:none;stroke:var(--faint);stroke-width:1;vector-effect:non-scaling-stroke}svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .fb{fill:var(--line)}
+svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}svg .tb{fill:var(--term);stroke:var(--line);stroke-width:1.6;vector-effect:non-scaling-stroke}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 3 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,360px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:16ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips .btn{padding:0 14px}
+.herofig{margin-top:20px}
+#hcap{min-height:3.2em}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>Six core ideas, wired into one robot</h1>
+<p class="lede">Chapter 3 of <i>ROS 2 from Scratch</i> by Edouard Renard is a hands-on discovery tour: run the demos that come with ROS 2, poke at them with tools, and get a feel for how programs talk. This page does the same on the warehouse cell from the earlier pages, then lets you replay each of the book's experiments right here.</p>
+</div>
+<div>
+<p class="ph">Spotlight one idea</p>
+<div class="chips" id="chips">
+<button class="btn" type="button" data-c="all" aria-pressed="true">All</button><button class="btn" type="button" data-c="node" aria-pressed="false">Nodes</button><button class="btn" type="button" data-c="topic" aria-pressed="false">Topics</button><button class="btn" type="button" data-c="service" aria-pressed="false">Services</button><button class="btn" type="button" data-c="action" aria-pressed="false">Actions</button><button class="btn" type="button" data-c="param" aria-pressed="false">Parameters</button><button class="btn" type="button" data-c="launch" aria-pressed="false">Launch file</button>
+</div>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 520" role="img" aria-label="The warehouse cell as a node graph. lidar_driver publishes on the /scan topic to navigation, which publishes on /cmd_vel to wheel_controller. cell_manager sends navigation an action goal and receives feedback, and asks slot_server a service question. wheel_controller has a max_speed parameter, and a launch file around everything starts it all."></svg></div>
+<figcaption class="cap" id="hcap" aria-live="polite">A launch file starts every node; the nodes talk through topics, services and actions; parameters set them up. Pick a chip to spotlight one idea.</figcaption>
+<p class="cap" style="margin-top:4px">Drawn the way rqt_graph draws: nodes as ellipses, topics as boxes. The cell's node and interface names are made up; the book's own demos follow below.</p>
+</figure>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 11px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#nodes">Nodes</a><a href="#topics">Topics</a><a href="#services">Services</a><a href="#actions">Actions</a><a href="#params">Parameters</a><a href="#launch">Launch files</a><a href="#cheat">Cheat sheet</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="nodes">
+<style>
+.nsim{display:grid;gap:12px}
+@media(min-width:620px){.nsim{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nsim .wide{grid-column:1/-1}
+.tl{font:600 14px Barlow,sans-serif;color:var(--mute);margin:0 0 4px}
+#nt1,#nt2{height:170px}
+.nsim .btn{margin-top:8px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Nodes: the programs</h2>
+<p>A ROS 2 program is called a <b>node</b>. You start one with <code>ros2 run &lt;package&gt; &lt;executable&gt;</code>: nodes live inside packages, so you name the package, then the executable. ROS Desktop ships demo packages such as <code>demo_nodes_cpp</code>, which the chapter uses.</p>
+<p>Start <code>talker</code> in one terminal and <code>listener</code> in another. The talker logs "Hello World" once a second, and the listener prints whatever the talker sends. Stop the talker and the listener falls silent. <b>rqt_graph</b> shows why: an arrow from talker into a box, and from the box to listener.</p>
+<p>A node can be any program: one that logs, opens a 2D or 3D window, or drives hardware. Being a node adds the ROS 2 features: logging, talking to other nodes, and more. In the cell, <code>lidar_driver</code> and <code>navigation</code> are nodes too.</p>
+<p class="cap">Tips from the book: press Tab to auto-complete commands and names, and add <code>-h</code> to any command for help. The executable name and the node name can differ: <code>turtle_teleop_key</code> runs a node called <code>teleop_turtle</code>.</p>
+</div>
+<figure>
+<div class="nsim">
+<div><p class="tl">Terminal 1</p><div class="term" id="nt1" aria-live="polite"></div><button class="btn" type="button" id="nb1">Run talker</button></div>
+<div><p class="tl">Terminal 2</p><div class="term" id="nt2" aria-live="polite"></div><button class="btn" type="button" id="nb2">Run listener</button></div>
+<div class="wide"><p class="tl">Terminal 3: rqt_graph</p><div class="sheet"><svg id="rqt" viewBox="0 0 440 150" role="img" aria-label="rqt_graph: when running, the /talker node has an arrow into the /chatter topic box, which has an arrow to the /listener node."></svg></div></div>
+</div>
+<figcaption class="cap">Real logs also carry a timestamp; it's left out here.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="topics">
+<style>
+.tele{display:grid;gap:14px;margin-top:8px}
+@media(min-width:760px){.tele{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.pad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(2,56px);gap:6px;justify-content:start;margin:4px 0 12px;padding:6px;border-radius:10px}
+.pad .btn{padding:0;font-size:22px;border-radius:10px;min-height:56px}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+#tpecho{min-height:230px}
+#tmo{min-height:3.2em;margin:10px 0 0}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Topics: a stream between nodes</h2>
+<p>Nodes communicate in three ways: topics, services and actions. A <b>topic</b> carries a stream of data. The talker doesn't send to the listener directly: it <b>publishes</b> on the topic <code>/chatter</code>, and the listener <b>subscribes</b> to it, so the data flows from one to the other.</p>
+<p>A topic is defined by two things: a <b>name</b> and an <b>interface</b>, its data type. <code>ros2 topic info /chatter</code> shows the type <code>std_msgs/msg/String</code>, and <code>ros2 interface show</code> reveals it holds one field, <code>string data</code>. Publisher and subscriber must agree on both. The author's analogy: an online chat works only if you're in the same chat room (the name) and speak the same language (the interface).</p>
+</div>
+<figure>
+<div class="sheet"><svg id="tmfig" viewBox="0 0 900 250" role="img" aria-label="The talker publishes on /chatter. The listener receives only when it subscribes to the same name with the same interface."></svg></div>
+<div class="row" style="margin-top:10px">
+<label for="tmn">Listener subscribes to<select id="tmn"><option value="/chatter" selected>/chatter</option><option value="/chat">/chat</option></select></label>
+<label for="tmt">expecting the interface<select id="tmt"><option value="std_msgs/msg/String" selected>std_msgs/msg/String</option><option value="std_msgs/msg/Int64">std_msgs/msg/Int64</option></select></label>
+</div>
+<p id="tmo" aria-live="polite"></p>
+</figure>
+</div>
+<h3>The book's challenge: drive the turtle</h3>
+<div class="two">
+<div>
+<p>Start <code>turtlesim_node</code>, a very simple 2D robot simulation, and <code>turtle_teleop_key</code>, which reads your arrow keys. rqt_graph shows the teleop node publishing on <code>/turtle1/cmd_vel</code> and turtlesim subscribing. The interface is <code>geometry_msgs/msg/Twist</code>: a <code>linear</code> and an <code>angular</code> velocity, each with x, y and z. To go forward, set <code>linear.x</code>, since x points forward in ROS.</p>
+<p>The real-world link: a mobile robot like the one in the cell is driven by the very same message. Its navigation node publishes Twist commands on <code>/cmd_vel</code>, and the wheel driver turns them into motor speeds.</p>
+</div>
+<div class="tele">
+<div><p class="tl">turtlesim_node</p><div class="sheet"><svg id="tpsim" viewBox="0 0 300 300" role="img" aria-label="A turtlesim window with turtle1 in the middle; it moves when you press the arrow keys."></svg></div></div>
+<div>
+<p class="tl">turtle_teleop_key: click, or focus and use the arrow keys</p>
+<div class="pad" id="pad" tabindex="0" role="group" aria-label="Arrow keys that publish velocity commands">
+<button class="btn u" type="button" data-k="up" aria-label="Forward">↑</button><button class="btn l" type="button" data-k="left" aria-label="Turn left">←</button><button class="btn d" type="button" data-k="down" aria-label="Backward">↓</button><button class="btn r" type="button" data-k="right" aria-label="Turn right">→</button>
+</div>
+<p class="tl">Last message on /turtle1/cmd_vel</p>
+<div class="term" id="tpecho" aria-live="polite"></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="services">
+<style>
+.svc{display:grid;gap:16px}
+@media(min-width:760px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.svc .btn{margin-top:2px}
+#svt{min-height:150px;margin-top:10px}#spt{min-height:104px;margin-top:10px}
+.ifc{font:13px/1.5 var(--mono);color:var(--mute);margin:6px 0 10px;white-space:pre}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Services: a question and its answer</h2>
+<p>Topics stream data; <b>services</b> are client/server. A server node waits. A client sends it a <b>request</b>, the server processes it and returns a <b>response</b>. In the chapter's demo, <code>add_two_ints_server</code> gets 2 and 3 from <code>add_two_ints_client</code> and answers 5.</p>
+<p>A service is also defined by a name and an interface, but the interface has two parts, request and response, split by three dashes. Find them with <code>ros2 service list</code>, <code>ros2 service type</code> and <code>ros2 interface show</code>. Every node also gets six parameter services automatically, which you can ignore for now. rqt_graph doesn't show services.</p>
+<p>You don't need a client node to test a server: <code>ros2 service call</code> sends a request straight from the terminal. In the cell, <code>cell_manager</code> could ask <code>slot_server</code> which rack slot a box belongs in: a quick question with an immediate answer.</p>
+</div>
+<figure>
+<div class="sheet"><svg id="svseq" viewBox="0 0 460 170" role="img" aria-label="A client and a server. The request travels to the server, which answers with the response."></svg></div>
+<figcaption class="cap">Each call is one round trip: request out, response back.</figcaption>
+</figure>
+</div>
+<div class="svc" style="margin-top:16px">
+<div>
+<p class="ph">Call <code>/add_two_ints</code> from the terminal</p>
+<p class="ifc">int64 a
+int64 b
+---
+int64 sum</p>
+<div class="row"><label for="sva">a<input type="number" id="sva" value="4" step="1"></label><label for="svb">b<input type="number" id="svb" value="7" step="1"></label><button class="btn" type="button" id="svgo">Call the service</button></div>
+<div class="term" id="svt" aria-live="polite"></div>
+</div>
+<div>
+<p class="ph">The book's challenge: <code>/spawn</code> a turtle</p>
+<p class="ifc">float32 x
+float32 y
+float32 theta
+string name   # optional
+---
+string name</p>
+<div class="row"><label for="spx">x<input type="number" id="spx" value="3.0" step="0.5" min="0" max="11"></label><label for="spy">y<input type="number" id="spy" value="4.0" step="0.5" min="0" max="11"></label><button class="btn" type="button" id="spgo">Spawn</button><button class="btn" type="button" id="sprs">Reset</button></div>
+<div class="term" id="spt" aria-live="polite"></div>
+<div class="sheet" style="margin-top:10px;max-width:340px"><svg id="spsim" viewBox="0 0 300 300" role="img" aria-label="The turtlesim window; each spawn call adds a turtle at the requested position."></svg></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="actions">
+<style>
+.act{display:grid;gap:16px;margin-top:16px}
+@media(min-width:760px){.act{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.fbk{display:grid;gap:6px;margin:10px 0}
+.fbar{height:12px;border:1px solid var(--faint);border-radius:999px;overflow:hidden}.fbar i{display:block;height:100%;width:0;background:var(--acc)}
+#acst{font-weight:600}
+#act{min-height:220px}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Actions: long tasks with progress reports</h2>
+<p>An <b>action</b> is client/server like a service, built for tasks that take time. Making a robot move rarely happens instantly: it can take seconds or minutes, and you want progress along the way and the option to cancel. Services are for quick jobs, like a calculation or spawning a turtle.</p>
+<p>Its interface has three parts, split by dashes: the <b>goal</b>, the <b>result</b> and the <b>feedback</b>. The turtlesim node has an action server, <code>/turtle1/rotate_absolute</code>: send a target angle in radians, receive the remaining angle as feedback, then the result. Find the interface with <code>ros2 action info &lt;name&gt; -t</code>; without <code>-t</code>, it's not shown.</p>
+<p>In the cell, "drive to the rack" is an action: navigation stacks such as Nav2 take a goal pose, report progress such as the distance left, and can be canceled. The author counts actions as an intermediate topic; Chapter 7 covers them properly.</p>
+</div>
+<figure>
+<div class="sheet"><svg id="seqfig" viewBox="0 0 900 290" role="img" aria-label="Side by side: a service is one request and one response. An action is a goal, an acceptance, several feedback messages, then a result; the client can cancel."></svg></div>
+</figure>
+</div>
+<div class="act">
+<div>
+<p class="ph">Send a goal to <code>/turtle1/rotate_absolute</code></p>
+<p class="ifc">float32 theta      # goal
+---
+float32 delta      # result
+---
+float32 remaining  # feedback</p>
+<div class="row"><label for="acth" style="flex:1 1 200px"><span>theta: <span id="acthv">1.00</span> rad</span><input type="range" id="acth" min="-3.14" max="3.14" step="0.01" value="1"></label></div>
+<div class="row" style="margin-top:8px"><button class="btn" type="button" id="acgo">Send goal</button><button class="btn" type="button" id="accn" disabled>Cancel goal</button></div>
+<div class="fbk"><p style="margin:0">Status: <span id="acst">waiting for a goal</span></p><p style="margin:0">Feedback, remaining: <span id="acfb">0.00</span> rad</p><div class="fbar"><i id="acbar"></i></div></div>
+<div class="term" id="act" aria-live="polite"></div>
+</div>
+<div><p class="tl">turtlesim_node</p><div class="sheet"><svg id="acsim" viewBox="0 0 300 300" role="img" aria-label="The turtle turns on the spot to the target angle while the goal runs."></svg></div><p class="cap">Simplified: the turtle turns at a steady rate here, and the goal ID is random.</p></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="params">
+<style>
+.par{display:grid;gap:16px;margin-top:8px}
+@media(min-width:760px){.par{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}}
+.par input[type=number]{width:5.5em}
+#pacmd{margin-top:10px;white-space:pre-wrap}
+#pat{min-height:118px;margin-top:10px}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Parameters: settings a node starts with</h2>
+<p>Parameters aren't communication: they're <b>settings</b> you hand a node when you start it, which makes one program reusable in different setups. They live inside a node; stop the node and its parameters are gone.</p>
+<p><code>ros2 param list</code> shows turtlesim's: past the ones every node has (use_sim_time, the qos_overrides, start_type_description_service) are <code>background_r</code>, <code>background_g</code> and <code>background_b</code>. <code>ros2 param get</code> gives their values, 69, 86 and 255: integers from 0 to 255 for the window color. To change them, restart the node with <code>--ros-args</code>, once, then <code>-p name:=value</code> for each parameter. Any you leave out keep their default.</p>
+<p>The cell works the same way: the wheel controller's top speed or the camera's frame rate can be parameters, so the same nodes run on a different robot without touching the code.</p>
+<p class="cap">The book notes that <code>ros2 param list</code> sometimes shows nothing or only some parameters; run it again and it works.</p>
+</div>
+<div class="par">
+<div>
+<div class="row">
+<label for="pr">background_r<input type="number" id="pr" min="0" max="255" step="1" value="69"></label>
+<label for="pg">background_g<input type="number" id="pg" min="0" max="255" step="1" value="86"></label>
+<label for="pb">background_b<input type="number" id="pb" min="0" max="255" step="1" value="255"></label>
+</div>
+<div class="row" style="margin-top:10px"><button class="btn" type="button" id="pago">Restart the node with these</button><button class="btn" type="button" id="pabook">The book's example</button><button class="btn" type="button" id="padef">Defaults</button></div>
+<div class="term" id="pacmd"></div>
+<div class="term" id="pat" aria-live="polite"></div>
+</div>
+<div><p class="tl">turtlesim_node</p><div class="sheet"><svg id="pasim" viewBox="0 0 300 300" role="img" aria-label="The turtlesim window, whose background color comes from the three parameters."></svg></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="launch">
+<style>
+.lau{display:grid;gap:14px}
+@media(min-width:760px){.lau{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+#lat{height:236px}#lal{height:86px;margin-top:10px}
+.lab2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lab2 .tl{font-family:var(--mono);font-size:12px;font-weight:500;overflow-wrap:anywhere}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Launch files: start everything at once</h2>
+<p>Real applications have many nodes, each with parameters. A <b>launch file</b> starts them all from one file, with one command: <code>ros2 launch &lt;package&gt; &lt;launch_file&gt;</code>. Each node still runs as its own process; Ctrl+C stops them all.</p>
+<p><code>talker_listener_launch.py</code> starts both demo nodes in one terminal, their logs prefixed with their process names. <code>multisim.launch.py</code> from turtlesim opens two windows: two identical turtlesim nodes, renamed <code>/turtlesim1/turtlesim</code> and <code>/turtlesim2/turtlesim</code> by the launch file.</p>
+<p>That renaming is how robot fleets work: each robot's nodes get their own prefix, such as <code>/amr1/</code> and <code>/amr2/</code>, so two identical robots don't mix up their topics. The whole warehouse cell would start from one file, too. Writing launch files is the hard part, and Chapter 9 covers it.</p>
+</div>
+<div>
+<div class="row"><button class="btn" type="button" data-l="tl">Launch talker_listener</button><button class="btn" type="button" data-l="ms">Launch multisim</button><button class="btn" type="button" data-l="stop">Ctrl+C</button></div>
+<div class="lau" style="margin-top:10px">
+<div><p class="tl">Terminal 1</p><div class="term" id="lat" aria-live="polite"></div></div>
+<div><p class="tl">Terminal 2: ros2 node list</p><div class="term" id="lal"></div>
+<div class="lab2" style="margin-top:10px"><div><p class="tl" id="lan1">window 1</p><div class="sheet"><svg id="lam1" viewBox="0 0 300 300" role="img" aria-label="First turtlesim window from multisim"></svg></div></div><div><p class="tl" id="lan2">window 2</p><div class="sheet"><svg id="lam2" viewBox="0 0 300 300" role="img" aria-label="Second turtlesim window from multisim"></svg></div></div></div>
+</div>
+</div>
+<p class="cap">Process IDs and log paths are examples; yours will differ.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="cheat">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--faint)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td b{font:700 20px/1.1 "Barlow Condensed",sans-serif}
+td code{display:block;margin:2px 0;font-size:13px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--faint)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+</style>
+<div class="wrap">
+<h2>Cheat sheet: the chapter's commands</h2>
+<p>No need to memorize these: the author's point is to build intuition, then look commands up with Tab and <code>-h</code>. Notice the pattern: <code>list</code> works for topics, services, actions, parameters and nodes alike.</p>
+<table class="stack">
+<thead><tr><th>Concept</th><th>What it is</th><th>Defined by</th><th>Commands from the chapter</th></tr></thead>
+<tbody>
+<tr><td data-l="Concept"><b>Node</b></td><td data-l="What it is">A program that uses ROS 2 features</td><td data-l="Defined by">Its package and executable</td><td data-l="Commands"><code>ros2 run &lt;package&gt; &lt;executable&gt;</code><code>ros2 node list</code><code>rqt_graph</code></td></tr>
+<tr><td data-l="Concept"><b>Topic</b></td><td data-l="What it is">A stream from publishers to subscribers</td><td data-l="Defined by">A name and an interface</td><td data-l="Commands"><code>ros2 topic list</code><code>ros2 topic info &lt;topic&gt;</code><code>ros2 interface show &lt;interface&gt;</code></td></tr>
+<tr><td data-l="Concept"><b>Service</b></td><td data-l="What it is">Client/server for quick requests</td><td data-l="Defined by">A name and an interface: request --- response</td><td data-l="Commands"><code>ros2 service list</code><code>ros2 service type &lt;service&gt;</code><code>ros2 service call &lt;service&gt; &lt;interface&gt; "&lt;request&gt;"</code></td></tr>
+<tr><td data-l="Concept"><b>Action</b></td><td data-l="What it is">Client/server for long tasks, with feedback and cancel</td><td data-l="Defined by">A name and an interface: goal --- result --- feedback</td><td data-l="Commands"><code>ros2 action list</code><code>ros2 action info &lt;action&gt; -t</code><code>ros2 action send_goal &lt;action&gt; &lt;interface&gt; "&lt;goal&gt;"</code></td></tr>
+<tr><td data-l="Concept"><b>Parameter</b></td><td data-l="What it is">A setting a node gets at start</td><td data-l="Defined by">A name and a value, inside one node</td><td data-l="Commands"><code>ros2 param list</code><code>ros2 param get &lt;node&gt; &lt;parameter&gt;</code><code>ros2 run … --ros-args -p &lt;name&gt;:=&lt;value&gt;</code></td></tr>
+<tr><td data-l="Concept"><b>Launch file</b></td><td data-l="What it is">One file that starts many nodes and their parameters</td><td data-l="Defined by">A file inside a package</td><td data-l="Commands"><code>ros2 launch &lt;package&gt; &lt;launch_file&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Part 2 starts with Chapter 4, writing and building your own node in Python and C++. Each idea on this page gets its own chapter there.</p>
+<p class="cap">The text paraphrases Chapter 3 of <i>ROS 2 from Scratch</i> (Packt, 2024); terminal output follows the book's, simplified. The drawings and the warehouse cell are an original illustration.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+
+/* helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function dots(x1,y1,x2,y2,n,u0,r,cls='pk'){let s='';for(let i=0;i<n;i++){const u=(((u0+i/n)%1)+1)%1;s+=`<circle class="${cls}" cx="${f(lerp(x1,x2,u))}" cy="${f(lerp(y1,y2,u))}" r="${r}"/>`}return s}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+function turtle(x,y,s,rot){return`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})"><ellipse class="pt" cx="13" cy="0" rx="5" ry="4.2"/><ellipse class="pt" cx="-6" cy="-11" rx="3.6" ry="2.4" transform="rotate(-35 -6 -11)"/><ellipse class="pt" cx="-6" cy="11" rx="3.6" ry="2.4" transform="rotate(35 -6 11)"/><ellipse class="pt" cx="6" cy="-11" rx="3.6" ry="2.4" transform="rotate(35 6 -11)"/><ellipse class="pt" cx="6" cy="11" rx="3.6" ry="2.4" transform="rotate(-35 6 11)"/><path class="pt" d="M-12,0L-17,-2.5L-17,2.5Z"/><ellipse class="pt" cx="0" cy="0" rx="12" ry="10"/><path class="ln" d="M-4,-5H4L7,0L4,5H-4L-7,0Z"/></g>`}
+const node=(x,y,hw,hh,label,fs,cls='pt')=>`<ellipse class="${cls}" cx="${f(x)}" cy="${f(y)}" rx="${f(hw)}" ry="${f(hh)}"/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px">${esc(label)}</text>`;
+const tbox=(x,y,hw,hh,label,fs)=>`<rect class="tb" x="${f(x-hw)}" y="${f(y-hh)}" width="${f(hw*2)}" height="${f(hh*2)}" rx="3"/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px;fill:var(--acc)">${esc(label)}</text>`;
+function termSet(el,lines){el.innerHTML=lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+
+/* a small turtlesim: world 0..11.09, turtle1 starts in the middle facing right */
+const WS=11.08889,MID=5.544445;
+const wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<=-Math.PI)a+=2*Math.PI;return a};
+const mkSim=()=>({bg:[69,86,255],ts:[{n:'turtle1',x:MID,y:MID,th:0,v:0,w:0,until:-1,pen:[]}]});
+function simStep(S,dt,now){for(const t of S.ts){if(now>=t.until)continue;t.th=wrapA(t.th+t.w*dt);const nx=clamp(t.x+t.v*Math.cos(t.th)*dt,0,WS),ny=clamp(t.y+t.v*Math.sin(t.th)*dt,0,WS);if(t.v){if(!t.pen.length)t.pen.push([t.x,t.y]);t.pen.push([nx,ny]);if(t.pen.length>800)t.pen.shift()}t.x=nx;t.y=ny}}
+function simSVG(S,off){if(off)return`<rect width="300" height="300" fill="#071f4d"/><text x="150" y="150" text-anchor="middle" dominant-baseline="central" style="font:500 36px Barlow,sans-serif;fill:var(--mute)">${esc(off)}</text>`;const X=x=>f(x/WS*300),Y=y=>f(300-y/WS*300);let s=`<rect width="300" height="300" fill="rgb(${S.bg.join(',')})"/>`;for(const t of S.ts)if(t.pen.length>1)s+=`<polyline points="${t.pen.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="rgb(179,184,255)" stroke-width="2"/>`;for(const t of S.ts)s+=turtle(+X(t.x),+Y(t.y),.95,-t.th*D);return s}
+/* sims step every frame, seen or not, so a goal or a key press finishes even off screen; they draw only when seen */
+function simFig(el,still){const g={el,vis:false,still,S:mkSim(),off:'',draw(){this.el.innerHTML='<g class="dyn"></g>';this.d=this.el.querySelector('.dyn')},step(T,dt){simStep(this.S,dt,T);if(this.pre)this.pre(T,dt)},tick(){if(!this.d)return;this.d.innerHTML=simSVG(this.S,this.off)}};return g}
+/* run a sim forward at once, for paused or reduced-motion viewers */
+function fastForward(g,secs){for(let i=0;i<secs/.02;i++){if(g.pre)g.pre(T+i*.02,.02);simStep(g.S,.02,T+i*.02)}for(const t of g.S.ts)if(t.until>T)t.until=T;paint(g)}
+
+/* hero: the cell as an rqt_graph */
+const HC={all:'A launch file starts every node; the nodes talk through topics, services and actions; parameters set them up. Pick a chip to spotlight one idea.',node:'Nodes: one program per job. Each one could be started with ros2 run, or all of them together by a launch file.',topic:'Topics: a continuous stream. lidar_driver publishes laser scans on /scan; navigation subscribes, then publishes velocity commands on /cmd_vel for the wheels.',service:'Services: a quick question and answer. cell_manager asks slot_server which rack slot a box goes to, and the answer comes straight back.',action:'Actions: a long task with progress reports. cell_manager gives navigation a goal, drive to the rack; feedback arrives along the way, then the result. It can be canceled.',param:'Parameters: settings a node reads when it starts, like the wheel controller\'s max_speed.',launch:'Launch file: one ros2 launch command starts all of the cell\'s nodes with their parameters.'};
+const H={el:$('#hero'),vis:true,still:4.4,focus:'all'};
+H.draw=function(){const el=this.el,W=el.clientWidth||900,nr=W<640,VW=nr?520:1200,VH=nr?640:520;el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);el.style.aspectRatio=`${VW} / ${VH}`;
+const fs=this.fs=clamp(13*VW/W,15,nr?20:24);
+const P=nr?{lid:[170,130],scan:[170,235],nav:[170,340],cmd:[170,445],whl:[170,550],mgr:[400,340],slot:[400,190]}:{lid:[165,170],scan:[400,170],nav:[630,170],cmd:[840,170],whl:[1040,170],mgr:[630,385],slot:[1010,385]};
+const NL={lid:'lidar_driver',nav:'navigation',whl:'wheel_controller',mgr:'cell_manager',slot:'slot_server'},TL={scan:'/scan',cmd:'/cmd_vel'},B={};
+for(const k in NL)B[k]={x:P[k][0],y:P[k][1],hw:NL[k].length*.3*fs+fs*.9,hh:fs*1.05};for(const k in TL)B[k]={x:P[k][0],y:P[k][1],hw:TL[k].length*.3*fs+fs*.7,hh:fs};
+this.B=B;const L=nr?[14,30,506,616]:[24,36,1176,494];let s='';
+s+=`<g class="cg c-launch"><rect x="${L[0]}" y="${L[1]}" width="${L[2]-L[0]}" height="${L[3]-L[1]}" rx="18" fill="none" stroke="var(--mute)" stroke-width="1.4" stroke-dasharray="8 6" vector-effect="non-scaling-stroke"/><text class="tg" x="${L[0]+16}" y="${L[1]+22}" style="text-anchor:start;font-size:${f(fs*.85)}px;fill:var(--acc)">cell.launch.py</text></g>`;
+this.tp=[['lid','scan'],['scan','nav'],['nav','cmd'],['cmd','whl']].map(([a,b])=>clip(B[a],B[b],3));
+s+=`<g class="cg c-topic">`+this.tp.map(q=>`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"/><path class="ahd" d="${ahd(...q,fs*.55)}"/>`).join('')+tbox(B.scan.x,B.scan.y,B.scan.hw,B.scan.hh,'/scan',fs*.85)+tbox(B.cmd.x,B.cmd.y,B.cmd.hw,B.cmd.hh,'/cmd_vel',fs*.85)+`<g class="dyn"></g></g>`;
+const aq=this.aq=clip(B.mgr,B.nav,6),sq=this.sq=clip(B.mgr,B.slot,6);
+const aLab=nr?[f((aq[0]+aq[2])/2),f(aq[1]+fs*2.9),'middle']:[f(aq[0]+14),f((aq[1]+aq[3])/2-fs*.4),'start'];
+const sLab=nr?[f(sq[0]-12),f((sq[1]+sq[3])/2),'end']:[f((sq[0]+sq[2])/2),f(sq[1]-fs*2.2),'middle'];
+s+=`<g class="cg c-action"><line x1="${f(aq[0])}" y1="${f(aq[1])}" x2="${f(aq[2])}" y2="${f(aq[3])}" stroke="var(--line)" stroke-width="3.2" vector-effect="non-scaling-stroke"/><path class="ahd" style="fill:var(--line)" d="${ahd(...aq,fs*.7)}"/><text class="tg" x="${aLab[0]}" y="${aLab[1]}" style="text-anchor:${aLab[2]};font-size:${f(fs*.78)}px">/navigate_to_rack</text><text class="lab" x="${aLab[0]}" y="${f(+aLab[1]+fs*1.05)}" font-size="${f(fs*.78)}" text-anchor="${aLab[2]}">action</text><g class="dyn"></g></g>`;
+s+=`<g class="cg c-service"><line class="ln" x1="${f(sq[0])}" y1="${f(sq[1])}" x2="${f(sq[2])}" y2="${f(sq[3])}" stroke-dasharray="7 5"/><path class="ahd" style="fill:var(--line)" d="${ahd(...sq,fs*.6)}"/><path class="ahd" style="fill:var(--line)" d="${ahd(sq[2],sq[3],sq[0],sq[1],fs*.6)}"/><text class="tg" x="${sLab[0]}" y="${sLab[1]}" style="text-anchor:${sLab[2]};font-size:${f(fs*.78)}px">/get_rack_slot</text><text class="lab" x="${sLab[0]}" y="${f(+sLab[1]+fs*1.05)}" font-size="${f(fs*.78)}" text-anchor="${sLab[2]}">service</text><g class="dyn"></g></g>`;
+s+=`<g class="cg c-node">`+Object.keys(NL).map((k,i)=>`<g class="hn" data-i="${i}">${node(B[k].x,B[k].y,B[k].hw,B[k].hh,NL[k],fs*.85)}</g>`).join('')+`</g>`;
+const pt=nr?[400,550]:[1040,98],pw=14*.6*fs*.8/2+fs*1.3;
+s+=`<g class="cg c-param"><path class="ln" stroke-dasharray="3 4" d="${nr?`M${f(pt[0]-pw)},${pt[1]}H${f(B.whl.x+B.whl.hw+4)}`:`M${pt[0]},${f(pt[1]+fs*.8)}V${f(B.whl.y-B.whl.hh-3)}`}"/><rect class="pt" x="${f(pt[0]-pw)}" y="${f(pt[1]-fs*.8)}" width="${f(pw*2)}" height="${f(fs*1.6)}" rx="${f(fs*.3)}" style="stroke:var(--acc)"/><circle cx="${f(pt[0]-pw+fs*.75)}" cy="${pt[1]}" r="${f(fs*.32)}" fill="none" stroke="var(--acc)" stroke-width="2.4" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/><text class="tg" x="${f(pt[0]+fs*.55)}" y="${pt[1]}" style="font-size:${f(fs*.8)}px">max_speed: 0.8</text></g>`;
+el.innerHTML=s;this.g=[...el.querySelectorAll('.cg')];this.hn=[...el.querySelectorAll('.hn')];this.r={topic:el.querySelector('.c-topic .dyn'),action:el.querySelector('.c-action .dyn'),service:el.querySelector('.c-service .dyn')};hFocus()};
+H.tick=function(T){const r=this.r;if(!r)return;const t=T%8,fs=this.fs,B=this.B;
+this.hn.forEach((g,i)=>g.setAttribute('opacity',T<3.2?f(seg(T,.2+i*.35,.55+i*.35)*100)/100:1));
+let k='';for(const q of this.tp){const len=Math.hypot(q[2]-q[0],q[3]-q[1]);k+=dots(q[0],q[1],q[2],q[3],Math.max(1,Math.round(len/80)),T*110/len,f(fs*.27))}r.topic.innerHTML=k;
+const a=this.aq,ap=u=>[f(lerp(a[0],a[2],u)),f(lerp(a[1],a[3],u))];let ad='';
+if(t>=.3&&t<1){const p=ap(seg(t,.3,1));ad+=`<circle class="pk" cx="${p[0]}" cy="${p[1]}" r="${f(fs*.4)}"/>`}
+for(const ft of[1.6,2.6,3.6,4.6,5.6])if(t>=ft&&t<ft+.6){const p=ap(1-seg(t,ft,ft+.6));ad+=`<circle class="fb" cx="${p[0]}" cy="${p[1]}" r="${f(fs*.24)}"/>`}
+if(t>=6.3&&t<7){const p=ap(1-seg(t,6.3,7));ad+=`<circle class="pk" cx="${p[0]}" cy="${p[1]}" r="${f(fs*.44)}"/>`}
+const pr=t<1?0:t<6.2?seg(t,1,6.2):1,rx=B.nav.hw+9,ry=B.nav.hh+9,per=Math.PI*(3*(rx+ry)-Math.sqrt((3*rx+ry)*(rx+3*ry)));
+if(pr>0&&t<7.6){const cx=B.nav.x,cy=B.nav.y;ad+=`<path d="M${cx},${f(cy-ry)}A${f(rx)},${f(ry)} 0 1 1 ${cx},${f(cy+ry)}A${f(rx)},${f(ry)} 0 1 1 ${cx},${f(cy-ry)}" fill="none" stroke="var(--acc)" stroke-width="2.6" stroke-dasharray="${f(per*pr)} ${f(per*1.1)}" opacity="${t>=6.2?f((1-seg(t,7,7.6))*100)/100:1}"/>`}
+r.action.innerHTML=ad;
+const q=this.sq;let sd='';if(t>=2&&t<2.6){const u=seg(t,2,2.6);sd+=`<circle class="pk" cx="${f(lerp(q[0],q[2],u))}" cy="${f(lerp(q[1],q[3],u))}" r="${f(fs*.36)}"/>`}
+if(t>=2.6&&t<2.95)sd+=`<ellipse cx="${B.slot.x}" cy="${B.slot.y}" rx="${f(B.slot.hw+8)}" ry="${f(B.slot.hh+8)}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+if(t>=2.95&&t<3.55){const u=1-seg(t,2.95,3.55);sd+=`<circle class="pk" cx="${f(lerp(q[0],q[2],u))}" cy="${f(lerp(q[1],q[3],u))}" r="${f(fs*.36)}"/>`}
+r.service.innerHTML=sd};
+function hFocus(){const c=H.focus;for(const g of H.g||[])g.setAttribute('opacity',c==='all'||g.classList.contains('c-'+c)?1:.14)}
+for(const b of document.querySelectorAll('#chips .btn'))b.addEventListener('click',()=>{H.focus=b.dataset.c;for(const x of document.querySelectorAll('#chips .btn'))x.setAttribute('aria-pressed',String(x===b));$('#hcap').textContent=HC[H.focus];hFocus()});
+
+/* nodes: talker, listener and rqt_graph */
+const NS={tk:false,ls:false,n:0,l1:[['p','$ ']],l2:[['p','$ ']]};
+function nsRender(){termSet($('#nt1'),NS.l1);termSet($('#nt2'),NS.l2);$('#nb1').textContent=NS.tk?'Stop it (Ctrl+C)':'Run talker';$('#nb2').textContent=NS.ls?'Stop it (Ctrl+C)':'Run listener';paint(RQ)}
+function nsPush(arr,l){arr.push(l);while(arr.length>40)arr.shift()}
+$('#nb1').addEventListener('click',()=>{if(NS.tk){nsPush(NS.l1,['p','^C']);nsPush(NS.l1,['p','$ '])}else{if(NS.l1.length&&NS.l1[NS.l1.length-1][1]==='$ ')NS.l1.pop();nsPush(NS.l1,['p','$ ros2 run demo_nodes_cpp talker'])}NS.tk=!NS.tk;nsRender();if(NS.tk)nsBeat()});
+$('#nb2').addEventListener('click',()=>{if(NS.ls){nsPush(NS.l2,['p','^C']);nsPush(NS.l2,['p','$ '])}else{if(NS.l2.length&&NS.l2[NS.l2.length-1][1]==='$ ')NS.l2.pop();nsPush(NS.l2,['p','$ ros2 run demo_nodes_cpp listener'])}NS.ls=!NS.ls;nsRender()});
+function nsBeat(){if(!NS.tk)return;NS.n++;nsPush(NS.l1,['',`[INFO] [talker]: Publishing: 'Hello World: ${NS.n}'`]);if(NS.ls)nsPush(NS.l2,['',`[INFO] [listener]: I heard: [Hello World: ${NS.n}]`]);termSet($('#nt1'),NS.l1);termSet($('#nt2'),NS.l2)}
+setInterval(()=>{if(NS.tk&&RQ.vis)nsBeat()},1000);
+const RQ={el:$('#rqt'),vis:false,still:1};
+RQ.draw=function(){this.el.innerHTML='<g class="dyn"></g>';this.d=this.el.querySelector('.dyn')};
+RQ.tick=function(T){if(!this.d)return;const A={x:82,y:75,hw:64,hh:24},Bx={x:220,y:75,hw:52,hh:20},C={x:358,y:75,hw:66,hh:24};let s='';
+if(!NS.tk&&!NS.ls){this.d.innerHTML=`<text x="220" y="75" text-anchor="middle" dominant-baseline="central" style="font:500 16px Barlow,sans-serif;fill:var(--mute)">No nodes running yet: start one</text>`;return}
+if(NS.tk){const q=clip(A,Bx,3);s+=`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"/><path class="ahd" d="${ahd(...q,9)}"/>`+dots(...q,2,T*.9,4)}
+if(NS.ls){const q=clip(Bx,C,3);s+=`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"/><path class="ahd" d="${ahd(...q,9)}"/>`+(NS.tk?dots(...q,2,T*.9,4):'')}
+s+=tbox(Bx.x,Bx.y,Bx.hw,Bx.hh,'/chatter',14);if(NS.tk)s+=node(A.x,A.y,A.hw,A.hh,'/talker',14);if(NS.ls)s+=node(C.x,C.y,C.hw,C.hh,'/listener',14);
+s+=`<text x="220" y="128" text-anchor="middle" style="font:500 14px Barlow,sans-serif;fill:var(--mute)">${NS.tk&&NS.ls?'talker publishes, listener subscribes':NS.tk?'publishing, but nobody listens':'subscribed, but nobody publishes'}</text>`;this.d.innerHTML=s};
+nsRender();
+
+/* topics: does the listener match? */
+let tmN=0;
+const TM={el:$('#tmfig'),vis:false,still:1.2};
+TM.draw=function(){const el=this.el,W=el.clientWidth||600;this.fs=clamp(13*900/W,15,30);el.innerHTML='<g class="dyn"></g>';this.d=el.querySelector('.dyn')};
+TM.tick=function(T){if(!this.d)return;const fs=this.fs,nm=$('#tmn').value,ty=$('#tmt').value,okN=nm==='/chatter',okT=ty==='std_msgs/msg/String',ok=okN&&okT;
+const A={x:120,y:80,hw:5.5*.3*fs*1.4+fs,hh:fs*1.1},Bx={x:450,y:80,hw:8*.3*fs+fs*.8,hh:fs},Bc={x:450,y:185,hw:5*.3*fs+fs*.8,hh:fs},C={x:770,y:okN?80:185,hw:7*.3*fs*1.4+fs,hh:fs*1.1};
+let s='';const q1=clip(A,Bx,3);s+=`<line class="pipe" x1="${f(q1[0])}" y1="${f(q1[1])}" x2="${f(q1[2])}" y2="${f(q1[3])}"/><path class="ahd" d="${ahd(...q1,fs*.6)}"/>`+dots(...q1,2,T*.8,f(fs*.3));
+const sb=okN?Bx:Bc,q2=clip(sb,C,3);
+s+=`<line x1="${f(q2[0])}" y1="${f(q2[1])}" x2="${f(q2[2])}" y2="${f(q2[3])}" stroke="${ok?'var(--mute)':'var(--bad)'}" stroke-width="1.6" ${ok?'':'stroke-dasharray="6 6"'} vector-effect="non-scaling-stroke"/><path d="${ahd(...q2,fs*.6)}" fill="${ok?'var(--mute)':'var(--bad)'}"/>`;
+if(ok)s+=dots(...q2,2,T*.8,f(fs*.3));else if(okN){const mx=(q2[0]+q2[2])/2,my=(q2[1]+q2[3])/2,z=fs*.45;s+=`<path d="M${f(mx-z)},${f(my-z)}L${f(mx+z)},${f(my+z)}M${f(mx+z)},${f(my-z)}L${f(mx-z)},${f(my+z)}" stroke="var(--bad)" stroke-width="2.6" vector-effect="non-scaling-stroke"/>`}
+s+=tbox(Bx.x,Bx.y,Bx.hw,Bx.hh,'/chatter',fs*.85);if(!okN)s+=tbox(Bc.x,Bc.y,Bc.hw,Bc.hh,'/chat',fs*.85);
+s+=node(A.x,A.y,A.hw,A.hh,'talker',fs*.9)+node(C.x,C.y,C.hw,C.hh,'listener',fs*.9);
+s+=`<text class="lab" x="${A.x}" y="${f(A.y+A.hh+fs*1.3)}" font-size="${f(fs*.72)}" text-anchor="middle">String</text><text class="lab" x="${C.x}" y="${f(C.y+C.hh+fs*1.3)}" font-size="${f(fs*.72)}" text-anchor="middle" style="${okT?'':'fill:#ffb0b0'}">${okT?'String':'Int64'}</text>`;
+this.d.innerHTML=s};
+function tmText(){const nm=$('#tmn').value,ty=$('#tmt').value,okN=nm==='/chatter',okT=ty==='std_msgs/msg/String';$('#tmo').innerHTML=okN&&okT?`<b>Match.</b> The listener prints <code>I heard: [Hello World: ${tmN}]</code>.`:!okN?`<b>Different name:</b> the listener waits on <code>/chat</code> and hears nothing. Different chat rooms.`:`<b>Same name, different interface:</b> the listener expects <code>Int64</code> but the talker sends <code>String</code>, so nothing is received. Same room, different language.`}
+$('#tmn').addEventListener('change',()=>{tmText();paint(TM)});$('#tmt').addEventListener('change',()=>{tmText();paint(TM)});
+setInterval(()=>{if(TM.vis){tmN++;tmText()}},1000);tmText();
+
+/* topics: teleop drives turtlesim through /turtle1/cmd_vel */
+const TP=simFig($('#tpsim'),1);
+const KEYS={up:[2,0],down:[-2,0],left:[0,2],right:[0,-2]};
+function tpPub(k){const[v,w]=KEYS[k],t=TP.S.ts[0];t.v=v;t.w=w;t.until=T+1;termSet($('#tpecho'),[['d','$ ros2 topic echo /turtle1/cmd_vel'],['','linear:'],['',`  x: ${v.toFixed(1)}`],['','  y: 0.0'],['','  z: 0.0'],['','angular:'],['','  x: 0.0'],['','  y: 0.0'],['',`  z: ${w.toFixed(1)}`],['d','---']]);if(!playing)fastForward(TP,1)}
+for(const b of document.querySelectorAll('#pad .btn'))b.addEventListener('click',()=>tpPub(b.dataset.k));
+$('#pad').addEventListener('keydown',e=>{const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'}[e.key];if(!m)return;e.preventDefault();tpPub(m)});
+termSet($('#tpecho'),[['d','$ ros2 topic echo /turtle1/cmd_vel'],['d','(waiting for the first message: press an arrow)']]);
+
+/* services: a request and a response */
+let svAt=-10;
+const SV={el:$('#svseq'),vis:false,still:0};
+SV.draw=function(){const el=this.el,W=el.clientWidth||400;this.fs=clamp(13*460/W,13,24);el.innerHTML='<g class="dyn"></g>';this.d=el.querySelector('.dyn')};
+SV.tick=function(T){if(!this.d)return;const fs=this.fs,dt=started?T-svAt:9,a=$('#sva').value,b=$('#svb').value,sum=(BigInt(parseInt(a,10)||0)+BigInt(parseInt(b,10)||0)).toString();
+let s=`<line class="fa" x1="80" y1="44" x2="80" y2="160"/><line class="fa" x1="380" y1="44" x2="380" y2="160"/>`+node(80,26,64,fs*.95,'client',fs*.8)+node(380,26,64,fs*.95,'server',fs*.8);
+const r1=seg(dt,0,.6),r2=seg(dt,.9,1.5);
+if(dt>=0){s+=`<line class="pipe" x1="84" y1="78" x2="${f(84+292*r1)}" y2="78"/>`;if(r1<1)s+=`<circle class="pk" cx="${f(84+292*r1)}" cy="78" r="6"/>`;else s+=`<path class="ahd" d="${ahd(300,78,376,78,10)}"/>`;s+=`<text class="lab" x="230" y="${f(70)}" font-size="${f(fs*.8)}" text-anchor="middle">request: a=${esc(a)}, b=${esc(b)}</text>`}
+if(dt>=.6&&dt<.9)s+=`<circle cx="380" cy="104" r="${f(10+8*seg(dt,.6,.9))}" fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+if(dt>=.9){s+=`<line class="pipe" x1="376" y1="132" x2="${f(376-292*r2)}" y2="132"/>`;if(r2<1)s+=`<circle class="pk" cx="${f(376-292*r2)}" cy="132" r="6"/>`;else s+=`<path class="ahd" d="${ahd(160,132,84,132,10)}"/>`;s+=`<text class="lab" x="230" y="${f(124)}" font-size="${f(fs*.8)}" text-anchor="middle">response: sum=${esc(sum)}</text>`}
+if(dt<0)s+=`<text class="lab" x="230" y="104" font-size="${f(fs*.8)}" text-anchor="middle">waiting for a request</text>`;
+this.d.innerHTML=s};
+let svBusy=false;
+$('#svgo').addEventListener('click',async()=>{if(svBusy)return;svBusy=true;$('#svgo').disabled=true;const a=parseInt($('#sva').value,10)||0,b=parseInt($('#svb').value,10)||0;$('#sva').value=a;$('#svb').value=b;const sum=(BigInt(a)+BigInt(b)).toString();svAt=T;paint(SV);
+const out=[['p',`$ ros2 service call /add_two_ints example_interfaces/srv/AddTwoInts "{a: ${a}, b: ${b}}"`],['d','waiting for service to become available...'],['',`requester: making request: example_interfaces.srv.AddTwoInts_Request(a=${a}, b=${b})`],['',''],['','response:'],['',`example_interfaces.srv.AddTwoInts_Response(sum=${sum})`]];const sh=[];
+for(const l of out){sh.push(l);termSet($('#svt'),sh);await wait(220)}svBusy=false;$('#svgo').disabled=false});
+termSet($('#svt'),[['d','Server log, Terminal 1: add_two_ints_server is running and waiting.'],['d','Set a and b, then call the service.']]);
+
+/* services: /spawn */
+const SP=simFig($('#spsim'),1);let spN=1;
+$('#spgo').addEventListener('click',()=>{const x=clamp(parseFloat($('#spx').value)||0,0,WS),y=clamp(parseFloat($('#spy').value)||0,0,WS);$('#spx').value=x.toFixed(1);$('#spy').value=y.toFixed(1);
+if(SP.S.ts.length>=8){termSet($('#spt'),[['e','This page stops at eight turtles: call /reset to clear them.']]);return}
+spN++;const n='turtle'+spN;SP.S.ts.push({n,x,y,th:0,v:0,w:0,until:-1,pen:[]});
+termSet($('#spt'),[['p',`$ ros2 service call /spawn turtlesim/srv/Spawn "{x: ${x.toFixed(1)}, y: ${y.toFixed(1)}}"`],['d','waiting for service to become available...'],['',`requester: making request: turtlesim.srv.Spawn_Request(x=${x.toFixed(1)}, y=${y.toFixed(1)}, theta=0.0, name='')`],['',`response: turtlesim.srv.Spawn_Response(name='${n}')`]]);paint(SP)});
+$('#sprs').addEventListener('click',()=>{SP.S=mkSim();spN=1;termSet($('#spt'),[['p','$ ros2 service call /reset std_srvs/srv/Empty'],['','response: std_srvs.srv.Empty_Response()']]);paint(SP)});
+termSet($('#spt'),[['d','Terminal 1 runs turtlesim_node. Pick x and y (0 to 11), then spawn.']]);
+
+/* actions: service versus action, side by side */
+const SQ={el:$('#seqfig'),vis:false,still:5.9};
+/* arrows: [order, from client?, y, label, thin]; panel 0 = service, 1 = action */
+const SQA=[[0,1,80,'request',0,0],[1,0,130,'response',0,0],[2,1,74,'goal',0,1],[3,0,104,'accepted',1,1],[4,0,140,'feedback',1,1],[5,0,170,'feedback',1,1],[6,0,200,'feedback',1,1],[7,0,250,'result',0,1]];
+SQ.draw=function(){const el=this.el,W=el.clientWidth||600,nr=this.nr=W<560,VW=nr?450:900,VH=nr?600:290;el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);
+const fs=this.fs=clamp(13*VW/W,13,nr?22:28);this.L=nr?[[70,380,0],[70,380,300]]:[[90,360,0],[540,830,0]];let s='';
+[['Service',0],['Action',1]].forEach(([n,p])=>{const[c,sv,oy]=this.L[p];s+=`<text class="lab" x="${c-40}" y="${f(oy+fs)}" font-size="${f(fs)}" style="fill:var(--ink)">${n}</text>`;for(const[x,lab]of[[c,'client'],[sv,'server']])s+=`<line class="fa" x1="${x}" y1="${f(oy+fs*2.6)}" x2="${x}" y2="${oy+282}"/><text class="lab" x="${x}" y="${f(oy+fs*2.1)}" font-size="${f(fs*.8)}" text-anchor="middle">${lab}</text>`});
+el.style.aspectRatio=`${VW} / ${VH}`;el.innerHTML=s+'<g class="dyn"></g>';this.d=el.querySelector('.dyn')};
+SQ.tick=function(T){if(!this.d)return;const t=T%9,fs=this.fs;let s='';
+for(const[i,fromC,y0,lab,thin,p]of SQA){const[c,sv,oy]=this.L[p],x1=fromC?c:sv,x2=fromC?sv:c,y=y0+oy,st=p===0?.4+i*1.1:.4+(i-2)*.9,u=seg(t,st,st+.6);if(u<=0)continue;const xe=lerp(x1,x2,u);
+s+=`<line x1="${x1}" y1="${y}" x2="${f(xe)}" y2="${y}" stroke="${thin?'var(--mute)':'var(--line)'}" stroke-width="${thin?1.3:2}" vector-effect="non-scaling-stroke"/>`;if(u<1)s+=`<circle class="${thin?'fb':'pk'}" cx="${f(xe)}" cy="${y}" r="${thin?4:6}"/>`;else s+=`<path d="${ahd(x1,y,x2,y,10)}" fill="${thin?'var(--mute)':'var(--line)'}"/><text class="lab" x="${f((x1+x2)/2)}" y="${f(y-6)}" font-size="${f(fs*.72)}" text-anchor="middle">${lab}</text>`}
+const[c0,s0]=this.L[0],[c1,s1,o1]=this.L[1];
+if(t>2.5)s+=`<text class="lab" x="${f((c0+s0)/2)}" y="${f(Math.min(200+fs,this.nr?250:282))}" font-size="${f(fs*.72)}" text-anchor="middle">done in one round trip</text>`;
+s+=`<text class="lab" x="${f((c1+s1)/2)}" y="${f(o1+226)}" font-size="${f(fs*.7)}" text-anchor="middle" style="fill:var(--acc)">the client may cancel at any time</text>`;this.d.innerHTML=s};
+
+/* actions: rotate_absolute on turtlesim */
+const AC=simFig($('#acsim'),1);
+const AG={on:false,goal:1,start:0,id:'',head:[]};
+const hex=()=>Array.from({length:32},()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+function acShow(){const t=AC.S.ts[0],rem=AG.on?wrapA(AG.goal-t.th):0,tot=Math.abs(wrapA(AG.goal-AG.start))||1;$('#acfb').textContent=rem.toFixed(2);$('#acbar').style.width=f(AG.on?(1-Math.abs(rem)/tot)*100:0)+'%'}
+function acEnd(st){const t=AC.S.ts[0];AG.on=false;t.until=-1;const delta=wrapA(AG.start-t.th);$('#acst').textContent=st==='SUCCEEDED'?'succeeded':'canceled';
+termSet($('#act'),AG.head.concat(st==='SUCCEEDED'?[['','Result:'],['',`    delta: ${delta.toFixed(4)}`],['',''],['','Goal finished with status: SUCCEEDED']]:[['p','^C'],['','Goal canceled.']]));$('#acgo').disabled=false;$('#accn').disabled=true;acShow()}
+AC.pre=function(now,dt){if(!AG.on)return;const t=this.S.ts[0],rem=wrapA(AG.goal-t.th);if(Math.abs(rem)<.01){acEnd('SUCCEEDED');return}t.th=wrapA(t.th+Math.sign(rem)*Math.min(Math.abs(rem),1*dt));acShow()};
+$('#acth').addEventListener('input',()=>{$('#acthv').textContent=(+$('#acth').value).toFixed(2)});
+$('#acgo').addEventListener('click',()=>{const t=AC.S.ts[0];AG.goal=+$('#acth').value;AG.start=t.th;AG.on=true;AG.id=hex();t.until=-1;
+AG.head=[['p',`$ ros2 action send_goal /turtle1/rotate_absolute turtlesim/action/RotateAbsolute "{theta: ${AG.goal.toFixed(2)}}"`],['d','Waiting for an action server to become available...'],['','Sending goal:'],['',`     theta: ${AG.goal.toFixed(2)}`],['',''],['',`Goal accepted with ID: ${AG.id}`],['','']];
+termSet($('#act'),AG.head);$('#acst').textContent='executing';$('#acgo').disabled=true;$('#accn').disabled=false;acShow();if(!playing){for(let i=0;i<400&&AG.on;i++)AC.pre(T+i*.02,.02);paint(AC)}});
+$('#accn').addEventListener('click',()=>{if(AG.on){acEnd('CANCELED');paint(AC)}});
+termSet($('#act'),[['d','Terminal 1 runs turtlesim_node. Choose theta in radians, then send the goal.']]);acShow();
+
+/* parameters: restart turtlesim with new background colors */
+const PA=simFig($('#pasim'),1);const PDEF=[69,86,255],PN=['background_r','background_g','background_b'];
+const pVals=()=>['#pr','#pg','#pb'].map(id=>clamp(Math.round(+$(id).value||0),0,255));
+function paCmd(){const v=pVals(),ch=PN.map((n,i)=>v[i]!==PDEF[i]?` -p ${n}:=${v[i]}`:'').join('');$('#pacmd').innerHTML=`<span class="p">$ ros2 run turtlesim turtlesim_node${ch?' --ros-args':''}${esc(ch)}</span>`}
+for(const id of['#pr','#pg','#pb'])$(id).addEventListener('input',paCmd);
+$('#pago').addEventListener('click',()=>{const v=pVals();['#pr','#pg','#pb'].forEach((id,i)=>$(id).value=v[i]);paCmd();PA.S=mkSim();PA.S.bg=v;paint(PA);termSet($('#pat'),[['d','(node restarted with the new values)'],['p','$ ros2 param get /turtlesim background_r'],['',`Integer value is: ${v[0]}`],['p','$ ros2 param get /turtlesim background_g'],['',`Integer value is: ${v[1]}`]])});
+$('#pabook').addEventListener('click',()=>{$('#pr').value=0;$('#pg').value=86;$('#pb').value=0;paCmd();$('#pago').click()});
+$('#padef').addEventListener('click',()=>{$('#pr').value=69;$('#pg').value=86;$('#pb').value=255;paCmd();$('#pago').click()});
+paCmd();termSet($('#pat'),[['p','$ ros2 param get /turtlesim background_b'],['','Integer value is: 255']]);
+
+/* launch files */
+const LM1=simFig($('#lam1'),1),LM2=simFig($('#lam2'),1);LM1.off=LM2.off='not running';
+const LS={mode:null,n:0,lines:[]};
+function laNodes(){termSet($('#lal'),LS.mode==='tl'?[['p','$ ros2 node list'],['','/listener'],['','/talker']]:LS.mode==='ms'?[['p','$ ros2 node list'],['','/turtlesim1/turtlesim'],['','/turtlesim2/turtlesim']]:[['p','$ ros2 node list'],['d','(nothing running)']])}
+function laPush(l){LS.lines.push(l);LS.lines=LS.lines.slice(-30);termSet($('#lat'),LS.lines)}
+function laSet(m){if(m==='stop'){if(!LS.mode)return;laPush(['p','^C']);laPush(['d','(every process of the launch file stops)']);LS.mode=null}
+else{if(LS.mode){laPush(['p','^C'])}LS.mode=m;LS.n=0;LS.lines=[];
+if(m==='tl'){laPush(['p','$ ros2 launch demo_nodes_cpp talker_listener_launch.py']);laPush(['','[INFO] [launch]: All log files can be found below ~/.ros/log/...']);laPush(['','[INFO] [talker-1]: process started with pid [2868]']);laPush(['','[INFO] [listener-2]: process started with pid [2871]'])}
+else{laPush(['p','$ ros2 launch turtlesim multisim.launch.py']);laPush(['','[INFO] [launch]: All log files can be found below ~/.ros/log/...']);laPush(['','[INFO] [turtlesim_node-1]: process started with pid [2963]']);laPush(['','[INFO] [turtlesim_node-2]: process started with pid [2965]'])}}
+const ms=LS.mode==='ms';LM1.off=LM2.off=ms?'':'not running';$('#lan1').textContent=ms?'/turtlesim1':'window 1';$('#lan2').textContent=ms?'/turtlesim2':'window 2';paint(LM1);paint(LM2);laNodes()}
+for(const b of document.querySelectorAll('#launch [data-l]'))b.addEventListener('click',()=>laSet(b.dataset.l));
+setInterval(()=>{if(LS.mode==='tl'&&LM1.vis){LS.n++;laPush(['',`[talker-1] [INFO] [talker]: Publishing: 'Hello World: ${LS.n}'`]);laPush(['',`[listener-2] [INFO] [listener]: I heard: [Hello World: ${LS.n}]`])}},1000);
+termSet($('#lat'),[['p','$ '],['d','Pick a launch file above.']]);laNodes();
+
+/* controls and the animation clock */
+const pbs=[...document.querySelectorAll('.pausebtn')];
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,RQ,TM,TP,SV,SP,SQ,AC,PA,LM1,LM2])add(g);
+setPlay(playing);
+function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(playing){T+=dt;for(const g of figs){try{if(g.step)g.step(T,dt);if(g.vis)g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

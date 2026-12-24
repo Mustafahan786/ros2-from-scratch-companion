@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 9 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--cf:#7fe0ff;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.stick{position:sticky;top:76px}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}.btn[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.btn code{font-size:.9em}
+select,input[type=text],input[type=number]{font:15px var(--mono);color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}select{font-family:Barlow,sans-serif;font-size:16px}input[type=number]{width:6.4em}input:disabled{opacity:.55}input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.ph{font-weight:600;margin:0 0 6px}.tl{font:600 14px Barlow,sans-serif;color:var(--mute);margin:0 0 4px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.row>label:not(.chk){display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+.term{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;margin:0;overflow-y:auto}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .w{color:#ffd9a0}.term .d{color:var(--mute)}.term .ok{color:var(--acc);font-weight:500}
+.code{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:8px 0;margin:0;overflow-x:auto;color:var(--ink)}.code .l{display:block;white-space:pre;padding:0 14px 0 46px;position:relative;min-height:1.6em;transition:background .2s}.code .l::before{content:attr(data-n);position:absolute;left:0;width:32px;text-align:right;color:rgba(188,203,238,.45)}
+.code .hl{background:rgba(255,210,63,.24);box-shadow:inset 3px 0 0 var(--acc)}.code .bd{background:rgba(255,107,107,.2);box-shadow:inset 3px 0 0 var(--bad)}.code .c{color:var(--mute);font-style:italic}.code .s{color:#ffe08a}.code .k{color:#a9c8ff}.code.nn .l{padding-left:14px}.code.nn .l::before{content:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips .btn{padding:0 14px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.stat span{font:500 13px var(--mono);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;color:var(--mute)}.stat .ok{border-color:var(--acc);color:var(--acc)}.stat .no{border-color:var(--bad);color:#ffb0b0}
+.card{border:1px solid var(--faint);border-radius:8px;padding:12px;background:rgba(7,31,77,.35)}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .fb{fill:var(--line)}svg .cy{fill:var(--cf)}
+svg .tb{fill:var(--term);stroke:var(--line);stroke-width:1.6;vector-effect:non-scaling-stroke}svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 9 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,440px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:20ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.herofig{margin-top:20px}
+#hcap{min-height:4.8em}
+.rules{display:grid;gap:8px 32px;margin:14px 0 0;padding-left:1.2em;max-width:none}
+@media(min-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.top h2{font-size:clamp(24px,2.6vw,30px);margin:34px 0 0}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>Launch files: every node, one command</h1>
+<p class="lede">Chapter 9 of <i>ROS 2 from Scratch</i> by Edouard Renard closes Part 2 with <b>launch files</b>: one file that starts all your nodes, each with its name, remappings, parameters and namespace. The chapter sets up a bringup package, writes the number app in XML and in Python, includes one launch file in another, configures the nodes, and runs two turtlesim windows with a controller each. This page does the same with the warehouse cell, and every experiment is ready to replay.</p>
+</div>
+<div>
+<p class="ph">Build it up the way the book does</p>
+<div class="chips" id="hsteps"></div>
+<div class="row"><button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button></div>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 600" role="img" aria-label="The warehouse cell runs seven nodes: three camera drivers over the conveyor, two LED panels, a battery node and the cell controller. On the left, the terminals, launch file, YAML file or log of each step; on the right, the cell, where each device comes alive when its node starts. The steps go from seven terminals typed by hand to one launch file, then remapped topics, values from a YAML file, namespaces, and one Ctrl+C that stops everything."></svg></div>
+<figcaption class="cap" id="hcap" aria-live="polite"></figcaption>
+<p class="cap" style="margin-top:4px">These are the book's seven nodes and sixteen parameters (its Figures 9.1 and 9.2), as devices in the warehouse cell: three cameras, two LED panels, a battery, and a controller for the conveyor. A node's dot turns yellow when its process runs. The packages, node names and log messages of the cell are made up for this page.</p>
+</figure>
+<h2>Why launch files</h2>
+<ul class="rules">
+<li>A real application has many nodes and many parameters. Starting each one by hand, in its own terminal, is slow and easy to get wrong.</li>
+<li>A launch file lists the nodes to start. For each, the <b>package</b> and <b>executable</b>, the same two arguments as <code>ros2 run</code>.</li>
+<li>Inside the file, a node can also get a <b>new name</b>, <b>remappings</b>, <b>parameters</b> (one by one or from a YAML file) and a <b>namespace</b>.</li>
+<li>Launch files live in a package of their own, <code>my_robot_bringup</code>, and are installed with <code>colcon build</code>, like code.</li>
+<li><code>ros2 launch &lt;package&gt; &lt;file&gt;</code> starts every node as its own process, all in one terminal. One Ctrl+C stops them all.</li>
+<li>You can write them in XML, Python or YAML. XML is the shortest; Python can do a few things more; either one can include the other.</li>
+</ul>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 10px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#setup">Bringup package</a><a href="#python">XML or Python</a><a href="#configure">Configure nodes</a><a href="#namespaces">Namespaces</a><a href="#challenge">Challenge</a><a href="#recap">Recap</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="setup">
+<style>
+#sbtns{display:grid;gap:6px;margin:0 0 10px}
+#sbtns .btn{justify-content:flex-start;text-align:left;display:flex;align-items:center;gap:10px;padding:6px 14px;line-height:1.25;min-height:44px}
+#sbtns .btn .n{font:700 14px/1 "Barlow Condensed",sans-serif;border:1.5px solid currentColor;border-radius:999px;width:24px;height:24px;display:grid;place-items:center;flex:none}
+#sbtns .btn.done{border-color:var(--acc)}
+#sbtns .btn.done .n{background:var(--acc);color:#0b2a63;border-color:var(--acc)}
+#st{height:200px;margin-top:10px}
+#scap{min-height:3.2em}
+.ftabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 6px}
+.ftabs .btn{min-height:36px;font-size:14px;padding:0 12px}
+#scode{max-height:330px;overflow:auto}
+</style>
+<div class="wrap two">
+<div>
+<h2>A package for launch files</h2>
+<p>Where should a launch file go? Any package would work in theory, but it quickly tangles the dependencies. Say package A depends on package B, and you put a launch file in B that starts nodes from both. Now B also depends on A: a <b>dependency loop</b>, a very bad way to start an application.</p>
+<p>The best practice is a package just for launch files, and no code. By convention, it takes the name of the robot or application plus <code>_bringup</code>. With no robot yet, the book calls it <code>my_robot_bringup</code>; a robot named abc would get <code>abc_bringup</code>.</p>
+<p>Create it in <code>~/ros2_ws/src</code> as an <code>ament_cmake</code> package (that's the default anyway), remove the <code>include</code> and <code>src</code> folders it doesn't need, and make a <code>launch</code> folder. In <code>CMakeLists.txt</code>, one <code>install(DIRECTORY launch DESTINATION share/${PROJECT_NAME}/)</code> installs that folder at each build. You do this setup once per application.</p>
+<h3>The first launch file</h3>
+<p>Choose a name and the <code>.launch.xml</code> extension: <code>number_app.launch.xml</code>. Everything goes between <code>&lt;launch&gt;</code> and <code>&lt;/launch&gt;</code>, and each node is a <code>&lt;node&gt;</code> tag with <code>pkg</code> and <code>exec</code>, the two arguments you'd give <code>ros2 run</code>.</p>
+<p>The launch file starts nodes from <code>my_py_pkg</code> and <code>my_cpp_pkg</code>, so <code>package.xml</code> gets one <code>&lt;exec_depend&gt;</code> for each. There's nothing to build against them, so this weaker tag is enough: they're only needed to run.</p>
+<p>Then build the package, source, and start it with <code>ros2 launch &lt;package_name&gt; &lt;launch_file_name&gt;</code>. Each executable runs as its own process, named after it with a number (<code>number_publisher-1</code>) and shown with its pid, and the logs of all the nodes share the one terminal.</p>
+<p>Try the steps on the right in order, or skip one and launch anyway: the errors are the ones you'd get.</p>
+</div>
+<figure>
+<div id="sbtns"></div>
+<div class="row" style="margin-bottom:10px"><button class="btn" type="button" id="sk">Ctrl+C</button><button class="btn" type="button" id="sreset">Start over</button></div>
+<div class="sheet"><svg id="sfig" viewBox="0 0 460 300" role="img" aria-label="Two folders side by side: the package's source folder in ~/ros2_ws/src, where you write files, and its install folder in ~/ros2_ws/install, where colcon build copies them. ros2 launch only reads the installed copy."></svg></div>
+<div class="ftabs" id="sftabs"></div>
+<div class="code" id="scode"></div>
+<div class="term" id="st" aria-live="polite"></div>
+<p class="cap" id="scap" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="python">
+<style>
+#xpcode{display:grid;gap:10px}
+#ifig-w{margin-top:10px}
+#icode{max-height:360px;overflow:auto}
+</style>
+<div class="wrap two">
+<div>
+<h2>The same file in Python</h2>
+<p>Python launch files go in the same <code>launch</code> folder, with the <code>.launch.py</code> extension, so the package needs no new setup. For the same two nodes, three rules:</p>
+<ol>
+<li>The file has a <code>generate_launch_description()</code> function. Watch for typos in that name.</li>
+<li>That function creates a <code>LaunchDescription</code> object, from the <code>launch</code> module, and returns it.</li>
+<li>Each node is a <code>Node</code> object, from <code>launch_ros.actions</code>, with a <code>package</code> and an <code>executable</code>, added to the description with <code>add_action()</code>.</li>
+</ol>
+<p>The dependencies are the same, so <code>package.xml</code> is done. Build again to install it, source, and run <code>ros2 launch my_robot_bringup number_app.launch.py</code>: same nodes, same logs.</p>
+<h3>XML or Python?</h3>
+<p>ROS 1 used XML launch files. Early in ROS 2, only Python was documented, so Python became the default. Python looked promising, since you could add logic. In practice, the author found that most launch files have no logic at all; they're descriptions, which is what XML is for.</p>
+<p>The cost shows already: four lines of XML against about twenty of Python, and every feature (parameters, arguments, conditions, paths) adds Python imports that are hard to find. A good XML, YAML or Python launch file does exactly the same thing, and XML is coming back in the documentation. The book's advice: <b>XML by default</b>; Python only for a feature that needs it, in its own file that you include.</p>
+<h3>One launch file inside another</h3>
+<p>Any launch file can include any other, whatever the language. In XML, an <code>&lt;include&gt;</code> tag; <code>$(find-pkg-share my_robot_bringup)</code> finds the package's installed <code>share</code> folder, and you add the path to the file. The same line works in any XML launch file: change the package and file names.</p>
+<p>The other way, an XML file included in a Python one, takes an <code>IncludeLaunchDescription</code>, an <code>XMLLaunchDescriptionSource</code> and the path built in Python. That extra complexity buys nothing here. When the author must write Python, he finds an existing launch file that does what he needs and adapts it.</p>
+</div>
+<figure>
+<p class="tl">The number app, twice</p>
+<div class="chips" id="xpch"></div>
+<div id="xpcode">
+<div><p class="tl">launch/number_app.launch.xml</p><div class="code" id="xc"></div></div>
+<div><p class="tl">launch/number_app.launch.py</p><div class="code" id="pc"></div></div>
+</div>
+<div class="stat" id="xpst"></div>
+<p class="cap" id="xpcap"></p>
+<p class="tl" style="margin-top:20px">Include one launch file in another</p>
+<div class="row"><div class="seg" id="imain" style="margin:0"><button class="btn" type="button" data-im="xml" aria-pressed="true">Main file: XML</button><button class="btn" type="button" data-im="py" aria-pressed="false">Main file: Python</button></div><div class="seg" id="iinc" style="margin:0"><button class="btn" type="button" data-ii="py" aria-pressed="true">Includes: .launch.py</button><button class="btn" type="button" data-ii="xml" aria-pressed="false">Includes: .launch.xml</button></div></div>
+<div class="sheet" id="ifig-w"><svg id="ifig" viewBox="0 0 460 230" role="img" aria-label="The main launch file contains an include. $(find-pkg-share my_robot_bringup) becomes the package's install share folder, then the path to the included file is added; the included file's two nodes start as if they were written in the main file."></svg></div>
+<p class="tl" style="margin-top:10px" id="ititle"></p>
+<div class="code" id="icode"></div>
+<p class="cap" id="icap"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="configure">
+<style>
+#kopts{display:grid;gap:2px 16px;margin-bottom:6px}
+@media(min-width:620px){#kopts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#kcode{max-height:330px;overflow:auto}
+#kyaml{max-height:260px;overflow:auto}
+#kt{height:230px}
+#kls{height:230px}
+.kg{display:grid;gap:10px;margin-top:10px}
+@media(min-width:620px){.kg{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#kcap{min-height:4.8em}
+.krow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:6px 0 4px}
+.krow label{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Configure nodes in the launch file</h2>
+<p>Everything you did with <code>ros2 run</code> in Part 2 works inside a launch file: rename a node, rename its topics, services and actions, give it parameters.</p>
+<p>To rename a node, add a <code>name</code> argument to its <code>&lt;node&gt;</code> tag. Renaming a topic, service or action is called <b>remapping</b>: a <code>&lt;remap from="/topic1" to="/topic2" /&gt;</code> tag inside the <code>&lt;node&gt;</code>, one per line, as many as you need.</p>
+<p>A quick XML reminder: a tag with nothing inside closes itself, <code>&lt;node /&gt;</code>. To put tags inside a tag, open it and close it later, as with <code>&lt;launch&gt;…&lt;/launch&gt;</code> or <code>&lt;node&gt;…&lt;/node&gt;</code>.</p>
+<p>The book's example starts two <code>number_publisher</code> nodes, renamed <code>num_pub1</code> and <code>num_pub2</code> to avoid a name conflict, and one <code>number_counter</code>, and moves the topic from <code>number</code> to <code>my_number</code>. Every node that publishes or subscribes on that topic gets the same <code>&lt;remap&gt;</code> tag. In Python, that's <code>name="num_pub1"</code> and <code>remappings=[("/number", "/my_number")]</code> in each <code>Node</code>.</p>
+<h3>Parameters</h3>
+<p>For a value, one <code>&lt;param name="number" value="3" /&gt;</code> per parameter inside the <code>&lt;node&gt;</code>, like <code>-p number:=3</code>. In Python, a list of dictionaries: <code>parameters=[{"number": 3}, {"publish_period": 1.5}]</code>.</p>
+<p>For many values, use a YAML params file, which isn't the same as a YAML launch file. Put it in a new <code>config</code> folder of the bringup package, add <code>config</code> to the <code>install(DIRECTORY launch config …)</code> line, and load it with <code>&lt;param from="$(find-pkg-share my_robot_bringup)/config/number_params.yaml" /&gt;</code>. In Python, build the path with <code>os.path.join(get_package_share_directory("my_robot_bringup"), "config", "number_params.yaml")</code> and pass it in <code>parameters=[param_config]</code>.</p>
+<p>The section names in the YAML file must match the nodes' names exactly, so <code>/num_pub2</code> loads into the node named <code>num_pub2</code>. After each change, build the package again and source before you launch. Tip: <code>rqt_graph</code> shows at a glance whether a topic has the same name on both sides.</p>
+<h3>One thing to watch</h3>
+<p>The book's final <code>number_app.launch.xml</code> also puts the nodes in the namespace <code>/abc</code>, coming next. Then the topic is <code>/abc/number</code>, and the rule <code>from="/number"</code>, with its leading slash, no longer matches it: the remap is skipped without a word, and the nodes talk on <code>/abc/number</code>. Written without slashes, <code>from="number" to="my_number"</code>, the rule follows the namespace and the topic becomes <code>/abc/my_number</code>. Turn on both options on the right to see it.</p>
+</div>
+<figure>
+<div id="kopts">
+<label class="chk"><input type="checkbox" id="kname" checked> name: num_pub1, num_pub2</label>
+<label class="chk"><input type="checkbox" id="kremap" checked> remap number to my_number</label>
+<label class="chk"><input type="checkbox" id="kval" checked> num_pub1: number 3, publish_period 1.5</label>
+<label class="chk"><input type="checkbox" id="kyml" checked> num_pub2: values from the YAML file</label>
+<label class="chk"><input type="checkbox" id="kns"> namespace /abc for all three</label>
+</div>
+<div class="krow" id="krelrow"><label>Remap rule<select id="krel"><option value="abs">from="/number" to="/my_number" (the book's)</option><option value="rel">from="number" to="my_number"</option></select></label></div>
+<div class="sheet"><svg id="kfig" viewBox="0 0 460 280" role="img" aria-label="The graph that rqt_graph would show: the two publisher nodes, the topic in the middle with its full name, and the counter node. Messages travel along the arrows with the values each publisher sends."></svg></div>
+<div class="kg">
+<div><p class="tl">Launch terminal</p><div class="term" id="kt" aria-live="off"></div></div>
+<div><p class="tl">ros2 node list, ros2 topic list</p><div class="term" id="kls" aria-live="polite"></div></div>
+</div>
+<p class="cap" id="kcap" aria-live="polite"></p>
+<div class="row" style="margin-top:14px"><div class="seg" id="klang" style="margin:0"><button class="btn" type="button" data-kl="xml" aria-pressed="true">XML</button><button class="btn" type="button" data-kl="py" aria-pressed="false">Python</button></div></div>
+<p class="tl" style="margin-top:8px" id="kctitle">launch/number_app.launch.xml</p>
+<div class="code" id="kcode"></div>
+<div class="krow"><label>YAML section names<select id="kkey"><option value="ch8">/num_pub1, /num_pub2</option><option value="ch9">/abc/num_pub1, /abc/num_pub2</option></select></label></div>
+<p class="tl">config/number_params.yaml</p>
+<div class="code" id="kyaml"></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="namespaces">
+<style>
+#rctl{display:grid;gap:10px 14px;margin-bottom:10px}
+@media(min-width:620px){#rctl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#rctl label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#rctl select{width:100%}
+#rt{height:240px;margin-top:10px}
+#rcap{min-height:4.8em}
+.term .c{color:var(--cf)}
+</style>
+<div class="wrap two">
+<div>
+<h2>Namespaces</h2>
+<p>A namespace is a container with a name. It groups things and keeps their names from clashing. Picture two identical robots in one application, each with a <code>robot_controller</code> node and a <code>cmd_vel</code> topic. Instead of renaming every node, topic, service and action of the second robot, add a namespace: <code>/robot1/robot_controller</code> and <code>/robot1/cmd_vel</code>, <code>/robot2/robot_controller</code> and <code>/robot2/cmd_vel</code>. Same application, independent commands.</p>
+<p>With <code>ros2 run</code>, after <code>--ros-args</code>, add <code>-r __ns:=/abc</code>: the same <code>-r</code> as for renaming a node, with <code>__ns</code> in place of <code>__node</code>. The node becomes <code>/abc/number_publisher</code>, its logs say <code>[abc.number_publisher]</code>, and its topic becomes <code>/abc/number</code>. Services and actions get the namespace the same way.</p>
+<p><b>Important:</b> that works because the code names the topic <code>number</code>, with no leading slash. A name like <code>/number</code> is global: the namespace changes the node's name, but not the topic's. Keep that in mind when you name topics, services and actions in your code.</p>
+<p>A node that talks to a namespaced node needs the namespace too, or a remap. Started with <code>-r __ns:=/abc</code>, <code>number_counter</code> subscribes to <code>/abc/number</code> and counts again. Check with <code>rqt_graph</code>: name mismatches get frequent with namespaces. You can combine options, like <code>-r __ns:=/abc -r __node:=num_pub</code>.</p>
+<h3>In a launch file</h3>
+<p>A <code>namespace="/abc"</code> argument in the <code>&lt;node&gt;</code> tag; in Python, <code>namespace="/abc"</code> in the <code>Node</code>. Give the same namespace to the nodes it talks to.</p>
+<p>And update the YAML params file: the section for <code>num_pub2</code> must become <code>/abc/num_pub2</code>. With the old name, the values go to a <code>/num_pub2</code> node that doesn't exist, and the node quietly keeps its defaults. Check your params files whenever you add a namespace. You can try it above with the section names.</p>
+</div>
+<figure class="stick">
+<div id="rctl">
+<label>Namespace<select id="rns"><option value="">none</option><option value="/abc" selected>-r __ns:=/abc</option></select></label>
+<label>Node name<select id="rnode"><option value="">number_publisher</option><option value="num_pub">-r __node:=num_pub</option></select></label>
+<label>Topic name in the code<select id="rtopic"><option value="number" selected>"number"</option><option value="/number">"/number"</option></select></label>
+<label>Remap rule<select id="rremap"><option value="">none</option><option value="/number:=/my_number">-r /number:=/my_number</option><option value="number:=my_number">-r number:=my_number</option></select></label>
+</div>
+<div class="sheet"><svg id="rfig" viewBox="0 0 460 260" role="img" aria-label="How ROS 2 builds the final names. The node's name is its namespace plus its name. A relative topic name gets the namespace in front; a name with a leading slash stays as it is. A remap rule is expanded the same way, and it applies only if it matches the expanded topic name exactly."></svg></div>
+<div class="term" id="rt" aria-live="polite"></div>
+<p class="cap" id="rcap" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="challenge">
+<style>
+#cpre{margin-bottom:8px}
+.cpair{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:2px 0}
+.cpair b{font:600 15px Barlow,sans-serif;min-width:5.4em}
+#cwin{display:grid;gap:10px;margin-top:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#cwin .sheet{overflow:hidden}
+.wt{font:600 13px/1.3 Barlow,sans-serif;color:var(--mute);padding:6px 10px;border-bottom:1px solid var(--faint);display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;min-height:3.3em}
+.wt span:last-child{color:var(--acc)}
+#ct{height:220px}
+#ctl{height:220px}
+.cg{display:grid;gap:10px;margin-top:10px}
+@media(min-width:620px){.cg{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#ccode{max-height:380px;overflow:auto}
+#cyml{max-height:300px;overflow:auto}
+#ccap{min-height:4.8em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Challenge: two turtles, two controllers</h2>
+<p>The last challenge of Part 2 starts two turtlesim windows, with one turtle each, and one <code>turtle_controller</code> per turtle, each one controlling only its own turtle. Every node gets its own settings:</p>
+<ul>
+<li>First window: a red background (128 for red). Its controller: color 1 black, color 2 white, velocity 1.5.</li>
+<li>Second window: a green background (128 for green). Its controller: color 1 white, color 2 black, velocity 0.5.</li>
+</ul>
+<p>Write a <code>turtle_params.yaml</code> and install it, then a launch file with the four nodes, in the namespaces <code>t1</code> and <code>t2</code>. Start with one pair, then add the second. One rule: <b>don't change the nodes' code</b>, the ch8 code as it is. In real projects you often can't, so fixing names from the launch file is a skill worth having.</p>
+<h3>Solution</h3>
+<p>First the names. With a namespace and no new name, the nodes are <code>/t1/turtlesim</code>, <code>/t2/turtlesim</code>, <code>/t1/turtle_controller</code> and <code>/t2/turtle_controller</code>, and those are the four sections of the YAML file. Each <code>&lt;node&gt;</code> loads the whole file and takes its own section. <code>package.xml</code> gets two more <code>&lt;exec_depend&gt;</code> tags, for <code>turtlesim</code> and <code>turtle_controller</code>.</p>
+<p>Launch one pair, and the window opens, red, but the turtle doesn't move. <code>ros2 topic list</code> shows why: turtlesim listens on <code>/t1/turtle1/cmd_vel</code>, and the controller publishes on <code>/turtle1/cmd_vel</code>. The code says <code>/turtle1/cmd_vel</code>, with a leading slash, so the name is global and the namespace doesn't apply.</p>
+<p>Without touching the code, the fix is three remaps in the controller's <code>&lt;node&gt;</code>: the pose and cmd_vel topics and the set_pen service, each from <code>/turtle1/…</code> to <code>/t1/turtle1/…</code>. The turtle moves. For the second pair, copy the two nodes and replace <code>t1</code> with <code>t2</code>.</p>
+<p>Try one remap at a time on the right. With pose and cmd_vel only, the turtle starts, then the controller asks for <code>set_pen</code>, a service nobody offers under that name, and waits there forever: the turtle stops after a second.</p>
+</div>
+<figure>
+<div class="chips" id="cpre"><button class="btn" type="button" data-cp="0" aria-pressed="true">First try: t1, no remaps</button><button class="btn" type="button" data-cp="1" aria-pressed="false">Add the three remaps</button><button class="btn" type="button" data-cp="2" aria-pressed="false">Add the t2 pair</button></div>
+<div id="cctl"></div>
+<div id="cwin">
+<div class="sheet"><div class="wt"><span>TurtleSim: /t1/turtlesim</span><span id="cw1s"></span></div><svg id="csim1" viewBox="0 0 300 300" role="img" aria-label="The first turtlesim window, red, for the t1 pair."></svg></div>
+<div class="sheet"><div class="wt"><span>TurtleSim: /t2/turtlesim</span><span id="cw2s"></span></div><svg id="csim2" viewBox="0 0 300 300" role="img" aria-label="The second turtlesim window, green, for the t2 pair."></svg></div>
+</div>
+<div class="cg">
+<div><p class="tl">Launch terminal</p><div class="term" id="ct" aria-live="off"></div></div>
+<div><p class="tl">ros2 topic list</p><div class="term" id="ctl" aria-live="polite"></div></div>
+</div>
+<p class="cap" id="ccap" aria-live="polite"></p>
+<p class="tl" style="margin-top:14px">launch/turtlesim_control.launch.xml</p>
+<div class="code" id="ccode"></div>
+<p class="tl" style="margin-top:10px">config/turtle_params.yaml</p>
+<div class="code" id="cyml"></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="recap">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--faint)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+td small{color:var(--mute);font-size:13px}
+td code{display:block;margin:2px 0;font-size:13px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--faint)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+</style>
+<div class="wrap">
+<h2>Recap: launch files in one table</h2>
+<p>Write the launch file in the bringup package, install it with <code>colcon build</code>, source, and start it with <code>ros2 launch</code>. Each line below is something you'd otherwise type with <code>ros2 run</code>.</p>
+<table class="stack">
+<thead><tr><th>Step</th><th>XML</th><th>Python</th></tr></thead>
+<tbody>
+<tr><td data-l="Step"><b>The package</b><small>once per application</small></td><td data-l="Commands and files" colspan="2"><code>ros2 pkg create my_robot_bringup --build-type ament_cmake</code><code>rm -r include/ src/ &amp;&amp; mkdir launch config</code><code>install(DIRECTORY launch config DESTINATION share/${PROJECT_NAME}/)</code><code>&lt;exec_depend&gt;my_py_pkg&lt;/exec_depend&gt;</code></td></tr>
+<tr><td data-l="Step"><b>Start nodes</b></td><td data-l="XML"><code>&lt;launch&gt;</code><code>&nbsp;&nbsp;&lt;node pkg="my_py_pkg" exec="number_publisher"/&gt;</code><code>&lt;/launch&gt;</code></td><td data-l="Python"><code>def generate_launch_description():</code><code>&nbsp;&nbsp;ld = LaunchDescription()</code><code>&nbsp;&nbsp;ld.add_action(Node(package="my_py_pkg",</code><code>&nbsp;&nbsp;&nbsp;&nbsp;executable="number_publisher"))</code><code>&nbsp;&nbsp;return ld</code></td></tr>
+<tr><td data-l="Step"><b>Run it</b></td><td data-l="Commands" colspan="2"><code>colcon build --packages-select my_robot_bringup</code><code>source install/setup.bash</code><code>ros2 launch my_robot_bringup number_app.launch.xml</code></td></tr>
+<tr><td data-l="Step"><b>Rename</b></td><td data-l="XML"><code>name="num_pub1"</code></td><td data-l="Python"><code>name="num_pub1"</code></td></tr>
+<tr><td data-l="Step"><b>Remap</b></td><td data-l="XML"><code>&lt;remap from="/number" to="/my_number" /&gt;</code></td><td data-l="Python"><code>remappings=[("/number", "/my_number")]</code></td></tr>
+<tr><td data-l="Step"><b>Parameter values</b></td><td data-l="XML"><code>&lt;param name="number" value="3" /&gt;</code></td><td data-l="Python"><code>parameters=[{"number": 3}]</code></td></tr>
+<tr><td data-l="Step"><b>YAML params file</b><small>in config/</small></td><td data-l="XML"><code>&lt;param from="$(find-pkg-share my_robot_bringup)/config/number_params.yaml" /&gt;</code></td><td data-l="Python"><code>param_config = os.path.join(</code><code>&nbsp;&nbsp;get_package_share_directory("my_robot_bringup"),</code><code>&nbsp;&nbsp;"config", "number_params.yaml")</code><code>parameters=[param_config]</code></td></tr>
+<tr><td data-l="Step"><b>Namespace</b></td><td data-l="XML"><code>namespace="/abc"</code><small>YAML sections become /abc/num_pub2</small></td><td data-l="Python"><code>namespace="/abc"</code><small>with ros2 run: -r __ns:=/abc</small></td></tr>
+<tr><td data-l="Step"><b>Include</b></td><td data-l="XML"><code>&lt;include file="$(find-pkg-share my_robot_bringup)/launch/number_app.launch.py" /&gt;</code></td><td data-l="Python"><code>IncludeLaunchDescription(XMLLaunchDescriptionSource(path))</code></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Part 2 is done. Chapter 10 starts Part 3, toward a robot of your own in simulation, with TransForms (TFs) in RViz.</p>
+<p class="cap">The text paraphrases Chapter 9 of <i>ROS 2 from Scratch</i> (Packt, 2024). The launch files, YAML files and code are the book's own files from the ch9 folder of its GitHub repository, <a href="https://github.com/PacktPublishing/ROS-2-from-Scratch">PacktPublishing/ROS-2-from-Scratch</a> (MIT License, © 2024 Packt). Terminal output follows the book's and ROS 2 Jazzy's own messages, simplified. The drawings and the warehouse cell are an original illustration.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+function dynFig(el,still){return{el,vis:false,still,draw(){this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)}}}
+function nrFig(el,still,W,N){const g=dynFig(el,still);g.draw=function(){this.nr=(this.el.clientWidth||440)<460;const[VW,VH]=this.nr?N:W;this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};return g}
+
+/* helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+const line=(q,extra='')=>`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"${extra}/>`;
+const arrow=(q,s=8)=>line(q)+`<path class="ahd" d="${ahd(...q,s)}"/>`;
+const arrow2=(q,s=8)=>arrow(q,s)+`<path class="ahd" d="${ahd(q[2],q[3],q[0],q[1],s)}"/>`;
+const at=(q,u)=>[lerp(q[0],q[2],u),lerp(q[1],q[3],u)];
+const ellN=(x,y,hw,hh,label,fs,extra='')=>`<ellipse class="pt" cx="${f(x)}" cy="${f(y)}" rx="${f(hw)}" ry="${f(hh)}"${extra}/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px">${esc(label)}</text>`;
+const pill=(x,y,hw,hh,name,iface,fs)=>`<rect class="tb" x="${f(x-hw)}" y="${f(y-hh)}" width="${f(hw*2)}" height="${f(hh*2)}" rx="6"/><text class="tg" x="${f(x)}" y="${f(iface?y-fs*.5:y)}" style="font-size:${f(fs)}px;fill:var(--acc)">${esc(name)}</text>`+(iface?`<text class="lab" x="${f(x)}" y="${f(y+fs*.78)}" font-size="${f(fs*.82)}" text-anchor="middle" dominant-baseline="central">${esc(iface)}</text>`:'');
+const COL={acc:'var(--acc)',cf:'var(--cf)',bad:'var(--bad)'};
+function env(x,y,txt,col,fs){const w=txt.length*fs*.6+fs*1.3,h=fs*1.7;return`<g transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="4" fill="var(--term)" stroke="${COL[col]}" stroke-width="1.8" vector-effect="non-scaling-stroke"/><text class="tg" x="0" y="0" style="font-size:${f(fs)}px;fill:${COL[col]}">${esc(txt)}</text></g>`}
+function termSet(el,lines){el.innerHTML=lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+function Term(el,max=120){const L=[];return{set(a){L.length=0;L.push(...a);termSet(el,L)},push(...a){L.push(...a);while(L.length>max)L.shift();termSet(el,L)}}}
+let lastUs=0;
+function stamp(){let us=Date.now()*1000+Math.floor(Math.random()*1000);if(us<=lastUs)us=lastUs+20+Math.floor(Math.random()*80);lastUs=us;return Math.floor(us/1e6)+'.'+String(us%1e6).padStart(6,'0')+String(Math.floor(Math.random()*1000)).padStart(3,'0')}
+const info=(node,text)=>['',`[INFO] [${stamp()}] [${node}]: ${text}`];
+const warn=(node,text)=>['w',`[WARN] [${stamp()}] [${node}]: ${text}`];
+const HLRE={py:/(#.*$)|("[^"]*"|'[^']*')|\b(import|from|class|def|if|elif|else|for|in|while|not|and|pass|return|None|True|False|self|super)\b/g,cpp:/(\/\/.*$)|("[^"]*")|(#include)|\b(class|public|private|int|double|char|auto|void|return|this|using|namespace|const|true|false|if|else|for|while)\b/g,cm:/(#.*$)|("[^"]*")|\b(cmake_minimum_required|project|find_package|install|DIRECTORY|DESTINATION|REQUIRED|ament_package|if|endif|add_compile_options)\b/g,srv:/(#.*$)|(^---$)|\b(bool|int64|uint8|string|float64)\b/g,mix:/(^#.*$)|(^\$.*$)|(<\/?[a-z_]+>)/g,yaml:/(#.*$)|("[^"]*"|'[^']*')|(^\s*[\w\/]+:)/g,xml:/(<!--.*?-->)|("[^"]*")|(<\?[\w-]+|\?>|<\/?[\w:-]+|\/?>)/g};
+function hlLine(s,lang){const re=HLRE[lang];re.lastIndex=0;let out='',i=0,m;while((m=re.exec(s))){if(!m[0].length){re.lastIndex++;continue}out+=esc(s.slice(i,m.index));out+=`<span class="${m[1]?'c':m[2]?'s':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}return out+esc(s.slice(i))}
+const codeHTML=(lines,lang)=>lines.map((s,i)=>`<span class="l" data-n="${i+1}">${hlLine(s,lang)}</span>`).join('');
+function mark(el,ns,cls='hl'){for(const l of el.querySelectorAll('.l')){l.classList.toggle(cls,ns.includes(+l.dataset.n));if(cls==='hl')l.classList.remove('bd')}}
+function seg2(el,attr,fn){for(const b of $$(`[${attr}]`,el))b.addEventListener('click',()=>{for(const x of $$(`[${attr}]`,el))x.setAttribute('aria-pressed',String(x===b));fn(b.getAttribute(attr))})}
+/* ---------- chapter 9 ---------- */
+const fmtD=v=>Number.isInteger(v)?v.toFixed(1):String(Math.round(v*1000)/1000);
+const ICON={usbcam:'<rect class="ln" x="-15" y="-10" width="30" height="20" rx="5"/><circle class="ln" cx="0" cy="0" r="6"/><circle class="pk" cx="0" cy="0" r="2"/>'};
+const icon=(k,x,y,s)=>`<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})">${ICON[k]}</g>`;
+const txt=(x,y,s,fz,extra='',cls='lab')=>`<text class="${cls}" x="${f(x)}" y="${f(y)}" font-size="${f(fz)}"${extra}>${esc(s)}</text>`;
+const mono=(x,y,s,fz,fill='var(--ink)',anchor='start',extra='')=>`<text x="${f(x)}" y="${f(y)}" style="font:500 ${f(fz)}px var(--mono);fill:${fill}" text-anchor="${anchor}"${extra}>${esc(s)}</text>`;
+const hst=k=>`${1796998012+Math.floor(k)}.${String(204728817+Math.floor(k*7919)*1009%799999999).padStart(9,'0')}`;
+
+/* ===== hero: the warehouse cell, by hand and then with one launch file ===== */
+const CAM=[{name:'camera_inbound',ns:'inbound',dev:'/dev/ttyUSB0',fps:30,col:'var(--acc)'},{name:'camera_overhead',ns:'overhead',dev:'/dev/ttyUSB2',fps:60,col:'#ffffff'},{name:'camera_outbound',ns:'outbound',dev:'/dev/ttyUSB1',fps:60,col:'var(--cf)'}];
+const CN=[{exe:'camera_driver',name:'camera_inbound'},{exe:'camera_driver',name:'camera_overhead'},{exe:'camera_driver',name:'camera_outbound'},{exe:'led_panel',name:'led_panel_1'},{exe:'led_panel',name:'led_panel_2'},{exe:'battery',name:'battery'},{exe:'cell_controller',name:'cell_controller'}];
+const CLOG=['Streaming /dev/ttyUSB0 at 30 FPS','Streaming /dev/ttyUSB2 at 60 FPS','Streaming /dev/ttyUSB1 at 60 FPS','3 LEDs: [0, 0, 0]','5 LEDs: [0, 1, 0, 0, 1]','Low level at 20.0 %','Conveyor at 0.4 m/s'];
+const TAB=[
+['$ ros2 run cell_cameras camera_driver --ros-args','  -r __node:=camera_inbound -p device_name:=/dev/ttyUSB0','  -p fps:=30 -p simulation_mode:=false'],
+['$ ros2 run cell_cameras camera_driver --ros-args','  -r __node:=camera_overhead -p device_name:=/dev/ttyUSB2','  -p fps:=60 -p simulation_mode:=false'],
+['$ ros2 run cell_cameras camera_driver --ros-args','  -r __node:=camera_outbound -p device_name:=/dev/ttyUSB1','  -p fps:=60 -p simulation_mode:=false'],
+['$ ros2 run cell_lights led_panel --ros-args','  -r __node:=led_panel_1 -p led_states:=[0,0,0]'],
+['$ ros2 run cell_lights led_panel --ros-args','  -r __node:=led_panel_2'],
+['$ ros2 run cell_power battery --ros-args','  -p low_level:=20.0'],
+['$ ros2 run cell_control cell_controller --ros-args','  -p belt_speed:=0.4 -p parcel_gap:=0.8','  -p max_parcels:=20 -p autostart:=true']];
+const TV=[3,3,3,1,0,1,4],TT=k=>.3+k*1.85,TON=k=>TT(k)+1.45;
+const PSTART=k=>`[INFO] [${CN[k].exe}-${k+1}]: process started with pid [${4101+k}]`;
+const XFOLD=['<launch>','  <node pkg="cell_cameras" exec="camera_driver"','        name="camera_inbound">…</node>','  <node pkg="cell_cameras" exec="camera_driver"','        name="camera_overhead">…</node>','  <node pkg="cell_cameras" exec="camera_driver"','        name="camera_outbound">…</node>','  <node pkg="cell_lights" exec="led_panel"','        name="led_panel_1">…</node>','  <node pkg="cell_lights" exec="led_panel"','        name="led_panel_2">…</node>','  <node pkg="cell_power" exec="battery">…</node>','  <node pkg="cell_control"','        exec="cell_controller">…</node>','</launch>'];
+const XNL=[[1,2],[3,4],[5,6],[7,8],[9,10],[11],[12,13]];
+const HS=[
+{name:'Seven terminals',P:15},
+{name:'One launch file',P:11,title:'launch/cell.launch.xml, then one terminal',
+lines:[...XFOLD,'','$ ros2 launch cell_bringup cell.launch.xml',...CN.map((n,k)=>PSTART(k)),`[camera_driver-1] [INFO] [${hst(2)}] [camera_inbound]: ${CLOG[0]}`,`[cell_controller-7] [INFO] [${hst(3)}] [cell_controller]: ${CLOG[6]}`],
+typing:[{ls:[16],t0:.5,t1:1.7}],show:[...CN.map((n,k)=>({l:17+k,t:2+k*.1})),{l:24,t:2.9},{l:25,t:3.3}],
+hl:CN.map((n,k)=>({t0:2+k*.1,t1:2.7+k*.1,ls:XNL[k]}))},
+{name:'Rename and remap',P:12,title:'launch/cell.launch.xml, then a terminal',
+lines:['<node pkg="cell_cameras" exec="camera_driver"','      name="camera_inbound">','  <remap from="image" to="inbound/image"/>','  …','</node>','<!-- camera_overhead and camera_outbound: the same,','     to overhead/image and outbound/image -->','','$ ros2 topic list','/image','/parameter_events','/rosout','$ ros2 topic list','/inbound/image','/outbound/image','/overhead/image','/parameter_events','/rosout'],
+typing:[{ls:[8],t0:.4,t1:1.2},{ls:[2],t0:3.6,t1:4.4},{ls:[12],t0:5.9,t1:6.6}],
+show:[{l:9,t:1.4},{l:10,t:1.45},{l:11,t:1.5},{l:5,t:4.5},{l:6,t:4.5},{l:13,t:6.8},{l:14,t:6.85},{l:15,t:6.9},{l:16,t:6.95},{l:17,t:7}],
+hide:[{l:8,t:5.5},{l:9,t:5.5},{l:10,t:5.5},{l:11,t:5.5}],c:{9:'c',10:'c',11:'c',13:'c',14:'c',15:'c',16:'c',17:'c',5:'m',6:'m'},
+hl:[{t0:1.4,t1:3.4,ls:[9],bad:1},{t0:3.6,t1:5.4,ls:[2,5,6]},{t0:6.8,t1:9,ls:[13,14,15]}]},
+{name:'Values from YAML',P:10,title:'config/cell_params.yaml, and the launch file',
+lines:['/camera_inbound:','  ros__parameters:','    device_name: /dev/ttyUSB0','    fps: 30','    simulation_mode: false','/camera_overhead:','  ros__parameters: …','# … one section for each of the seven nodes','','# launch/cell.launch.xml, in each <node>:','<param from="$(find-pkg-share','    cell_bringup)/config/cell_params.yaml"/>','','# CMakeLists.txt','install(DIRECTORY launch config','  DESTINATION share/${PROJECT_NAME}/)'],
+hl:[{t0:.4,t1:2.6,ls:[0,1,2,3,4]},{t0:2.8,t1:5,ls:[10,11]},{t0:5.2,t1:7.2,ls:[14,15]}],fly:[{l:2,t:1,ci:0},{l:3,t:1.35,ci:0},{l:4,t:1.7,ci:0}]},
+{name:'Namespaces',P:11,title:'launch/cell.launch.xml, the YAML file, a terminal',
+lines:['<node pkg="cell_cameras" exec="camera_driver"','      namespace="inbound">','  <param from="$(find-pkg-share','      cell_bringup)/config/cell_params.yaml"/>','</node>','<!-- the same with "overhead" and "outbound" -->','','# config/cell_params.yaml: sections get the namespace','/inbound/camera_driver:','  ros__parameters: …','','$ ros2 node list','/battery','/cell_controller','/inbound/camera_driver','/led_panel_1','/led_panel_2','/outbound/camera_driver','/overhead/camera_driver'],
+typing:[{ls:[11],t0:4.4,t1:5.1}],show:[12,13,14,15,16,17,18].map((l,i)=>({l,t:5.3+i*.06})),c:{5:'m',12:'c',13:'c',14:'c',15:'c',16:'c',17:'c',18:'c'},
+hl:[{t0:.3,t1:2.4,ls:[1]},{t0:2.6,t1:4.2,ls:[8]},{t0:5.3,t1:8,ls:[14,17,18]}]},
+{name:'One Ctrl+C',P:8,title:'The launch terminal',
+lines:['$ ros2 launch cell_bringup cell.launch.xml','…',`[cell_controller-7] [INFO] [${hst(40)}] [cell_controller]: ${CLOG[6]}`,'^C[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)',...CN.map((n,k)=>`[INFO] [${n.exe}-${k+1}]: process has finished cleanly [pid ${4101+k}]`),'$ '],
+show:[{l:3,t:2},...CN.map((n,k)=>({l:4+k,t:2.35+k*.08})),{l:11,t:3.3}],c:{1:'m',3:'w'}}];
+const HC=['The cell runs seven nodes with sixteen parameter values. By hand, that\'s seven terminals and seven long commands, typed one after another. Terminal 5 forgot -p led_states:=[0,1,0,0,1], so led_panel_2 runs on its default and drives only three of its five LEDs. With this many terminals, a slip like that is easy to make and hard to spot.',
+'One launch file lists all seven nodes, each with its package, executable, name and values (folded here: …). One command, ros2 launch cell_bringup cell.launch.xml, starts them all at once. Each node runs as its own process, named after its executable with a number, from camera_driver-1 to cell_controller-7, and all the logs share this one terminal.',
+'The three cameras run the same executable. name gives each node its own name, but not its topic: all three publish on /image, and whoever subscribes gets three streams mixed. A <remap> tag inside each <node> gives each camera its own topic, like -r image:=inbound/image with ros2 run. Then build the bringup package again and relaunch: ros2 launch runs the installed copy of the file.',
+'Sixteen values make a long launch file. Move them to a YAML params file in the package\'s config folder, add config to the install line of CMakeLists.txt, and load the file with one <param from="…"/> in each <node>. $(find-pkg-share cell_bringup) finds the installed package, wherever it is, and each node reads only the section with its own name.',
+'Another way to keep the cameras apart: a namespace each. No new names, no remaps. /inbound/camera_driver and /outbound/camera_driver are different names, and the relative topic image becomes /inbound/image, the same topics as before. The sections of the YAML file must carry the namespace too, or the node keeps its defaults.',
+'And one Ctrl+C in that terminal stops every process the launch file started; launch reports how each one ended. Starting the whole cell again takes one command.'];
+function hLay(W){if(W<640){const fs=clamp(13*520/W,14,20);return{nr:1,VW:520,VH:1060,fs,fz:fs*.7,lh:fs*1.06,fx:[16,504],card:[16,16,504,486],tops:[[138,512],[382,512],[138,616],[382,616]],bar:748,tag:[776,fs*4],tw:156,gant:[24,496,878],cams:[[94,908],[260,908],[426,908]],belt:[40,500,984,20],floor:1040,u:1.3,lf:fs*.74,pf:fs*.64,nf:fs*.7}}
+if(W<1000)return{nr:0,VW:720,VH:892,fs:13,fz:12,lh:17,fx:[16,704],card:[16,16,704,326],tops:[[102,356],[274,356],[446,356],[618,356]],bar:486,tag:[512,58],tw:204,gant:[44,678,610],cams:[[146,646],[360,646],[574,646]],belt:[84,674,768,24],floor:872,u:1,lf:12.5,pf:11.5,nf:12.5};
+return{nr:0,VW:1200,VH:600,fs:13,fz:12,lh:17,fx:[488,1176],card:[24,24,464,576],tops:[[574,40],[746,40],[918,40],[1090,40]],bar:170,tag:[196,58],tw:204,gant:[516,1150,294],cams:[[618,330],[832,330],[1046,330]],belt:[556,1146,452,24],floor:556,u:1,lf:12.5,pf:11.5,nf:12.5}}
+const H={el:$('#hero'),vis:true,still:5,st:0,s0:0,ph:0};
+function hOn(si,k,t){if(si===0)return t>=TON(k);if(si===1)return t>=2.05+k*.1;if(si===2)return t<5||t>=5.5+k*.05;if(si===4)return t<.9||t>=1.4+k*.05;if(si===5)return t<2.35+k*.08;return true}
+H.draw=function(){const el=this.el,L=hLay(el.clientWidth||900);el.setAttribute('viewBox',`0 0 ${L.VW} ${L.VH}`);el.style.aspectRatio=`${L.VW} / ${L.VH}`;this.L=L;const[cx0,cy0,cx1,cy1]=L.card,[b0,b1,by,bh]=L.belt,[g0,g1,gy]=L.gant;
+let s=`<defs><clipPath id="hclip"><rect x="${cx0}" y="${cy0}" width="${cx1-cx0}" height="${cy1-cy0}" rx="10"/></clipPath></defs><rect x="${cx0}" y="${cy0}" width="${cx1-cx0}" height="${cy1-cy0}" rx="10" fill="var(--term)" stroke="var(--faint)" vector-effect="non-scaling-stroke"/>`;
+s+=`<line x1="${L.fx[0]}" y1="${L.floor}" x2="${L.fx[1]}" y2="${L.floor}" stroke="var(--faint)" stroke-dasharray="6 6" vector-effect="non-scaling-stroke"/>`;
+s+=`<rect x="${g0}" y="${gy-3}" width="${g1-g0}" height="6" rx="2" fill="rgba(230,238,255,.16)" stroke="var(--line)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;for(const x of[g0+8,g1-8])s+=`<line x1="${x}" y1="${gy+3}" x2="${x}" y2="${L.floor}" stroke="var(--line)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;
+for(const x of[b0+40,b1-40])s+=`<line x1="${x}" y1="${by+bh}" x2="${x}" y2="${L.floor}" stroke="var(--line)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;
+s+=`<rect x="${b0}" y="${by}" width="${b1-b0}" height="${bh}" rx="${bh/2}" fill="var(--term)" stroke="var(--line)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;for(const x of[b0+bh/2,b1-bh/2])s+=`<circle cx="${x}" cy="${by+bh/2}" r="${bh/2-4}" fill="none" stroke="var(--mute)" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
+s+='<g class="dyn"></g>';el.innerHTML=s;this.d=$('.dyn',el)};
+H.step=function(T,dt){const S=this.st,t=(((T-this.s0)%HS[S].P)+HS[S].P)%HS[S].P;if(hOn(S,6,t))this.ph+=dt};
+function hRows(S,si,t,maxC){const out=[],rowOf={};let lines=S.lines,typing=S.typing||[],show=S.show||[],hide=S.hide||[],hl=S.hl||[],cmap=S.c||{};
+if(si===0){let k=0;for(let i=0;i<7;i++)if(t>=TT(i))k=i;lines=[...TAB[k]];typing=[{ls:lines.map((x,i)=>i),t0:TT(k),t1:TT(k)+1.3}];show=[];hide=[];hl=[];cmap={};if(t>=TON(k)){lines.push(`[INFO] [${hst(k)}] [${CN[k].name}]: ${k===4?'3 LEDs: [0, 0, 0]':CLOG[k]}`);show=[{l:lines.length-1,t:TON(k)+.1}];if(k===4){cmap[lines.length-1]='e'}}}
+const typed=new Map();for(const ty of typing){const tot=ty.ls.reduce((a,i)=>a+lines[i].length,0);let n=t<ty.t0?0:Math.floor(tot*clamp((t-ty.t0)/(ty.t1-ty.t0),0,1));for(const i of ty.ls){const k=Math.min(n,lines[i].length);typed.set(i,k);n-=k}}
+lines.forEach((ln,i)=>{const sh=show.find(x=>x.l===i);if(sh&&t<sh.t)return;const hd=hide.find(x=>x.l===i);if(hd&&t>=hd.t)return;let tx=ln;if(typed.has(i)){tx=ln.slice(0,typed.get(i));if(!tx&&ln)return}
+const h=hl.find(x=>t>=x.t0&&t<x.t1&&x.ls.includes(i)),col=cmap[i]==='c'?'var(--cf)':cmap[i]==='m'?'var(--mute)':cmap[i]==='e'?'#ffb0b0':cmap[i]==='w'?'#ffd9a0':/^\$/.test(ln)?'var(--acc)':/^#/.test(ln)?'var(--mute)':/^\[ERROR/.test(ln)?'#ffb0b0':'var(--ink)';
+rowOf[i]=out.length;if(!tx){out.push({tx:'',col,h,i});return}let rest=tx;while(rest.length>maxC){let b=rest.lastIndexOf(' ',maxC);if(b<maxC*.5)b=maxC;out.push({tx:rest.slice(0,b),col,h,i});rest=rest.slice(b).replace(/^ /,'')}out.push({tx:rest,col,h,i})});return{rows:out,rowOf}}
+H.tick=function(T){if(!this.d)return;const L=this.L,nr=L.nr,fs=L.fs,u=L.u,si=this.st,S=HS[si],t=(((T-this.s0)%S.P)+S.P)%S.P,[cx0,cy0,cx1,cy1]=L.card;let s='';
+/* card */
+const title=si===0?`Terminal ${Math.max(1,[0,1,2,3,4,5,6].filter(k=>t>=TT(k)).length)} of 7`:S.title;s+=txt(cx0+12,cy0+(nr?fs*1.2:21),title,nr?fs*.74:12.5,' style="fill:var(--acc)"');
+let ry0=cy0+(nr?fs*1.9:34);
+if(si===0){const n=7,gap=4,tw=(cx1-cx0-24-gap*(n-1))/n,th=nr?fs*1.3:22,y=ry0;for(let k=0;k<n;k++){const x=cx0+12+k*(tw+gap),cur=t>=TT(k)&&(k===6||t<TT(k+1)),on=t>=TON(k),bad=k===4&&on;s+=`<rect x="${f(x)}" y="${f(y)}" width="${f(tw)}" height="${f(th)}" rx="5" fill="${cur?'rgba(255,210,63,.14)':'var(--deep)'}" stroke="${cur?'var(--acc)':'var(--faint)'}" stroke-width="${cur?2:1.2}" vector-effect="non-scaling-stroke"/>`+txt(x+tw/2-(on?5:0),y+th*.7,String(k+1),nr?fs*.7:12,' text-anchor="middle" style="fill:var(--ink)"');if(on)s+=`<circle cx="${f(x+tw/2+7)}" cy="${f(y+th/2)}" r="${nr?4:3.5}" fill="${bad?'var(--bad)':'var(--acc)'}"/>`}ry0+=th+(nr?fs*.6:10)}
+const maxC=Math.floor((cx1-cx0-24)/(L.fz*.6));let{rows,rowOf}=hRows(S,si,t,maxC);const foot=si===0?(nr?fs*1.6:26):6,cap=Math.floor((cy1-ry0-foot)/L.lh);let off=0;if(rows.length>cap){off=rows.length-cap;rows=rows.slice(off)}
+const rowY=r=>ry0+(r+.75)*L.lh;let cs='';rows.forEach((r,j)=>{if(r.h)cs+=`<rect x="${cx0+6}" y="${f(rowY(j)-L.lh*.76)}" width="${cx1-cx0-12}" height="${f(L.lh)}" fill="${r.h.bad?'rgba(255,107,107,.2)':'rgba(255,210,63,.2)'}"/>`;if(r.tx)cs+=`<text x="${cx0+12}" y="${f(rowY(j))}" style="font:${f(L.fz)}px var(--mono);fill:${r.col};white-space:pre" xml:space="preserve">${esc(r.tx)}</text>`});s+=`<g clip-path="url(#hclip)">${cs}</g>`;
+if(si===0){const n=[0,1,2,3,4,5,6].filter(k=>t>=TON(k)).length,v=TV.slice(0,n).reduce((a,b)=>a+b,0),lh2=L.lh*1.02,y0=cy1-foot-7*lh2-(nr?fs*.5:8);if(n)s+=txt(cx0+12,y0-lh2*.35,'Running so far',nr?fs*.66:12,' style="fill:var(--mute)"');for(let k=0;k<n;k++){const y=y0+(k+.8)*lh2;s+=mono(cx0+12,y,`${k+1} ${CN[k].name}`,L.fz,'var(--ink)')+txt(cx1-12,y,k===4?'led_states missing':'running',nr?fs*.64:12,` text-anchor="end" style="fill:${k===4?'#ffb0b0':'var(--acc)'}"`)}s+=txt(cx0+12,cy1-(nr?fs*.6:10),`terminals open: ${n} · values typed: ${v} of 16`,nr?fs*.66:12,` style="fill:${n===7?'#ffb0b0':'var(--mute)'}"`)}
+/* top devices: LED panels, battery, controller */
+const on=CN.map((n,k)=>hOn(si,k,t)),flag2=si===0&&on[4];
+const dot=(x,y,o,b)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${nr?5:4.5}" fill="${b?'var(--bad)':o?'var(--acc)':'rgba(230,238,255,.25)'}"/>`;
+const devLab=(c,name,par,o,b)=>{const[cx,y]=c,yn=y+46*u+L.lf*1.05,w=name.length*L.lf*.6;return dot(cx+7-w/2-10,yn-L.lf*.34,o,b)+mono(cx+7,yn,name,L.lf,o?'var(--ink)':'var(--mute)','middle')+txt(cx,yn+L.pf*1.45,par,L.pf,` text-anchor="middle"${b?' style="fill:#ffb0b0"':''}`)};
+const led=(c,n,st,o,b)=>{const[cx,y]=c,w=(n*22+18)*u,h=34*u,x0=cx-w/2;let q=`<rect x="${f(x0)}" y="${f(y+5*u)}" width="${f(w)}" height="${f(h)}" rx="${f(8*u)}" fill="var(--term)" stroke="${o?'var(--line)':'var(--faint)'}" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;
+for(let i=0;i<n;i++){const lx=x0+(20+22*i)*u,ly=y+5*u+h/2,drv=!b||i<3,lit=o&&drv&&st[i];q+=`<circle cx="${f(lx)}" cy="${f(ly)}" r="${f(7*u)}" fill="${lit?'var(--acc)':o&&drv?'var(--deep)':'rgba(230,238,255,.05)'}" stroke="${o&&!drv?'var(--bad)':o?'var(--line)':'var(--faint)'}" stroke-width="1.2"${o&&!drv?' stroke-dasharray="3 3"':''} vector-effect="non-scaling-stroke"/>`;if(lit)q+=`<circle cx="${f(lx)}" cy="${f(ly)}" r="${f(11*u)}" fill="var(--acc)" opacity=".18"/>`}return q};
+s+=led(L.tops[0],3,[0,0,0],on[3],false)+devLab(L.tops[0],'led_panel_1','led_states [0, 0, 0]',on[3],false);
+s+=led(L.tops[1],5,flag2?[0,0,0]:[0,1,0,0,1],on[4],flag2)+devLab(L.tops[1],'led_panel_2',flag2?'default: 3 LEDs, [0, 0, 0]':'led_states [0, 1, 0, 0, 1]',on[4],flag2);
+if(flag2){const[cx,y]=L.tops[1],w=(5*22+18)*u;s+=`<g transform="translate(${f(cx+w/2+4)} ${f(y+4)})"><circle r="${nr?14:13}" fill="var(--bad)"/><text x="0" y="${nr?5.5:5}" text-anchor="middle" style="font:700 ${nr?17:16}px Barlow,sans-serif;fill:#0b2a63">?</text></g>`}
+{const[cx,y]=L.tops[2],w=64*u,h=30*u,x0=cx-w/2-3*u,y0=y+7*u,o=on[5];s+=`<rect x="${f(x0)}" y="${f(y0)}" width="${f(w)}" height="${f(h)}" rx="${f(5*u)}" fill="var(--term)" stroke="${o?'var(--line)':'var(--faint)'}" stroke-width="1.4" vector-effect="non-scaling-stroke"/><rect x="${f(x0+w)}" y="${f(y0+h/2-6*u)}" width="${f(6*u)}" height="${f(12*u)}" rx="2" fill="${o?'var(--line)':'var(--faint)'}"/>`;
+if(o){const lv=.76-.03*Math.sin(T*.4);s+=`<rect x="${f(x0+4*u)}" y="${f(y0+4*u)}" width="${f((w-8*u)*lv)}" height="${f(h-8*u)}" rx="2" fill="var(--cf)" opacity=".85"/>`}const tx=x0+4*u+(w-8*u)*.2;s+=`<line x1="${f(tx)}" y1="${f(y0-3*u)}" x2="${f(tx)}" y2="${f(y0+h+3*u)}" stroke="${o?'var(--bad)':'var(--faint)'}" stroke-width="1.4" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>`;s+=devLab(L.tops[2],'battery','low_level 20.0 %',o,false)}
+{const[cx,y]=L.tops[3],w=56*u,h=44*u,x0=cx-w/2,o=on[6];s+=`<rect x="${f(x0)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="${f(4*u)}" fill="var(--term)" stroke="${o?'var(--line)':'var(--faint)'}" stroke-width="1.4" vector-effect="non-scaling-stroke"/><rect x="${f(x0+7*u)}" y="${f(y+7*u)}" width="${f(w-14*u)}" height="${f(15*u)}" rx="2" fill="var(--deep)" stroke="${o?'var(--mute)':'var(--faint)'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+if(o){const p=(this.ph*.8)%1;s+=`<rect x="${f(x0+9*u+(w-26*u)*p)}" y="${f(y+10*u)}" width="${f(8*u)}" height="${f(9*u)}" rx="1.5" fill="var(--acc)"/>`}for(let i=0;i<3;i++)s+=`<circle cx="${f(x0+14*u+i*14*u)}" cy="${f(y+33*u)}" r="${f(3.6*u)}" fill="${o&&i===0?'var(--acc)':o&&i===1?'var(--cf)':'none'}" stroke="${o?'var(--line)':'var(--faint)'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;s+=devLab(L.tops[3],'cell_controller','belt_speed 0.4 m/s',o,false)}
+/* conveyor parcels */
+{const[b0,b1,by,bh]=L.belt,pw=36*u,ph=26*u,gap=(b1-b0+pw)/4,span=b1-b0+pw;for(let k=0;k<4;k++){const x=b0+(((this.ph*(nr?34:46)+k*gap)%span)+span)%span-pw;if(x<b0-2||x>b1-pw+2)continue;s+=`<rect x="${f(x)}" y="${f(by-ph)}" width="${f(pw)}" height="${f(ph)}" rx="2" fill="var(--deep)" stroke="var(--line)" stroke-width="1.2" vector-effect="non-scaling-stroke"/><path d="M${f(x)},${f(by-ph*.55)}h${f(pw)}" stroke="var(--faint)" vector-effect="non-scaling-stroke"/>`}}
+/* topic bars and image tiles */
+const nsMode=(si===4&&t>=1.4)||si===5,mode=si<2?'none':si===2&&t<5.5?'one':'three',[ty,th]=L.tag,bw=nr?150:176,bh2=nr?fs*1.3:26,bfz=nr?fs*.66:12.5;
+if(mode==='one'){const x=L.cams[1][0];s+=`<rect class="tb" x="${f(x-bw/2)}" y="${f(L.bar-bh2/2)}" width="${bw}" height="${f(bh2)}" rx="6" style="stroke:var(--bad)"/>`+mono(x,L.bar+bfz*.36,'/image',bfz,'var(--acc)','middle')+txt(x+bw/2+8,L.bar+bfz*.36,'3 streams, one topic',nr?fs*.58:11.5,' style="fill:#ffb0b0"')}
+if(mode==='three')CAM.forEach((c,i)=>{const x=L.cams[i][0];s+=`<g${on[i]?'':' opacity=".3"'}><rect class="tb" x="${f(x-bw/2)}" y="${f(L.bar-bh2/2)}" width="${bw}" height="${f(bh2)}" rx="6"/>`+mono(x,L.bar+bfz*.36,`/${c.ns}/image`,bfz,'var(--acc)','middle')+'</g>'});
+if(mode!=='none')CAM.forEach((c,i)=>{if(!on[i])return;const[x]=L.cams[i],tx=mode==='one'?L.cams[1][0]+(i-1)*28:x,r=c.fps/10,y0=ty-2,y1=L.bar+bh2/2+2,tw=14*u,th2=10*u;for(let k=Math.floor((T-.7)*r);k<=T*r;k++){const a=T-k/r;if(a<0||a>.7)continue;const p=a/.7,xx=lerp(x,tx,p),yy=lerp(y0,y1,p);s+=`<rect x="${f(xx-tw/2)}" y="${f(yy-th2)}" width="${f(tw)}" height="${f(th2)}" rx="2" fill="var(--term)" stroke="${c.col}" stroke-width="1.3" vector-effect="non-scaling-stroke"/>`}});
+/* camera tags, hangers, cameras */
+const org=['-p','launch','launch','YAML','YAML','YAML'][si],fl=S.fly||[];
+CAM.forEach((c,i)=>{const[x,cy]=L.cams[i],o=on[i],w=L.tw,x0=x-w/2,flash=(si===3&&((i===0&&t>=1.85&&t<2.6)||(i>0&&t>=2.3+i*.25&&t<3+i*.25)))||(si===2&&t>=5.5&&t<6.1&&o)||(si===4&&t>=1.4&&t<2&&o);
+s+=`<line x1="${x}" y1="${f(ty+th)}" x2="${x}" y2="${f(cy-10*u)}" stroke="${o?'var(--line)':'var(--faint)'}" stroke-width="1.4"${o?'':' stroke-dasharray="4 4"'} vector-effect="non-scaling-stroke"/>`;
+if(o)s+=`<path d="M${f(x-8*u)},${f(cy+10*u)}L${f(x+8*u)},${f(cy+10*u)}L${f(x+42*u)},${L.belt[2]}L${f(x-42*u)},${L.belt[2]}Z" fill="${c.col}" opacity=".08"/>`;
+s+=icon('usbcam',x,cy,nr?1.25:1.2);if(o&&Math.floor(T*2.5+i)%2===0)s+=`<circle cx="${f(x+13*u)}" cy="${f(cy-8*u)}" r="${f(2.6*u)}" fill="var(--bad)"/>`;
+s+=`<rect class="pt${flash?' hot':''}" x="${f(x0)}" y="${f(ty)}" width="${w}" height="${f(th)}" rx="10"${o?'':' style="opacity:.55"'}/>`;
+const nm=nsMode?[`/${c.ns}/`,'camera_driver']:[c.name],pz=L.pf;
+if(nr&&nsMode){s+=dot(x0+12,ty+th*.25,o,false)+mono(x0+22,ty+th*.25+L.nf*.36,nm[0],L.nf,o?'var(--ink)':'var(--mute)')+mono(x0+22,ty+th*.5+L.nf*.36,nm[1],L.nf,o?'var(--ink)':'var(--mute)')}
+else{const nz=nsMode&&!nr?12:L.nf;s+=dot(x0+13,ty+th*.34,o,false)+mono(x0+24,ty+th*.34+nz*.36,nm.join(''),nz,o?'var(--ink)':'var(--mute)')}
+const py=nr&&nsMode?ty+th*.8:ty+th*.74;s+=txt(x0+12,py+pz*.36,`${c.dev.slice(8)} · ${c.fps} FPS`,pz)+txt(x0+w-10,py+pz*.36,org,pz,' text-anchor="end" style="fill:var(--acc)"')});
+/* values flying from the YAML lines */
+for(const v of fl){if(t<v.t||t>=v.t+.5)continue;const r=rowOf[v.l];if(r==null||r-off<0)continue;const u2=(t-v.t)/.5,sx=cx1-20,sy=rowY(r-off)-L.lh*.3,[x]=L.cams[v.ci],tx=x,tyy=ty+th*.6,val=S.lines[v.l].split(': ')[1];s+=env(lerp(sx,tx,u2),lerp(sy,tyy,u2),val,'acc',nr?fs*.62:11)}
+this.d.innerHTML=s};
+$('#hsteps').innerHTML=HS.map((h,i)=>`<button class="btn" type="button" data-h="${i}" aria-pressed="${i===0}">${i+1} · ${h.name}</button>`).join('');
+const hCap=()=>{$('#hcap').textContent=HC[H.st]};
+seg2($('#hsteps'),'data-h',v=>{H.st=+v;H.s0=T;paint(H);hCap()});hCap();
+
+/* ===== a package for launch files: the setup lab ===== */
+const CMK=['cmake_minimum_required(VERSION 3.8)','project(my_robot_bringup)','','if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")','  add_compile_options(-Wall -Wextra -Wpedantic)','endif()','','# find dependencies','find_package(ament_cmake REQUIRED)','','install(DIRECTORY','  launch','  DESTINATION share/${PROJECT_NAME}/',')','','ament_package()'];
+const PKX=['<?xml version="1.0"?>','<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>','<package format="3">','  <name>my_robot_bringup</name>','  <version>0.0.0</version>','  <description>TODO: Package description</description>','  <maintainer email="todo.todo@todo.com">ed</maintainer>','  <license>TODO: License declaration</license>','','  <buildtool_depend>ament_cmake</buildtool_depend>','','  <exec_depend>my_py_pkg</exec_depend>','  <exec_depend>my_cpp_pkg</exec_depend>','','  <test_depend>ament_lint_auto</test_depend>','  <test_depend>ament_lint_common</test_depend>','','  <export>','    <build_type>ament_cmake</build_type>','  </export>','</package>'];
+const LMIN=['<launch>','    <node pkg="my_py_pkg" exec="number_publisher"/>','    <node pkg="my_cpp_pkg" exec="number_counter"/>','</launch>'];
+const SG={created:false,cleaned:false,inst:false,lf:false,dep:false,built:0,instDir:false,instLF:false,srcOK:false,run:false,bt:-9,app:{},cnt:0,file:'',timer:0,seq:0};
+const SST=[['create','<code>ros2 pkg create my_robot_bringup --build-type ament_cmake</code>'],['clean','<code>rm -r include/ src/</code>, then <code>mkdir launch</code>'],['inst','In CMakeLists.txt, add <code>install(DIRECTORY launch …)</code>'],['lf','Write <code>launch/number_app.launch.xml</code>'],['dep','In package.xml, add two <code>&lt;exec_depend&gt;</code> tags'],['build','<code>colcon build --packages-select my_robot_bringup</code>'],['src','<code>source install/setup.bash</code>'],['launch','<code>ros2 launch my_robot_bringup number_app.launch.xml</code>']];
+$('#sbtns').innerHTML=SST.map(([k,h],i)=>`<button class="btn" type="button" data-s="${k}"><span class="n">${i+1}</span><span>${h}</span></button>`).join('');
+const STm=Term($('#st'),90),scap=t=>{$('#scap').textContent=t};
+const SFILES={cmake:()=>({name:'CMakeLists.txt',lines:SG.inst?CMK:[...CMK.slice(0,10),...CMK.slice(15)],lang:'cm',hl:SG.inst?[11,12,13,14]:[]}),pkg:()=>({name:'package.xml',lines:SG.dep?PKX:[...PKX.slice(0,11),...PKX.slice(13)],lang:'xml',hl:SG.dep?[12,13]:[]}),launch:()=>({name:'launch/number_app.launch.xml',lines:LMIN,lang:'xml',hl:[1,2,3,4]})};
+function sFile(k){SG.file=k;sTabs();if(!k||!SFILES[k]){$('#scode').innerHTML='<span class="l" data-n="" style="color:var(--mute)">(no files yet: create the package)</span>';return}const F=SFILES[k]();$('#scode').innerHTML=codeHTML(F.lines,F.lang);mark($('#scode'),F.hl)}
+function sTabs(){const av=[SG.created&&'cmake',SG.created&&'pkg',SG.lf&&'launch'].filter(Boolean);$('#sftabs').innerHTML=av.map(k=>`<button class="btn" type="button" data-sf="${k}" aria-pressed="${k===SG.file}">${SFILES[k]().name}</button>`).join('');for(const b of $$('[data-sf]',$('#sftabs')))b.addEventListener('click',()=>sFile(b.dataset.sf))}
+function sUI(){const done={create:SG.created,clean:SG.cleaned,inst:SG.inst,lf:SG.lf,dep:SG.dep,build:SG.built>0&&!sStale(),src:SG.srcOK,launch:SG.run};
+const en={create:!SG.created,clean:SG.created&&!SG.cleaned,inst:SG.created&&!SG.inst,lf:SG.cleaned&&!SG.lf,dep:SG.created&&!SG.dep,build:SG.created&&!SG.run,src:!SG.run,launch:!SG.run};
+for(const b of $$('[data-s]',$('#sbtns'))){const k=b.dataset.s;b.classList.toggle('done',!!done[k]);b.disabled=!en[k]}$('#sk').disabled=!SG.run;paint(SF)}
+const sStale=()=>SG.built>0&&(SG.inst&&SG.lf)!==SG.instLF;
+const appear=k=>{if(!(k in SG.app))SG.app[k]=T};
+function sStop(quiet){clearInterval(SG.timer);SG.timer=0;if(!SG.run)return;SG.run=false;if(quiet)return;
+STm.push(['w','^C[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)'],['',`[number_counter-2] [INFO] [${stamp()}] [rclcpp]: signal_handler(SIGINT/SIGTERM)`],['',`[INFO] [number_counter-2]: process has finished cleanly [pid ${SG.pid+2}]`],['e','[number_publisher-1] Traceback (most recent call last):'],['e','[number_publisher-1]   …'],['e','[number_publisher-1] KeyboardInterrupt'],['e',`[ERROR] [number_publisher-1]: process has died [pid ${SG.pid}, exit code -2, cmd '/home/user/ros2_ws/install/my_py_pkg/lib/my_py_pkg/number_publisher --ros-args'].`],['p','$ ']);
+scap('One Ctrl+C reaches both processes. The C++ counter stops cleanly. The book\'s Python node doesn\'t catch Ctrl+C, so it ends on a KeyboardInterrupt and launch reports exit code -2: noisy, but harmless here.')}
+function sDo(k){const seq=++SG.seq;
+if(k==='create'){SG.created=true;['pkg','cm','pk','inc','srcd'].forEach(appear);STm.push(['p','$ cd ~/ros2_ws/src/'],['p','$ ros2 pkg create my_robot_bringup --build-type ament_cmake'],['','going to create a new package'],['','package name: my_robot_bringup'],['d','…'],['','creating source and include folder'],['','creating folder ./my_robot_bringup/src'],['','creating folder ./my_robot_bringup/include/my_robot_bringup'],['','creating ./my_robot_bringup/CMakeLists.txt'],['d','…'],['p','$ ']);sFile('cmake');scap('A new ament_cmake package, with a package.xml, a CMakeLists.txt, and include and src folders that a package of launch files doesn\'t need.')}
+if(k==='clean'){SG.cleaned=true;appear('ld');STm.push(['p','$ cd my_robot_bringup/'],['p','$ rm -r include/ src/'],['p','$ mkdir launch'],['p','$ ']);scap('No code in this package: include and src go. All the launch files of the application will live in launch.')}
+if(k==='inst'){SG.inst=true;appear('cmi');STm.push(['d','(CMakeLists.txt: the install(DIRECTORY …) lines are added)']);sFile('cmake');scap('At each build, this installs the launch folder into the package\'s share folder, which is where ros2 launch looks. You write it once for the whole application.')}
+if(k==='lf'){SG.lf=true;appear('lfile');STm.push(['p','$ cd launch/'],['p','$ touch number_app.launch.xml'],['d','(number_app.launch.xml: two <node> tags inside <launch>)']);sFile('launch');scap('pkg and exec, as for ros2 run: number_publisher from the Python package, number_counter from the C++ one.'+(SG.built>0?' The file is new since the last build: build again to install it.':''))}
+if(k==='dep'){SG.dep=true;appear('pkd');STm.push(['d','(package.xml: <exec_depend> for my_py_pkg and my_cpp_pkg)']);sFile('pkg');scap('One <exec_depend> for each package the launch file starts. In this workspace, launching works even without them, but package.xml is how ROS tools, and other people, learn what your launch files need.')}
+if(k==='build'){SG.built++;SG.instDir=SG.inst&&SG.cleaned;SG.instLF=SG.inst&&SG.lf;SG.bt=T;['ipkg','ish','ipk'].forEach(appear);if(SG.instDir)appear('ild');if(SG.instLF)appear('ilf');
+STm.push(['p','$ cd ~/ros2_ws/'],['p','$ colcon build --packages-select my_robot_bringup'],['','Starting >>> my_robot_bringup'],['',`Finished <<< my_robot_bringup [${(.8+Math.random()*.3).toFixed(2)}s]`],['',''],['',`Summary: 1 package finished [${(1.1+Math.random()*.3).toFixed(2)}s]`],['p','$ ']);
+scap(!SG.inst?'Built, but CMakeLists.txt has no install line for launch: nothing was copied to install, so ros2 launch won\'t find the file.':!SG.lf?'Built, and the empty launch folder is installed. Write the launch file, then build again.':SG.srcOK?'Built: the installed launch file is up to date. This terminal already knows the package.':'Built: the launch file is installed in install/my_robot_bringup/share. Now source, so this terminal knows the new package.')}
+if(k==='src'){STm.push(['p','$ source install/setup.bash'],['p','$ ']);if(SG.built>0){SG.srcOK=true;appear('srcok')}scap(SG.built>0?'This terminal now knows every package installed in the workspace, my_robot_bringup included.':'Sourced, but my_robot_bringup isn\'t built yet, so it isn\'t installed: there\'s nothing new to find. Source again after the first build.')}
+if(k==='launch'){STm.push(['p','$ ros2 launch my_robot_bringup number_app.launch.xml']);
+if(!SG.srcOK){STm.push(['e',`Package 'my_robot_bringup' not found: "package 'my_robot_bringup' not found, searching: ['/home/user/ros2_ws/install/turtle_controller', '/home/user/ros2_ws/install/my_robot_interfaces', '/home/user/ros2_ws/install/my_py_pkg', '/home/user/ros2_ws/install/my_cpp_pkg', '/opt/ros/jazzy']"`],['p','$ ']);scap(SG.built>0?'The package is built, but this terminal was sourced before it existed: ros2 launch searches only the paths it knows. Source install/setup.bash, then launch.':'ros2 launch looks for an installed package, and there\'s none yet: create, build and source it first.');sUI();return}
+if(!SG.instLF){STm.push(['e',"file 'number_app.launch.xml' was not found in the share directory of package 'my_robot_bringup' which is at '/home/user/ros2_ws/install/my_robot_bringup/share/my_robot_bringup'"],['p','$ ']);scap(!SG.inst?'The package is found, but its share folder has no launch file: without the install line in CMakeLists.txt, colcon build copies nothing. Add it, then build again.':!SG.lf?'There\'s no launch file to install yet: write it, then build again.':'The launch file was written after the last build, so it isn\'t installed: ros2 launch reads the install folder, not src. Build again.');sUI();return}
+SG.run=true;SG.cnt=0;SG.pid=21108+Math.floor(Math.random()*600)*2;STm.push(['','[INFO] [launch]: All log files can be found below /home/user/.ros/log/…'],['','[INFO] [launch]: Default logging verbosity is set to INFO'],['',`[INFO] [number_publisher-1]: process started with pid [${SG.pid}]`],['',`[INFO] [number_counter-2]: process started with pid [${SG.pid+2}]`]);
+setTimeout(()=>{if(!SG.run||SG.seq!==seq)return;STm.push(['',`[number_counter-2] [INFO] [${stamp()}] [number_counter]: Number Counter has been started.`],['',`[number_publisher-1] [INFO] [${stamp()}] [number_publisher]: Number publisher has been started.`])},300);
+SG.timer=setInterval(()=>{if(!SG.run||!playing)return;SG.cnt+=2;STm.push(['',`[number_counter-2] [INFO] [${stamp()}] [number_counter]: Counter: ${SG.cnt}`])},1000);
+scap('Two processes, numbered in the order of the file, each with its pid; the nodes\' logs share this terminal, each line prefixed with its process name. Counter: 2, 4, 6… one number per second. Press Ctrl+C to stop both.')}
+sUI()}
+for(const b of $$('[data-s]',$('#sbtns')))b.addEventListener('click',()=>sDo(b.dataset.s));
+$('#sk').addEventListener('click',()=>{sStop(false);sUI()});
+$('#sreset').addEventListener('click',()=>{sStop(true);Object.assign(SG,{created:false,cleaned:false,inst:false,lf:false,dep:false,built:0,instDir:false,instLF:false,srcOK:false,run:false,bt:-9,app:{},cnt:0});STm.set([['p','$ ']]);sFile('');scap('Start with step 1, or skip ahead and launch to see what goes wrong.');sUI()});
+const SF=nrFig($('#sfig'),0,[460,300],[340,470]);
+SF.tick=function(T){if(!this.d)return;const nr=this.nr,W=nr?340:460,fz=12,lh=nr?21:21,cols=nr?[[14,34],[14,262]]:[[14,40],[244,40]];
+const src=[['~/ros2_ws/src/',0,1,'root'],['my_robot_bringup/',1,SG.created,'pkg'],['CMakeLists.txt',2,SG.created,'cm',SG.inst?'+ install':''],['package.xml',2,SG.created,'pk',SG.dep?'+ exec_depend':''],['include/',2,SG.created&&!SG.cleaned,'inc'],['src/',2,SG.created&&!SG.cleaned,'srcd'],['launch/',2,SG.cleaned,'ld'],['number_app.launch.xml',3,SG.lf,'lfile']];
+const ins=[['~/ros2_ws/install/',0,1,'iroot'],['my_robot_bringup/',1,SG.built>0,'ipkg'],['share/my_robot_bringup/',2,SG.built>0,'ish'],['package.xml, cmake/ …',3,SG.built>0,'ipk'],['launch/',3,SG.instDir,'ild'],['number_app.launch.xml',4,SG.instLF,'ilf']];
+let s=txt(cols[0][0],cols[0][1]-16,'You write files here',12.5,' style="fill:var(--acc)"')+txt(cols[1][0],cols[1][1]-16,'ros2 launch reads them here',12.5,' style="fill:var(--cf)"');
+const pos={};const tree=(items,[x0,y0])=>{let r=0;for(const[name,d,show,key,badge]of items){if(!show)continue;const y=y0+r*lh+8,x=x0+d*14,age=key in SG.app?T-SG.app[key]:9,hot=age<1.6;pos[key]=[x,y];
+if(d>0)s+=`<path d="M${f(x-9)},${f(y-lh+6)}V${f(y-4)}H${f(x-3)}" fill="none" stroke="var(--faint)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+s+=mono(x,y,name,fz,hot?'var(--acc)':name.endsWith('/')?'var(--mute)':'var(--ink)');if(badge)s+=txt(x+name.length*fz*.6+8,y,badge,11,' style="fill:var(--acc)"');r++}return r};
+const n1=tree(src,cols[0]),n2=tree(ins,cols[1]);
+if(nr){const y=cols[1][1]-42;s+=arrow([W/2,y-26,W/2,y-4],7)+txt(W/2+10,y-12,'colcon build copies',11.5)}
+else s+=`<line x1="230" y1="24" x2="230" y2="236" stroke="var(--faint)" stroke-dasharray="3 5" vector-effect="non-scaling-stroke"/>`;
+const ba=T-SG.bt;if(ba>=0&&ba<1.3){const u2=clamp(ba/1,0,1);for(const[a,b]of[['cm','ipk'],['pk','ipk'],['lfile','ilf']]){if(!pos[a]||!pos[b])continue;const[x1,y1]=pos[a],[x2,y2]=pos[b];s+=`<circle cx="${f(lerp(x1+60,x2-6,u2))}" cy="${f(lerp(y1-4,y2-4,u2))}" r="4.5" class="pk"/>`}}
+const by=nr?440:262,stale=sStale();s+=`<line x1="10" y1="${by-22}" x2="${W-10}" y2="${by-22}" stroke="var(--faint)" vector-effect="non-scaling-stroke"/>`;
+s+=txt(14,by-2,SG.srcOK?(nr?'Sourced after a build: ros2 finds the package.':'Sourced after a build: ros2 can find my_robot_bringup.'):(nr?'Not sourced after a build: ros2 can\'t find it.':'Not sourced after a build: ros2 can\'t find my_robot_bringup.'),12,` style="fill:${SG.srcOK?'var(--cf)':'#ffb0b0'}"`);
+if(stale)s+=txt(14,by+18,nr?'src has changes not installed: build again.':'src has changes that aren\'t installed: build again.',12,' style="fill:#ffd9a0"');else if(SG.run)s+=txt(14,by+18,nr?'Running: number_publisher-1, number_counter-2.':'Running: two processes, number_publisher-1 and number_counter-2.',12,' style="fill:var(--acc)"');
+this.d.innerHTML=s};
+STm.set([['p','$ ']]);sFile('');scap('Start with step 1, or skip ahead and launch to see what goes wrong.');sUI();
+
+/* ===== the same file in Python ===== */
+const PYL=['from launch import LaunchDescription','from launch_ros.actions import Node','','def generate_launch_description():','    ld = LaunchDescription()','','    number_publisher = Node(','        package="my_py_pkg",','        executable="number_publisher"','    )','','    number_counter = Node(','        package="my_cpp_pkg",','        executable="number_counter"','    )','','    ld.add_action(number_publisher)','    ld.add_action(number_counter)','    return ld'];
+$('#xc').innerHTML=codeHTML(LMIN,'xml');$('#pc').innerHTML=codeHTML(PYL,'py');
+const XPC=[['The file',[1,4],[4,5,19],'XML: everything goes between <launch> and </launch>. Python: a function named generate_launch_description() that creates a LaunchDescription and returns it.'],['Imports',[],[1,2],'XML needs none. Python imports LaunchDescription from launch and Node from launch_ros.actions, and every new feature brings more imports.'],['number_publisher',[2],[7,8,9,10,17],'One <node> line, or a Node object with package and executable, added with add_action().'],['number_counter',[3],[12,13,14,15,18],'The same for the counter, from the C++ package. The two files start exactly the same two processes.']];
+$('#xpch').innerHTML=XPC.map((c,i)=>`<button class="btn" type="button" data-xp="${i}" aria-pressed="false">${c[0]}</button>`).join('');
+seg2($('#xpch'),'data-xp',v=>{const c=XPC[+v];mark($('#xc'),c[1]);mark($('#pc'),c[2]);$('#xpcap').textContent=c[3]});
+$('#xpst').innerHTML=`<span class="ok">XML: ${LMIN.length} lines</span><span>Python: ${PYL.length} lines, ${PYL.filter(Boolean).length} with code</span>`;
+$('#xpcap').textContent='Pick a part to light it up in both files.';
+
+/* ===== include one launch file in another ===== */
+const IC={m:'xml',i:'py'};
+function iCode(){const ext=IC.i==='py'?'py':'xml',path=`launch/number_app.launch.${ext}`;
+if(IC.m==='xml')return['<launch>',`    <include file="$(find-pkg-share my_robot_bringup)/${path}" />`,'</launch>'];
+const src=IC.i==='xml'?['from launch_xml.launch_description_sources import XMLLaunchDescriptionSource','XMLLaunchDescriptionSource']:['from launch.launch_description_sources import PythonLaunchDescriptionSource','PythonLaunchDescriptionSource'];
+return['from launch import LaunchDescription','from launch.actions import IncludeLaunchDescription',src[0],'import os','from ament_index_python import get_package_share_directory','','def generate_launch_description():','    ld = LaunchDescription()','    other_launch_file = IncludeLaunchDescription(',`        ${src[1]}(os.path.join(`,"            get_package_share_directory('my_robot_bringup'),",`            '${path}')))`,'    ld.add_action(other_launch_file)','    return ld']}
+function iUI(){const L=iCode();$('#icode').innerHTML=codeHTML(L,IC.m==='xml'?'xml':'py');mark($('#icode'),IC.m==='xml'?[2]:[2,3,9,10,11,12]);$('#ititle').textContent=`launch/main.launch.${IC.m==='xml'?'xml':'py'} (a name for this example)`;
+$('#icap').textContent=IC.m==='xml'?(IC.i==='py'?'The book\'s example: an XML launch file that includes the Python one. One line, and the Python file\'s nodes start as if they were written here.':'The same line includes an XML file: only the file name changes.'):(IC.i==='xml'?'The book\'s example the other way: a Python launch file that includes the XML one. Five imports and a nested call for what XML does in one line.':'Not in the book: Python including Python takes a PythonLaunchDescriptionSource, from launch.launch_description_sources.');IF.t0=T;paint(IF)}
+seg2($('#imain'),'data-im',v=>{IC.m=v;iUI()});seg2($('#iinc'),'data-ii',v=>{IC.i=v;iUI()});
+const IF=nrFig($('#ifig'),3,[460,230],[340,300]);IF.t0=0;
+IF.tick=function(T){if(!this.d)return;const nr=this.nr,W=nr?340:460,t=((T-this.t0)%7+7)%7,ext=IC.i==='py'?'py':'xml',me=IC.m==='xml'?'xml':'py',fz=nr?10.5:11.5;let s='';
+const e1='$(find-pkg-share my_robot_bringup)',e2=`/launch/number_app.launch.${ext}`;
+s+=txt(12,20,'The path in the include',12.5,' style="fill:var(--mute)"');
+const ex=12,ey=40,w1=e1.length*fz*.6;s+=`<rect x="${ex-4}" y="${ey-fz-2}" width="${f(w1+8)}" height="${f(fz+8)}" rx="4" fill="${t<2.2?'rgba(255,210,63,.2)':'none'}" stroke="${t<2.2?'var(--acc)':'none'}" vector-effect="non-scaling-stroke"/>`+mono(ex,ey,e1,fz,'var(--acc)')+mono(ex+w1+(nr?0:2),ey,nr?'':e2,fz,'var(--ink)');if(nr)s+=mono(ex,ey+fz*1.5,e2,fz);
+const ry=nr?ey+fz*3.6:ey+fz*2.6,p1='/home/user/ros2_ws/install/my_robot_bringup/',p2=`share/my_robot_bringup${e2}`,k=clamp((t-2.2)/1.4,0,1),n1=Math.round(p1.length*k),n2=Math.round(p2.length*clamp((t-2.9)/1.2,0,1));
+s+=txt(12,ry-2,'becomes, at launch:',11.5,'');if(t>=2.2){s+=mono(12,ry+fz*1.3,p1.slice(0,n1),fz,'var(--cf)')+mono(12,ry+fz*2.6,p2.slice(0,n2),fz,'var(--cf)')}
+const by=ry+fz*4,bw=W-24,bh=(nr?300:230)-by-10;s+=`<rect x="12" y="${f(by)}" width="${bw}" height="${f(bh)}" rx="8" fill="none" stroke="var(--line)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`+txt(22,by+16,`main.launch.${me}`,12,' style="fill:var(--ink)"');
+const ix=30,iy=by+28,iw=bw-36,ih=bh-38,open=t>=4.2;s+=`<rect x="${ix}" y="${f(iy)}" width="${f(iw)}" height="${f(ih)}" rx="6" fill="${open?'rgba(255,210,63,.06)':'none'}" stroke="${open?'var(--acc)':'var(--faint)'}" stroke-dasharray="${open?'0':'5 4'}" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`+txt(ix+10,iy+15,`included: number_app.launch.${ext}`,11.5,` style="fill:${open?'var(--acc)':'var(--mute)'}"`);
+['number_publisher','number_counter'].forEach((n,i)=>{const on=t>=4.6+i*.35,cx=ix+iw*(i?.72:.28),cy=iy+ih*.62,hw=Math.min(iw*.22,n.length*3.9+14);s+=`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(hw)}" ry="${nr?14:15}" class="pt${on?' hot':''}"${on?'':' style="opacity:.5"'}/>`+`<text class="tg" x="${f(cx)}" y="${f(cy)}" style="font-size:${nr?10:11}px">${n}</text>`});
+if(t>=3.6&&t<4.3){const u2=(t-3.6)/.7;s+=`<circle class="pk" cx="${f(lerp(60,ix+iw/2,u2))}" cy="${f(lerp(ry+fz*2.6,iy+8,u2))}" r="5"/>`}
+this.d.innerHTML=s};
+iUI();
+
+/* ===== configure nodes in the launch file ===== */
+const K={run:false,cnt:0,msgs:[],next:{},lang:'xml',pid:21108,s:null};
+const KT=Term($('#kt'),120);
+function kS(){const nm=$('#kname').checked,rm=$('#kremap').checked,vl=$('#kval').checked,ym=$('#kyml').checked,ns=$('#kns').checked?'/abc':'',rel=$('#krel').value==='rel',pre=$('#kkey').value==='ch9'?'/abc':'';
+const P1=nm?'num_pub1':'number_publisher',P2=nm?'num_pub2':'number_publisher',fq=n=>ns+'/'+n;let topic=ns+'/number',ign=false;if(rm){if(rel||!ns)topic=ns+'/my_number';else ign=true}
+const secs={'/number_publisher':[7,.8]};secs[pre+'/num_pub1']=[3,.5];secs[pre+'/num_pub2']=[4,1];const p1=vl?[3,1.5,'launch file']:[2,1,'defaults'];let p2=[2,1,'defaults'],hit=null;if(ym&&secs[fq(P2)]){hit=fq(P2);p2=[...secs[hit],'YAML']}
+return{nm,rm,vl,ym,ns,rel,pre,P1,P2,n1:fq(P1),n2:fq(P2),nc:fq('number_counter'),topic,ign,p1,p2,hit,lg:n=>(ns?ns.slice(1)+'.':'')+n}}
+function kXML(s){const rmL=s.rm?[s.rel?'<remap from="number" to="my_number" />':'<remap from="/number" to="/my_number" />']:[];const node=(pkg,exe,name,inner)=>{const head=`    <node pkg="${pkg}" exec="${exe}"${name?` name="${name}"`:''}${s.ns?` namespace="${s.ns}"`:''}`;return inner.length?[head+'>',...inner.map(x=>'        '+x),'    </node>']:[head+' />']};
+return['<launch>',...node('my_py_pkg','number_publisher',s.nm?'num_pub1':'',[...rmL,...(s.vl?['<param name="number" value="3" />','<param name="publish_period" value="1.5" />']:[])]),'',...node('my_py_pkg','number_publisher',s.nm?'num_pub2':'',[...rmL,...(s.ym?['<param from="$(find-pkg-share my_robot_bringup)/config/number_params.yaml" />']:[])]),'',...node('my_cpp_pkg','number_counter','',rmL),'</launch>']}
+function kPy(s){const L=['from launch import LaunchDescription','from launch_ros.actions import Node'];if(s.ym)L.push('from ament_index_python.packages import get_package_share_directory','import os');L.push('','def generate_launch_description():','    ld = LaunchDescription()','');
+if(s.ym)L.push('    param_config = os.path.join(','        get_package_share_directory("my_robot_bringup"),','        "config", "number_params.yaml")','');
+const rmx=s.rm?(s.rel?'remappings=[("number", "my_number")]':'remappings=[("/number", "/my_number")]'):null;
+const node=(v,pkg,exe,name,extra)=>{const a=[`package="${pkg}"`,`executable="${exe}"`];if(s.ns)a.push(`namespace="${s.ns}"`);if(name)a.push(`name="${name}"`);if(rmx)a.push(rmx);a.push(...extra);L.push(`    ${v} = Node(`);a.forEach((x,i)=>{const ls=x.split('\n');ls.forEach((ln,j)=>L.push('        '+ln+(j===ls.length-1&&i<a.length-1?',':'')))});L.push('    )','')};
+node('number_publisher1','my_py_pkg','number_publisher',s.nm?'num_pub1':'',s.vl?['parameters=[\n    {"number": 3},\n    {"publish_period": 1.5}\n]']:[]);
+node('number_publisher2','my_py_pkg','number_publisher',s.nm?'num_pub2':'',s.ym?['parameters=[param_config]']:[]);node('number_counter','my_cpp_pkg','number_counter','',[]);
+L.push('    ld.add_action(number_publisher1)','    ld.add_action(number_publisher2)','    ld.add_action(number_counter)','','    return ld');return L}
+function kYaml(s){return['/number_publisher:','  ros__parameters:','    number: 7','    publish_period: 0.8','',`${s.pre}/num_pub1:`,'  ros__parameters:','    number: 3','    publish_period: 0.5','',`${s.pre}/num_pub2:`,'  ros__parameters:','    number: 4','    publish_period: 1.0','','/your_node:','  ros__parameters:','    bool_value: True','    int_number: 5','    float_number: 3.14','    str_text: "Hello"','    bool_array: [True, False, True]','    int_array: [10, 11, 12, 13]','    float_array: [7.5, 400.4]',"    str_array: ['Nice', 'more', 'params']",'    bytes_array: [0x01, 0xF1, 0xA2]']}
+function kCode(s){const L=K.lang==='py'?kPy(s):kXML(s);$('#kctitle').textContent=`launch/number_app.launch.${K.lang==='py'?'py':'xml'}`;$('#kcode').innerHTML=codeHTML(L,K.lang==='py'?'py':'xml');
+const rl=L.map((x,i)=>/remap/.test(x)?i+1:0).filter(Boolean);mark($('#kcode'),[]);if(s.ign)mark($('#kcode'),rl,'bd');
+$('#kyaml').innerHTML=codeHTML(kYaml(s),'yaml');mark($('#kyaml'),s.hit==='/number_publisher'?[1,2,3,4]:s.hit?[11,12,13,14]:[])}
+function kLists(s){const names=[s.n1,s.n2,s.nc].sort(),dup=s.n1===s.n2,L=[['p','$ ros2 node list']];if(dup)L.push(['w','WARNING: Be aware that there are nodes in the graph that share an exact name, which can have unintended side effects.']);L.push(...names.map(n=>['c',n]),['p','$ ros2 topic list'],...[s.topic,'/parameter_events','/rosout'].sort().map(x=>['c',x]));termSet($('#kls'),L);$('#kls').scrollTop=0}
+function kCap(s){let c;
+if(s.ign)c=`The namespace puts the topic at ${s.ns}/number. The rule from="/number" starts with a slash, so it names exactly /number, which no node uses now: ROS skips it without a warning, and the three nodes talk on ${s.topic}. Choose the rule without slashes to get /abc/my_number.`;
+else if(!s.nm)c=`Without new names, both publishers are ${s.n1}, and ros2 node list warns that two nodes share a name. `+(s.ym?(s.hit?`The second one loads the file's ${s.hit} section: ${s.p2[0]} every ${fmtD(s.p2[1])} s.`:`The YAML file has no section for ${s.n2}, so the second one runs on its defaults.`):'');
+else if(s.ym&&!s.hit)c=`num_pub2 is now ${s.n2}, and the YAML file has no section with that name: it runs on its defaults, 2 every 1.0 s. `+(s.ns?'Pick the /abc/ section names, under the code.':'Pick the section names without /abc, under the code.');
+else c=`num_pub1 sends ${s.p1[0]} every ${fmtD(s.p1[1])} s (${s.p1[2]==='defaults'?'its defaults':'from the launch file'}), num_pub2 sends ${s.p2[0]} every ${fmtD(s.p2[1])} s (${s.hit?'from the YAML file':'its defaults'}), and number_counter adds both, all on ${s.topic}.`;$('#kcap').textContent=c}
+function kLaunch(){const s=kS(),seq=(K.seq=(K.seq||0)+1);K.s=s;K.run=true;K.cnt=0;K.msgs=[];K.next={1:T+1,2:T+1.2};K.pid=21108+Math.floor(Math.random()*600)*2;const p=K.pid;
+KT.set([['p',`$ ros2 launch my_robot_bringup number_app.launch.${K.lang==='py'?'py':'xml'}`],['','[INFO] [launch]: All log files can be found below /home/user/.ros/log/…'],['','[INFO] [launch]: Default logging verbosity is set to INFO'],['',`[INFO] [number_publisher-1]: process started with pid [${p}]`],['',`[INFO] [number_publisher-2]: process started with pid [${p+2}]`],['',`[INFO] [number_counter-3]: process started with pid [${p+4}]`]]);
+setTimeout(()=>{if(K.seq!==seq)return;KT.push(['',`[number_counter-3] [INFO] [${stamp()}] [${s.lg('number_counter')}]: Number Counter has been started.`],['',`[number_publisher-1] [INFO] [${stamp()}] [${s.lg(s.P1)}]: Number publisher has been started.`],['',`[number_publisher-2] [INFO] [${stamp()}] [${s.lg(s.P2)}]: Number publisher has been started.`])},250);
+kCode(s);kLists(s);kCap(s);paint(KF)}
+for(const id of['#kname','#kremap','#kval','#kyml','#kns','#krel','#kkey'])$(id).addEventListener('change',kLaunch);
+seg2($('#klang'),'data-kl',v=>{K.lang=v;kLaunch()});
+const KF=nrFig($('#kfig'),2,[460,280],[340,330]);
+KF.step=function(T){if(!K.run||!K.s)return;const s=K.s;for(const i of[1,2]){const per=i===1?s.p1[1]:s.p2[1],v=i===1?s.p1[0]:s.p2[0];let n=0;while(T>=K.next[i]&&n<4){K.msgs.push({i,t0:K.next[i],v});K.next[i]+=per;n++}}
+K.msgs=K.msgs.filter(m=>{if(T-m.t0<.9)return true;K.cnt+=m.v;KT.push(['',`[number_counter-3] [INFO] [${stamp()}] [${s.lg('number_counter')}]: Counter: ${K.cnt}`]);return false})};
+KF.tick=function(T){if(!this.d||!K.s)return;const nr=this.nr,s=K.s,fz=nr?10:11,VH=nr?330:280,P=nr?{p1:[88,62],p2:[252,62],tp:[170,158],nc:[170,248]}:{p1:[120,58],p2:[340,58],tp:[230,150],nc:[230,226]};
+const rx=n=>Math.min(nr?76:96,n.length*fz*.3+12),hh=nr?17:18,tw=s.topic.length*(fz+.5)*.6+22,th=26;let g='';
+const pubs=[[P.p1,s.n1,1],[P.p2,s.n2,2]],nc=P.nc,tp=P.tp,dup=s.n1===s.n2,box={x:tp[0],y:tp[1],hw:tw/2,hh:th/2},ebox=(c,n)=>({x:c[0],y:c[1],hw:rx(n)*.55,hh:hh});
+for(const[c,n]of pubs)g+=arrow(clip(ebox(c,n),box,3),7);g+=arrow(clip(box,ebox(nc,s.nc),3),7);
+for(const m of K.msgs){const a=T-m.t0,c=m.i===1?P.p1:P.p2;let x,y;if(a<.45)[x,y]=at(clip(ebox(c,m.i===1?s.n1:s.n2),box,3),a/.45);else[x,y]=at(clip(box,ebox(nc,s.nc),3),(a-.45)/.45);g+=env(x,y,String(m.v),'acc',nr?9.5:10.5)}
+for(const[c,n,i]of pubs)g+=txt(c[0],c[1]-hh-(nr?8:9),i===1?`${s.p1[0]} every ${fmtD(s.p1[1])} s`:`${s.p2[0]} every ${fmtD(s.p2[1])} s`,nr?10.5:11.5,' text-anchor="middle"')+`<ellipse class="pt" cx="${c[0]}" cy="${c[1]}" rx="${f(rx(n))}" ry="${hh}"${dup?' style="stroke:var(--bad)"':''}/>`+`<text class="tg" x="${c[0]}" y="${c[1]}" style="font-size:${fz}px">${esc(n)}</text>`;
+g+=`<rect class="tb" x="${f(tp[0]-tw/2)}" y="${tp[1]-th/2}" width="${f(tw)}" height="${th}" rx="6"${s.ign?' style="stroke:var(--bad)"':''}/>`+mono(tp[0],tp[1]+(fz+.5)*.36,s.topic,fz+.5,'var(--acc)','middle');
+const note=s.ign?['no match for /number','#ffb0b0']:s.rm?[`remapped from ${s.ns}/number`,'var(--mute)']:null;if(note)g+=nr?txt(tp[0]-tw/2-8,tp[1]+4,note[0],10,` text-anchor="end" style="fill:${note[1]}"`):txt(tp[0]+tw/2+10,tp[1]+4,note[0],11.5,` style="fill:${note[1]}"`);
+g+=`<ellipse class="pt" cx="${nc[0]}" cy="${nc[1]}" rx="${f(rx(s.nc))}" ry="${hh}"/>`+`<text class="tg" x="${nc[0]}" y="${nc[1]}" style="font-size:${fz}px">${esc(s.nc)}</text>`+txt(nc[0],nc[1]+hh+(nr?16:17),`Counter: ${K.cnt}`,nr?12:12.5,' text-anchor="middle" style="fill:var(--acc)"');
+if(dup)g+=nr?txt(12,VH-10,`two nodes named ${s.n1}`,10.5,' style="fill:#ffb0b0"'):txt(12,tp[1]-4,'two nodes,',11.5,' style="fill:#ffb0b0"')+txt(12,tp[1]+12,'one name',11.5,' style="fill:#ffb0b0"');
+this.d.innerHTML=g};
+
+/* ===== namespaces: how ROS 2 resolves a name ===== */
+const RT=Term($('#rt'),40);
+function rS(){const ns=$('#rns').value,nd=$('#rnode').value||'number_publisher',tp=$('#rtopic').value,rr=$('#rremap').value,exp=n=>n.startsWith('/')?n:ns+'/'+n,te=exp(tp);let from='',to='',fe='',m=false,fin=te;if(rr){[from,to]=rr.split(':=');fe=exp(from);m=fe===te;if(m)fin=exp(to)}return{ns,nd,full:ns+'/'+nd,lg:(ns?ns.slice(1)+'.':'')+nd,tp,te,rr,from,to,fe,m,fin}}
+function rUI(){const s=rS(),args=[s.ns?`-r __ns:=${s.ns}`:'',$('#rnode').value?`-r __node:=${s.nd}`:'',s.rr?`-r ${s.rr}`:''].filter(Boolean);
+RT.set([['p',`$ ros2 run my_py_pkg number_publisher${args.length?' --ros-args '+args.join(' '):''}`],['',`[INFO] [${stamp()}] [${s.lg}]: Number publisher has been started.`],['p','$ ros2 node list'],['c',s.full],['p','$ ros2 topic list'],...[s.fin,'/parameter_events','/rosout'].sort().map(x=>['c',x])]);$('#rt').scrollTop=0;
+let c;if(s.tp.startsWith('/'))c=s.ns?`The node is ${s.full}, but the topic stays ${s.te}: a name with a leading slash is global, and the namespace doesn't touch it.`:`A leading slash makes the name global. With no namespace, number and /number are the same topic.`;
+else c=s.ns?`A relative name gets the namespace in front: number becomes ${s.te}, and the logs say [${s.lg}].`:`No namespace: number is expanded to ${s.te}.`;
+if(s.rr)c+=s.m?` The rule's ${s.from} is expanded the same way, to ${s.fe}: it matches, so the topic becomes ${s.fin}.`:` The rule's ${s.from} expands to ${s.fe}, not ${s.te}: no match, so ROS skips it and the topic stays ${s.fin}.`;
+$('#rcap').textContent=c;RF.t0=T;paint(RF)}
+for(const id of['#rns','#rnode','#rtopic','#rremap'])$(id).addEventListener('change',rUI);
+const RF=nrFig($('#rfig'),5,[460,320],[340,340]);RF.t0=0;
+RF.tick=function(T){if(!this.d)return;const nr=this.nr,s=rS(),t=((T-this.t0)%8+8)%8,act=Math.min(3,Math.floor(t/2)),fz=nr?10.5:11.5,cw=fz*.6,ch=nr?24:26,bh=nr?82:78;let g='';
+const chip=(x,y,label,col,hot)=>{const w=label.length*cw+14;g+=`<rect x="${f(x)}" y="${f(y-ch/2)}" width="${f(w)}" height="${ch}" rx="6" fill="var(--term)" stroke="${hot?'var(--acc)':'var(--faint)'}" stroke-width="${hot?1.8:1.2}" vector-effect="non-scaling-stroke"/>`+mono(x+7,y+fz*.36,label,fz,col);return x+w};
+const rows=['Node name','Topic name','Remap rule','Final topic'];rows.forEach((r,i)=>{const y0=10+i*bh;g+=txt(12,y0+12,r,12.5,` style="fill:${i===act?'var(--acc)':'var(--mute)'}"`)});
+const ar=(x,y)=>{g+=mono(x,y+fz*.36,'→',fz+1,'var(--mute)');return x+fz*1.4};
+let y=10+30,x=16;x=chip(x,y,s.ns||'(no namespace)',s.ns?'var(--ink)':'var(--mute)',act===0)+6;g+=mono(x,y+fz*.36,'+',fz,'var(--mute)');x+=fz;x=chip(x,y,s.nd,'var(--ink)',act===0);
+y+=ch+6;x=ar(16,y);x=chip(x,y,s.full,'var(--cf)',act===0)+8;g+=txt(x,y+4,`logs: [${s.lg}]`,nr?10.5:11.5);
+y=10+bh+30;x=chip(16,y,`"${s.tp}"`,'var(--ink)',act===1)+8;g+=txt(x,y+4,s.tp.startsWith('/')?'leading slash: global':'relative: gets the namespace',nr?10.5:11.5);
+y+=ch+6;x=ar(16,y);chip(x,y,s.te,'var(--cf)',act===1);
+y=10+2*bh+30;if(!s.rr){g+=txt(16,y+4,'none',12,' style="fill:var(--mute)"')}else{x=chip(16,y,s.from+':='+s.to,'var(--ink)',act===2)+8;g+=txt(x,y+4,`"${s.from}" expands to`,nr?10.5:11.5);
+y+=ch+6;x=ar(16,y);x=chip(x,y,s.fe,'var(--ink)',act===2)+6;g+=mono(x,y+fz*.36,s.m?'=':'≠',fz+2,s.m?'var(--acc)':'var(--bad)');x+=fz*1.2;x=chip(x,y,s.te,'var(--ink)',act===2)+8;g+=txt(x,y+4,s.m?'match':'no match',nr?11:12,` style="fill:${s.m?'var(--acc)':'#ffb0b0'}"`)}
+y=10+3*bh+30;chip(16,y,s.fin,'var(--acc)',act===3);
+this.d.innerHTML=g};
+rUI();
+
+/* ===== challenge: two turtlesim windows, two controllers ===== */
+const TP={1:{bg:[128,0,0],c1:[0,0,0],c2:[255,255,255],v:1.5},2:{bg:[0,128,0],c1:[255,255,255],c2:[0,0,0],v:.5}};
+const WS=11.08889,MID=5.544445,wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<=-Math.PI)a+=2*Math.PI;return a};
+function turtle(x,y,s,rot){return`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})"><ellipse class="pt" cx="13" cy="0" rx="5" ry="4.2"/><ellipse class="pt" cx="-6" cy="-11" rx="3.6" ry="2.4" transform="rotate(-35 -6 -11)"/><ellipse class="pt" cx="-6" cy="11" rx="3.6" ry="2.4" transform="rotate(35 -6 11)"/><ellipse class="pt" cx="6" cy="-11" rx="3.6" ry="2.4" transform="rotate(35 6 -11)"/><ellipse class="pt" cx="6" cy="11" rx="3.6" ry="2.4" transform="rotate(-35 6 11)"/><path class="pt" d="M-12,0L-17,-2.5L-17,2.5Z"/><ellipse class="pt" cx="0" cy="0" rx="12" ry="10"/><path class="ln" d="M-4,-5H4L7,0L4,5H-4L-7,0Z"/></g>`}
+const CH={t2:false,r:{1:{pose:false,cmd:false,pen:false},2:{pose:false,cmd:false,pen:false}},run:false,tt:{},seq:0,proc:{}};
+const CTm=Term($('#ct'),140);
+const TPY=['/t1/turtlesim:','  ros__parameters:','    background_r: 128','    background_g: 0','    background_b: 0','','/t2/turtlesim:','  ros__parameters:','    background_r: 0','    background_g: 128','    background_b: 0','','/t1/turtle_controller:','  ros__parameters:','    color_1: [0, 0, 0]','    color_2: [255, 255, 255]','    turtle_velocity: 1.5','','/t2/turtle_controller:','  ros__parameters:','    color_1: [255, 255, 255]','    color_2: [0, 0, 0]','    turtle_velocity: 0.5'];
+$('#cyml').innerHTML=codeHTML(TPY,'yaml');
+const RN={pose:'pose',cmd:'cmd_vel',pen:'set_pen'};
+$('#cctl').innerHTML=[1,2].map(k=>`<div class="cpair"><b>${k===1?'t1 remaps':'t2 pair'}</b>${k===2?'<label class="chk"><input type="checkbox" id="c2on"> start it</label>':''}${['pose','cmd','pen'].map(r=>`<label class="chk"><input type="checkbox" data-cr="${k}${r}"> ${RN[r]}</label>`).join('')}</div>`).join('');
+function cFromUI(){CH.t2=$('#c2on').checked;for(const k of[1,2])for(const r of['pose','cmd','pen'])CH.r[k][r]=$(`[data-cr="${k}${r}"]`).checked;for(const r of['pose','cmd','pen'])$(`[data-cr="2${r}"]`).disabled=!CH.t2}
+function cToUI(){$('#c2on').checked=CH.t2;for(const k of[1,2])for(const r of['pose','cmd','pen'])$(`[data-cr="${k}${r}"]`).checked=CH.r[k][r];for(const r of['pose','cmd','pen'])$(`[data-cr="2${r}"]`).disabled=!CH.t2}
+function cXML(){const pr='        <param from="$(find-pkg-share my_robot_bringup)/config/turtle_params.yaml" />',sim=ns=>[`    <node pkg="turtlesim" exec="turtlesim_node" namespace="${ns}">`,pr,'    </node>'];
+const ctl=k=>{const ns='t'+k,r=CH.r[k],L=[`    <node pkg="turtle_controller" exec="turtle_controller" namespace="${ns}">`,pr];for(const q of['pose','cmd','pen'])if(r[q])L.push(`        <remap from="/turtle1/${RN[q]}" to="/${ns}/turtle1/${RN[q]}" />`);L.push('    </node>');return L};
+return['<launch>',...(CH.t2?[...sim('t1'),...sim('t2'),...ctl(1),...ctl(2)]:[...sim('t1'),...ctl(1)]),'</launch>']}
+function cTopics(){const ks=CH.t2?[1,2]:[1],T2=new Map(),add=(n,pub,sub)=>{const e=T2.get(n)||{p:0,s:0};e.p+=pub;e.s+=sub;T2.set(n,e)};
+for(const k of ks){add(`/t${k}/turtle1/cmd_vel`,0,1);add(`/t${k}/turtle1/pose`,1,0);add(`/t${k}/turtle1/color_sensor`,1,0);const r=CH.r[k];add(r.cmd?`/t${k}/turtle1/cmd_vel`:'/turtle1/cmd_vel',1,0);add(r.pose?`/t${k}/turtle1/pose`:'/turtle1/pose',0,1)}
+const L=[['p','$ ros2 topic list']];for(const n of['/parameter_events','/rosout',...T2.keys()].sort()){const e=T2.get(n);L.push([e&&!/color_sensor/.test(n)&&(!e.p||!e.s)?'w':'c',n])}termSet($('#ctl'),L)}
+const cLog=(k,lvl,msg)=>{const p=CH.proc[`c${k}`];CTm.push([lvl==='WARN'?'w':'',`[turtle_controller-${p}] [${lvl}] [${stamp()}] [t${k}.turtle_controller]: ${msg}`])};
+function cCap(){const ks=CH.t2?[1,2]:[1],st=ks.map(k=>CH.r[k]),all=st.every(r=>r.pose&&r.cmd&&r.pen);let c;
+if(all)c=CH.t2?'Both turtles move, each with its own controller: t1 at 1.5 on the left and 3.0 on the right, black then white; t2 at 0.5 and 1.0, white then black. Two namespaces and three remaps per controller, and not one line of code changed.':'The turtle moves: the three remaps send the controller\'s global names to /t1/turtle1/…. Now add the t2 pair: copy the two nodes and replace t1 with t2.';
+else{const r=CH.r[1];c=!r.pose&&!r.cmd&&!r.pen?'The window is red: turtlesim found its section in the YAML file. But the turtle doesn\'t move. The controller subscribes to /turtle1/pose and publishes on /turtle1/cmd_vel, global names the namespace doesn\'t change, while turtlesim uses /t1/turtle1/pose and /t1/turtle1/cmd_vel. In ros2 topic list, the topics in orange have a publisher or a subscriber, not both.':
+!r.pose?'Without the pose remap, the controller never hears from turtlesim, so it never sends a command, whatever else is remapped.':!r.cmd?(r.pen?'The controller gets the pose, sets the pen, and sends velocity commands to /turtle1/cmd_vel, where no turtlesim listens. The turtle stays put.':'The controller gets the pose, sends commands where nobody listens, then calls /turtle1/set_pen and waits for that service: "Waiting for service..." every second.'):!r.pen?'The turtle starts, then the controller calls /turtle1/set_pen, a service nobody offers, and waits there: "Waiting for service..." every second. With no new command, turtlesim stops the turtle after one second.':'One pair works. Add the t2 pair, with its own remaps.';
+if(CH.t2&&!st.every(r=>r.pose&&r.cmd&&r.pen))c+=' The t2 pair needs its own three remaps, to /t2/turtle1/….'}
+$('#ccap').textContent=c}
+function cLaunch(){cFromUI();const seq=++CH.seq,ks=CH.t2?[1,2]:[1];CH.run=true;CH.proc=CH.t2?{s1:1,s2:2,c1:3,c2:4}:{s1:1,c1:2};const p0=30211+Math.floor(Math.random()*400)*2;
+for(const k of[1,2])CH.tt[k]={x:MID,y:MID,th:0,v:0,w:0,until:-1,pen:[],pc:[179,184,255],prev:0,blocked:false,nw:0,go:T+.9,penAt:0,penNext:null};
+const pl=[];for(const[key,n]of Object.entries(CH.proc).sort((a,b)=>a[1]-b[1]))pl.push(['',`[INFO] [${key[0]==='s'?'turtlesim_node':'turtle_controller'}-${n}]: process started with pid [${p0+2*(n-1)}]`]);
+CTm.set([['p','$ ros2 launch my_robot_bringup turtlesim_control.launch.xml'],['','[INFO] [launch]: All log files can be found below /home/user/.ros/log/…'],['','[INFO] [launch]: Default logging verbosity is set to INFO'],...pl]);
+setTimeout(()=>{if(CH.seq!==seq)return;for(const k of ks){const p=CH.proc[`s${k}`];CTm.push(['',`[turtlesim_node-${p}] [INFO] [${stamp()}] [t${k}.turtlesim]: Starting turtlesim with node name /t${k}/turtlesim`],['',`[turtlesim_node-${p}] [INFO] [${stamp()}] [t${k}.turtlesim]: Spawning turtle [turtle1] at x=[5.544445], y=[5.544445], theta=[0.000000]`])}},300);
+$('#ccode').innerHTML=codeHTML(cXML(),'xml');mark($('#ccode'),cXML().map((x,i)=>/remap/.test(x)?i+1:0).filter(Boolean));mark($('#cyml'),CH.t2?[]:[1,2,3,4,5,13,14,15,16,17]);cTopics();cCap();for(const r of['pose','cmd','pen'])$(`[data-cr="2${r}"]`).disabled=!CH.t2;paint(CS1);paint(CS2)}
+$('#cctl').addEventListener('change',()=>{for(const b of $$('[data-cp]'))b.setAttribute('aria-pressed','false');cLaunch()});
+seg2($('#cpre'),'data-cp',v=>{const n=+v,all=x=>({pose:x,cmd:x,pen:x});CH.t2=n===2;CH.r={1:all(n>0),2:all(n===2)};cToUI();cLaunch()});
+const cStat=k=>{if(!CH.run||(k===2&&!CH.t2))return'not started';const r=CH.r[k],t=CH.tt[k];return!r.pose?'turtle_controller: no pose':t.blocked?'controller: waiting for set_pen':!r.cmd?'commands go elsewhere':'moving'};
+function cStep(T,dt){if(!CH.run)return;for(const k of CH.t2?[1,2]:[1]){const t=CH.tt[k],r=CH.r[k],P=TP[k];
+if(t.penAt&&T>=t.penAt){t.pc=t.penNext;t.penAt=0;cLog(k,'INFO','Successfully changed pen color')}
+if(T>=t.go&&r.pose&&!t.blocked){const v=t.x<5.5?P.v:2*P.v;if(r.cmd){t.v=v;t.w=v;t.until=T+1}
+const cross=(t.x>5.5&&t.prev<=5.5)?1:(t.x<=5.5&&t.prev>5.5)?2:0;if(cross){t.prev=t.x;cLog(k,'INFO',`Set color ${cross}.`);if(r.pen){t.penAt=T+.06;t.penNext=cross===1?P.c1:P.c2}else{t.blocked=true;t.nw=T+1}}}
+if(t.blocked&&T>=t.nw){cLog(k,'WARN','Waiting for service...');t.nw+=1}
+if(T<t.until){t.th=wrapA(t.th+t.w*dt);const nx=clamp(t.x+t.v*Math.cos(t.th)*dt,0,WS),ny=clamp(t.y+t.v*Math.sin(t.th)*dt,0,WS);const col=t.pc.join(',');if(!t.pen.length||t.pen[t.pen.length-1][2]!==col)t.pen.push([t.x,t.y,col]);t.pen.push([nx,ny,col]);if(t.pen.length>1600)t.pen.shift();t.x=nx;t.y=ny}}}
+function cDraw(g,k){const on=CH.run&&(k===1||CH.t2);$(`#cw${k}s`).textContent=cStat(k);if(!on){g.d.innerHTML='<rect width="300" height="300" fill="#071f4d"/><text x="150" y="150" text-anchor="middle" dominant-baseline="central" style="font:500 24px Barlow,sans-serif;fill:var(--mute)">not started</text>';return}
+const t=CH.tt[k],P=TP[k],X=x=>f(x/WS*300),Y=y=>f(300-y/WS*300);let s=`<rect width="300" height="300" fill="rgb(${P.bg.join(',')})"/><line x1="${X(5.5)}" y1="0" x2="${X(5.5)}" y2="300" stroke="#fff" stroke-opacity=".45" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><text x="${f(+X(5.5)+5)}" y="16" style="font:500 12px var(--mono);fill:#fff;fill-opacity:.8">x = 5.5</text>`;
+let run=[],col=null;const flush=()=>{if(run.length>1)s+=`<polyline points="${run.join(' ')}" fill="none" stroke="rgb(${col})" stroke-width="2.6"/>`};for(const p of t.pen){if(p[2]!==col){flush();run=run.length?[run[run.length-1]]:[];col=p[2]}run.push(X(p[0])+','+Y(p[1]))}flush();
+s+=turtle(+X(t.x),+Y(t.y),.95,-t.th*D);if(t.blocked)s+=`<g transform="translate(${f(+X(t.x)+18)} ${f(+Y(t.y)-22)})"><circle r="11" fill="var(--bad)"/><text x="0" y="4.5" text-anchor="middle" style="font:700 14px Barlow,sans-serif;fill:#0b2a63">?</text></g>`;g.d.innerHTML=s}
+const CS1=dynFig($('#csim1'),0),CS2=dynFig($('#csim2'),0);CS1.step=(T,dt)=>cStep(T,dt);CS1.tick=function(){if(this.d)cDraw(this,1)};CS2.tick=function(){if(this.d)cDraw(this,2)};
+cToUI();cLaunch();
+
+/* ===== controls and the animation clock ===== */
+const pbs=$$('.pausebtn');
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,SF,IF,KF,RF,CS1,CS2])add(g);
+kLaunch();setPlay(playing);
+function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(playing){T+=dt;for(const g of figs){try{if(typeof g.step==='function')g.step(T,dt);if(g.vis)g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

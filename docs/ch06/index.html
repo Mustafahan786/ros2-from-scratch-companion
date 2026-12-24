@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 6 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--cf:#7fe0ff;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.stick{position:sticky;top:76px}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}.btn[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.btn code{font-size:.9em}
+select,input[type=text],input[type=number]{font:15px var(--mono);color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}select{font-family:Barlow,sans-serif;font-size:16px}input[type=number]{width:6.4em}input:disabled{opacity:.55}input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.ph{font-weight:600;margin:0 0 6px}.tl{font:600 14px Barlow,sans-serif;color:var(--mute);margin:0 0 4px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.row>label:not(.chk){display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+.term{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;margin:0;overflow-y:auto}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .w{color:#ffd9a0}.term .d{color:var(--mute)}.term .ok{color:var(--acc);font-weight:500}
+.code{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:8px 0;margin:0;overflow-x:auto;color:var(--ink)}.code .l{display:block;white-space:pre;padding:0 14px 0 46px;position:relative;min-height:1.6em;transition:background .2s}.code .l::before{content:attr(data-n);position:absolute;left:0;width:32px;text-align:right;color:rgba(188,203,238,.45)}
+.code .hl{background:rgba(255,210,63,.24);box-shadow:inset 3px 0 0 var(--acc)}.code .bd{background:rgba(255,107,107,.2);box-shadow:inset 3px 0 0 var(--bad)}.code .c{color:var(--mute);font-style:italic}.code .s{color:#ffe08a}.code .k{color:#a9c8ff}.code.nn .l{padding-left:14px}.code.nn .l::before{content:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips .btn{padding:0 14px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.stat span{font:500 13px var(--mono);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;color:var(--mute)}.stat .ok{border-color:var(--acc);color:var(--acc)}.stat .no{border-color:var(--bad);color:#ffb0b0}
+.card{border:1px solid var(--faint);border-radius:8px;padding:12px;background:rgba(7,31,77,.35)}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .fb{fill:var(--line)}svg .cy{fill:var(--cf)}
+svg .tb{fill:var(--term);stroke:var(--line);stroke-width:1.6;vector-effect:non-scaling-stroke}svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 6 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,420px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:15ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.herofig{margin-top:20px}
+#hcap{min-height:3.2em}
+.rules{display:grid;gap:8px 32px;margin:14px 0 0;padding-left:1.2em;max-width:none}
+@media(min-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.top h2{font-size:clamp(24px,2.6vw,30px);margin:34px 0 0}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>Services: one request, one answer</h1>
+<p class="lede">Chapter 6 of <i>ROS 2 from Scratch</i> by Edouard Renard covers services, the client/server way for nodes to talk. It starts with a weather service and an LED panel, then builds an interface, a server and a client in Python and C++, tours <code>ros2 service</code>, and ends with a two-part turtlesim challenge. This page does the same with the warehouse cell, and every experiment is ready to replay.</p>
+</div>
+<div>
+<p class="ph">Build it up the way the book does</p>
+<div class="chips" id="hsteps"></div>
+<div class="row"><div class="seg" id="hskin" role="group" aria-label="Example" style="margin:0"><button class="btn" type="button" data-s="cell" aria-pressed="true">The robot cell</button><button class="btn" type="button" data-s="book" aria-pressed="false">The book's examples</button></div><button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button></div>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 520" role="img" aria-label="A service diagram. Client nodes on the left send a request through the service name in the middle to the server node on the right, which processes it and sends a response back. In the robot cell version, the arm planner, the AMR and the dashboard ask slot_server for rack slots through /get_rack_slot, and the AMR's battery node switches the stack light through /set_light. The book's version uses a weather service and an LED panel."></svg></div>
+<figcaption class="cap" id="hcap" aria-live="polite"></figcaption>
+<p class="cap" style="margin-top:4px">Requests are yellow, responses cyan, refusals red. The book's version follows its Figures 6.1 to 6.4; the cell's node, service and interface names are made up for this page.</p>
+</figure>
+<h2>The rules of a service</h2>
+<ul class="rules">
+<li>A service is defined by a <b>name</b> and an <b>interface</b>. The name follows the same rules as topic names.</li>
+<li>The interface is a pair of messages, a <b>request</b> and a <b>response</b>, and client and server must use the same one.</li>
+<li>A service has <b>one server</b>, but any number of clients.</li>
+<li>Clients don't know each other, or which node holds the server: they only use the service name and the interface.</li>
+<li>A node can hold several servers and clients, each with its own service name.</li>
+<li>Use topics for one-way <b>streams</b> of data, and services for <b>client/server</b> exchanges: quick computations or actions on demand.</li>
+</ul>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 10px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#interface">Interface</a><a href="#server">Server</a><a href="#client">Client</a><a href="#cpp">C++</a><a href="#tools">Tools</a><a href="#when">Topic or service?</a><a href="#challenge">Challenge</a><a href="#recap">Recap</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="interface">
+<style>
+#ifcode{margin-top:10px}
+#ifv{min-height:3.2em}
+#ifset{margin:4px 0 12px}
+</style>
+<div class="wrap two">
+<div>
+<h2>A custom service interface</h2>
+<p>The chapter keeps building the number application. The goal: let <code>number_counter</code> reset its counter on request. Say the counter is at 76 and a request asks for 20; if the server accepts, the counter becomes 20 and keeps counting from there. That's a job for a service server inside <code>number_counter</code>.</p>
+<p>A service interface has two halves. The <b>request</b>, from client to server, needs an integer: the reset value. The <b>response</b>, from server to client, needs a boolean saying whether it worked and a message explaining what went wrong if it didn't. Service interfaces live in a <code>srv</code> folder, just as topic interfaces live in <code>msg</code>.</p>
+<p>Nothing existing fits. <code>example_interfaces</code> offers <code>AddTwoInts</code>, <code>SetBool</code> and <code>Trigger</code>; <code>std_srvs</code> offers <code>Empty</code>, <code>SetBool</code> and <code>Trigger</code>, and none takes an integer in its request. Those two packages aren't meant for real applications anyway.</p>
+<h3>Creating ResetCounter</h3>
+<p>It goes in the same <code>my_robot_interfaces</code> package as the Chapter 5 messages, in a new <code>srv</code> folder; the package is already set up. Name the file in UpperCamelCase, without <code>Srv</code> or <code>Interface</code>, with the <code>.srv</code> extension, and start with a verb, since a service does something: <code>ActivateMotor</code>, <code>ComputeDistance</code>, here <code>ResetCounter</code>.</p>
+<div class="code nn" id="ifset"></div>
+<p>The request goes above three dashes, the response below. Fields are built-in types or existing messages such as <code>geometry_msgs/Twist</code>, named in snake_case; a service can't contain another service. Keep the three dashes even when a half is empty. Add one line to <code>rosidl_generate_interfaces()</code>, build, source, and check it with <code>ros2 interface show</code>.</p>
+</div>
+<figure class="stick">
+<p class="ph">Which interface fits? Pick one</p>
+<div class="chips" id="ifc"></div>
+<div class="sheet"><svg id="iffig" viewBox="0 0 440 190" role="img" aria-label="The selected interface as two messages: the request travels from the client to the server, and the response from the server back to the client."></svg></div>
+<div class="code nn" id="ifcode"></div>
+<p class="cap" id="ifv" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="server">
+<style>
+.svx>.row{margin:10px 0}
+#svt{height:150px}
+#svres{min-height:1.6em;font:13px/1.5 var(--mono);color:var(--ink);margin:8px 0 0}
+#svcap{min-height:3.2em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Writing a service server</h2>
+<p>The server goes into the existing <code>number_counter</code> node: a node can hold any number of publishers, subscribers and services, as long as the code stays clean. Add <code>&lt;depend&gt;my_robot_interfaces&lt;/depend&gt;</code> to the package's <code>package.xml</code>, then import the interface with the package name, the <code>srv</code> folder and the class: <code>from my_robot_interfaces.srv import ResetCounter</code>.</p>
+<p>In the constructor, <code>create_service()</code> takes three arguments: the interface; the service name, which the server chooses since creating the server creates the service (start it with a verb: <code>reset_counter</code>); and a callback. A server does nothing by itself. While the node spins it waits, and each request it receives triggers the callback.</p>
+<p>The callback gets two objects: the request, holding what the client sent, and an empty response to fill and return. A service interface gives you two classes, <code>ResetCounter.Request</code> and <code>ResetCounter.Response</code>, which is why the parameters are typed that way. Name the callback <code>callback_</code> plus the service name, so nobody calls it directly.</p>
+<h3>Four steps in every callback</h3>
+<ol>
+<li><b>Validate</b> the request (optional, but recommended). Here the reset value can't be negative or above the current counter. A server that sets a robot's maximum speed should likewise refuse values that would make it dangerous.</li>
+<li><b>Process</b> it: here, set the counter.</li>
+<li><b>Fill</b> the response. Fields you skip keep their defaults: 0 for numbers, "" for strings.</li>
+<li><b>Return</b> the response. People often forget, and you get an error at run time.</li>
+</ol>
+<p>Running, the node prints only its start log: the server just waits for requests. Try some here.</p>
+</div>
+<figure class="svx">
+<p class="tl">my_py_pkg/my_py_pkg/number_counter.py</p>
+<div class="code" id="svcode"></div>
+<div class="sheet" style="margin-top:12px"><svg id="svfig" viewBox="0 0 440 200" role="img" aria-label="A request travels through /reset_counter into number_counter, whose callback validates it, may change the counter, and sends back a response."></svg></div>
+<div class="row"><label>reset_value<input type="number" id="svv" value="20" step="1"></label><button class="btn" type="button" id="svgo">Send the request</button><label class="chk"><input type="checkbox" id="svpub" checked>number_publisher running</label></div>
+<div class="row"><button class="btn" type="button" data-sv="20">reset_value: 20</button><button class="btn" type="button" data-sv="-7">-7</button><button class="btn" type="button" data-sv="999">999</button><button class="btn" type="button" id="svrst">Restart number_counter</button></div>
+<p id="svres" aria-live="polite"></p>
+<p class="tl" style="margin-top:8px">number_counter's terminal</p>
+<div class="term" id="svt" aria-live="polite"></div>
+<p class="cap" id="svcap" aria-live="polite"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="client">
+<style>
+.clg{display:grid;gap:12px;margin-top:28px}
+@media(min-width:760px){.clg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.clg .term{height:160px}
+.clg .row{margin-bottom:8px}
+#clcap{min-height:3.2em}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Writing a service client</h2>
+<p>In a real application, the client lives in the node that needs the service: in the LED example, the battery node holds the client and decides when to call. To focus on the client alone, the book writes a node that does only that, <code>reset_counter_client</code>.</p>
+<p>In the constructor, <code>create_client()</code> takes the interface and the service name, the same as the server's. Then a method makes the call in five steps:</p>
+<ol>
+<li><code>wait_for_service(1.0)</code> until the server is found: it returns <code>True</code> as soon as it is, or <code>False</code> after one second, so the loop logs a warning and tries again.</li>
+<li>Create a request object from the interface.</li>
+<li>Fill in its fields.</li>
+<li>Send it with <code>call_async()</code>, which returns a Python Future right away.</li>
+<li>Register a callback for when the response arrives.</li>
+</ol>
+<p>The response callback reads it with <code>future.result()</code>. Why not just wait for the response inside the method? Because blocking that method blocks the thread, so the node can't spin. And if it can't spin, the response it receives is never processed: a <b>deadlock</b>. Tick the box under the code to see it.</p>
+<p>A real node calls the method whenever it needs to, from a timer or a subscriber callback. Here <code>main()</code> calls it once, before spinning. Run the three nodes, and try the client with the server down: it waits, warning every second, until the server shows up. Ask for 20 while the counter is below 20 and the answer is no.</p>
+</div>
+<figure>
+<p class="tl">my_py_pkg/my_py_pkg/reset_counter_client.py</p>
+<div class="code" id="clcode"></div>
+<div class="row" style="margin:10px 0"><label class="chk"><input type="checkbox" id="clb">wait for the response right in the method (blocking)</label></div>
+<div class="sheet"><svg id="seq" viewBox="0 0 440 270" role="img" aria-label="A sequence diagram of the call: the client waits for the service, sends the request asynchronously, spins, and handles the response in its callback; the server runs its callback in between."></svg></div>
+</figure>
+</div>
+<div class="clg">
+<div><p class="tl">Terminal 1</p><div class="row"><button class="btn" type="button" id="clp">number_publisher</button></div><div class="term" id="clt1" aria-live="polite"></div></div>
+<div><p class="tl">Terminal 2</p><div class="row"><button class="btn" type="button" id="cls">number_counter</button></div><div class="term" id="clt2" aria-live="polite"></div></div>
+<div><p class="tl">Terminal 3</p><div class="row"><label>value<input type="number" id="clv" value="20" step="1"></label><button class="btn" type="button" id="clc">reset_counter_client</button></div><div class="term" id="clt3" aria-live="polite"></div></div>
+</div>
+<p class="cap" id="clcap" aria-live="polite">Start them in any order. The client calls the service once, with your value: let the counter pass it first, or watch the server refuse.</p>
+</div>
+</section>
+
+<section class="band" id="cpp">
+<style>
+.cmp{display:grid;gap:14px;margin-top:12px}
+@media(min-width:980px){.cmp{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#cmpcap{min-height:3.2em;max-width:none}
+#bdt{height:150px;margin-top:10px}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Server and client in C++</h2>
+<p>The same logic, in C++ syntax. Include the interface as <code>"&lt;package&gt;/srv/&lt;service&gt;.hpp"</code>, here <code>my_robot_interfaces/srv/reset_counter.hpp</code>. Long types add up fast in C++, so the book adds <code>using ResetCounter = my_robot_interfaces::srv::ResetCounter;</code>, a habit that also works for message types.</p>
+<p>The server is an <code>rclcpp::Service&lt;ResetCounter&gt;::SharedPtr</code> attribute, created with <code>create_service&lt;ResetCounter&gt;("reset_counter", …)</code>. Its callback is bound with two placeholders, <code>_1</code> and <code>_2</code>, and receives the request and the response as const shared pointers. It returns <code>void</code>: filling the response through the pointer is enough, with nothing to return.</p>
+<p>The client is an <code>rclcpp::Client&lt;ResetCounter&gt;::SharedPtr</code>. It waits with <code>wait_for_service(1s)</code> (the <code>1s</code> comes from <code>std::chrono_literals</code>; mind the <code>!</code> in the loop), builds the request with <code>std::make_shared</code>, and sends it with <code>async_send_request()</code> plus a bound callback, which receives a <code>SharedFuture</code> and calls <code>future.get()</code>.</p>
+<p>The new dependency goes in <code>package.xml</code>, and for C++ also in <code>CMakeLists.txt</code>: a <code>find_package(my_robot_interfaces REQUIRED)</code> line, and the package in the executable's <code>ament_target_dependencies()</code>. Forget the second and the build fails. Try it:</p>
+</div>
+<figure class="stick">
+<p class="tl">my_cpp_pkg/CMakeLists.txt, the relevant lines</p>
+<div class="code" id="cmk"></div>
+<div class="row" style="margin-top:10px"><label class="chk"><input type="checkbox" id="bdok" checked>list <code>my_robot_interfaces</code> in <code>ament_target_dependencies()</code></label><button class="btn" type="button" id="bdgo"><code>colcon build --packages-select my_cpp_pkg</code></button></div>
+<div class="term" id="bdt" aria-live="polite"></div>
+<figcaption class="cap">Output shortened. On Jazzy these lines work as written; newer releases deprecate <code>ament_target_dependencies()</code> in favor of <code>target_link_libraries()</code>, as the Chapter 4 page noted.</figcaption>
+</figure>
+</div>
+<h3 style="margin-top:44px">Python and C++, line by line</h3>
+<div class="seg" id="cmpt" role="group" aria-label="Which node"><button class="btn" type="button" data-x="srv" aria-pressed="true">number_counter, the server</button><button class="btn" type="button" data-x="cli" aria-pressed="false">reset_counter_client</button></div>
+<div class="chips" id="cmpc"></div>
+<p class="cap" id="cmpcap" aria-live="polite"></p>
+<div class="cmp">
+<div><p class="tl" id="cpyh"></p><div class="code" id="cpy"></div></div>
+<div><p class="tl" id="ccph"></p><div class="code" id="ccp"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="tools">
+<style>
+.lab{display:grid;gap:12px;margin-top:14px}
+@media(min-width:900px){.lab{grid-template-columns:repeat(3,minmax(0,1fr))}.lab .wide{grid-column:1/-1}}
+.lcmd{display:block;font:12.5px/1.5 var(--mono);color:var(--acc);margin:4px 0 6px;min-height:3em;overflow-wrap:anywhere}
+.card .row{margin-bottom:8px}
+.card .chk{font-size:14px;min-height:36px}
+.lt{height:130px}
+#tl4{height:230px}
+#tlcap{min-height:3.2em}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>The service toolbox</h2>
+<p><code>ros2 service -h</code> lists the service commands. rqt_graph doesn't show services, at least not yet, so the terminal does the work. With <code>number_counter</code> running, <code>ros2 service list</code> shows <code>/reset_counter</code>, with a leading slash for the global namespace, next to seven services every node gets, mostly for parameters, which you can ignore.</p>
+<p><code>ros2 service type</code> gives a service's interface, and <code>ros2 interface show</code> what's inside it: everything you need to write a client for a server you didn't write, without reading its code.</p>
+<p><code>ros2 service call</code> sends a request from the terminal, with the request written as JSON: you can test a server before writing any client, and try each case in seconds. For requests with many nested fields that gets painful; write a client instead, starting from <code>reset_counter_client</code> as a template.</p>
+<h3>Rename a service at run time</h3>
+<p>As with nodes and topics: <code>--ros-args</code> once, then <code>-r reset_counter:=reset_counter1</code>. <code>ros2 service list</code> then shows <code>/reset_counter1</code>, and any client must be remapped too, or it waits forever. That's useful when nodes, yours or others', use slightly different names or namespaces.</p>
+</div>
+<figure class="stick">
+<p class="ph">Who reaches whom</p>
+<div class="sheet"><svg id="tlfig" viewBox="0 0 440 170" role="img" aria-label="The client, the service name it uses, and the server with the service name it offers. When both names match, requests go through; when they differ, the client waits."></svg></div>
+<p class="cap" id="tlcap" aria-live="polite"></p>
+</figure>
+</div>
+<div class="lab">
+<div class="card" id="tc-pub"><p class="tl">Terminal 1</p><code class="lcmd"></code><div class="row"><button class="btn" type="button" data-a="run">Run</button></div><div class="term lt" aria-live="polite"></div></div>
+<div class="card" id="tc-cnt"><p class="tl">Terminal 2</p><code class="lcmd"></code><div class="row"><label class="chk"><input type="checkbox" data-o="remap"><code>-r reset_counter:=reset_counter1</code></label></div><div class="row"><button class="btn" type="button" data-a="run">Run</button></div><div class="term lt" aria-live="polite"></div></div>
+<div class="card" id="tc-cli"><p class="tl">Terminal 3</p><code class="lcmd"></code><div class="row"><label class="chk"><input type="checkbox" data-o="remap"><code>-r reset_counter:=reset_counter1</code></label></div><div class="row"><button class="btn" type="button" data-a="run">Run</button></div><div class="term lt" aria-live="polite"></div></div>
+<div class="card wide"><p class="tl">Terminal 4</p>
+<div class="row"><button class="btn" type="button" id="tls"><code>ros2 service list</code></button><label>Service<select id="tlsel" disabled></select></label><button class="btn" type="button" id="tlt" disabled><code>ros2 service type</code></button><button class="btn" type="button" id="tli"><code>ros2 interface show …/ResetCounter</code></button><label>reset_value<input type="number" id="tlv" value="7" step="1"></label><button class="btn" type="button" id="tlc" disabled><code>ros2 service call</code></button></div>
+<div class="term" id="tl4" aria-live="polite"></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="when">
+<style>
+.qz{display:grid;gap:12px;margin-top:14px}
+@media(min-width:700px){.qz{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.qz{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.qz .card p{margin:0 0 10px}
+.qv{min-height:3em;font-size:15px;margin:10px 0 0!important;color:var(--mute)}
+.qv b{color:var(--acc)}.qv.no b{color:#ffb0b0}
+#qzs{font-weight:600}
+</style>
+<div class="wrap">
+<h2>Topic or service?</h2>
+<p>The book's rule of thumb: topics for one-way streams of data, such as a velocity command ten times a second or a sensor's readings; services for a client/server exchange, such as a quick computation or an action on demand, like enabling a motor or starting a robot. Most of the time the choice is obvious, and experience sorts out the rest. Try these from the cell.</p>
+<p id="qzs" aria-live="polite"></p>
+<div class="qz" id="qz"></div>
+</div>
+</section>
+
+<section class="band" id="challenge">
+<style>
+.chg{display:grid;gap:12px}
+@media(min-width:620px){.chg{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+#cht{height:150px}
+#cht2{height:118px;margin-top:8px}
+#chcap{min-height:3.2em}
+.chb .btn{margin-bottom:8px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Challenge: a client and a server</h2>
+<p>The challenge upgrades the Chapter 5 <code>turtle_controller</code>, in two parts.</p>
+<h3>Part 1: a client for the pen</h3>
+<p>Draw red on the right half of the window and green on the left. turtlesim offers a service for that, and part of the challenge is finding it: <code>ros2 service list</code> shows <code>/turtle1/set_pen</code>, and <code>ros2 service type</code> gives <code>turtlesim/srv/SetPen</code>, whose request holds <code>r</code>, <code>g</code>, <code>b</code>, <code>width</code> and <code>off</code>, with an empty response. You can try it from the terminal before writing any code.</p>
+<p>In the node, add a client and a method that calls it, the same structure as <code>reset_counter_client</code>, and call that method from the pose callback, after publishing the velocity. The trick: call it only when the turtle changes side, tracked with a <code>previous_x_</code> attribute. <code>ros2 topic hz /turtle1/pose</code> shows about 62.5 messages per second. Publishing at that rate is fine, but services aren't made for high-frequency requests: if you need to call one 62 times a second, use a topic, or rethink the design.</p>
+<h3>Part 2: a server to start and stop</h3>
+<p>Now the node should start or stop the turtle on request. The service is <code>activate_turtle</code>, and <code>SetBool</code> would almost do, but the book creates its own interface: <code>ActivateTurtle.srv</code>, with <code>bool activate</code> in the request and <code>string message</code> in the response. The callback stores the request in an <code>is_active_</code> attribute, and the pose callback only publishes commands while it's true. Test it with <code>ros2 service call</code>.</p>
+</div>
+<figure>
+<div class="row chb" style="margin-bottom:4px"><button class="btn" type="button" id="chs"><code>ros2 run turtlesim turtlesim_node</code></button><button class="btn" type="button" id="chc"><code>ros2 run turtle_controller turtle_controller</code></button><button class="btn" type="button" id="chr" disabled>Clear the trail</button></div>
+<div class="chg">
+<div class="sheet"><svg id="chsim" viewBox="0 0 300 300" role="img" aria-label="The turtlesim window with a dashed line at x = 5.5. The turtle drives in a circle; its pen is red on the right and green on the left, changed through the set_pen service each time it crosses the line."></svg></div>
+<div><div class="stat" id="chst" aria-live="off"></div><label class="chk"><input type="checkbox" id="chevery">call <code>set_pen</code> on every pose instead</label><p class="tl" style="margin-top:6px">turtle_controller's terminal</p><div class="term" id="cht" aria-live="polite"></div></div>
+</div>
+<p class="tl" style="margin-top:12px">Terminal 3</p>
+<div class="row"><button class="btn" type="button" id="cha0" disabled><code>… ActivateTurtle "{activate: false}"</code></button><button class="btn" type="button" id="cha1" disabled><code>… ActivateTurtle "{activate: true}"</code></button></div>
+<div class="term" id="cht2" aria-live="polite"></div>
+<p class="tl" style="margin-top:12px">turtle_controller.py, the new parts</p>
+<div class="code" id="chcode"></div>
+<p class="cap" id="chcap" aria-live="polite">Start turtlesim, then the controller.</p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="recap">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--faint)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+td small{color:var(--mute);font-size:13px}
+td code{display:block;margin:2px 0;font-size:13px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--faint)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+</style>
+<div class="wrap">
+<h2>Recap: services in one table</h2>
+<p>The server picks the name, starting with a verb, and the interface, creating one if nothing fits; then it handles each request in a callback. The client uses that same name and interface, sends requests asynchronously and handles responses in a callback. Test with <code>ros2 service</code>, and keep services for on-demand work.</p>
+<table class="stack">
+<thead><tr><th>Step</th><th>Python</th><th>C++</th></tr></thead>
+<tbody>
+<tr><td data-l="Step"><b>Interface</b><small>in my_robot_interfaces/srv</small></td><td data-l="Python and C++" colspan="2"><small>ResetCounter.srv: the request, three dashes, the response</small><code>int64 reset_value</code><code>---</code><code>bool success</code><code>string message</code></td></tr>
+<tr><td data-l="Step"><b>Server</b><small>in the constructor</small></td><td data-l="Python"><code>self.create_service(ResetCounter, "reset_counter", self.callback_reset_counter)</code><code>def callback_reset_counter(self, request, response): … return response</code></td><td data-l="C++"><code>this->create_service&lt;ResetCounter&gt;("reset_counter", std::bind(&amp;NumberCounterNode::callbackResetCounter, this, _1, _2))</code><code>void callbackResetCounter(const ResetCounter::Request::SharedPtr request, const ResetCounter::Response::SharedPtr response)</code></td></tr>
+<tr><td data-l="Step"><b>Client</b></td><td data-l="Python"><code>self.create_client(ResetCounter, "reset_counter")</code><code>self.client_.wait_for_service(1.0)</code><code>future = self.client_.call_async(request)</code><code>future.add_done_callback(self.callback_reset_counter_response)</code></td><td data-l="C++"><code>this->create_client&lt;ResetCounter&gt;("reset_counter")</code><code>client_->wait_for_service(1s)</code><code>client_->async_send_request(request, std::bind(…, this, _1))</code></td></tr>
+<tr><td data-l="Step"><b>Dependencies</b></td><td data-l="Python"><small>package.xml</small><code>&lt;depend&gt;my_robot_interfaces&lt;/depend&gt;</code></td><td data-l="C++"><small>package.xml, and CMakeLists.txt:</small><code>find_package(my_robot_interfaces REQUIRED)</code><code>ament_target_dependencies(number_counter … my_robot_interfaces)</code></td></tr>
+<tr><td data-l="Step"><b>Inspect</b></td><td data-l="Python and C++" colspan="2"><code>ros2 service list</code><code>ros2 service type /reset_counter</code><code>ros2 interface show my_robot_interfaces/srv/ResetCounter</code></td></tr>
+<tr><td data-l="Step"><b>Test from the terminal</b></td><td data-l="Python and C++" colspan="2"><code>ros2 service call /reset_counter my_robot_interfaces/srv/ResetCounter "{reset_value: 7}"</code></td></tr>
+<tr><td data-l="Step"><b>Rename at run time</b><small>on both sides</small></td><td data-l="Python and C++" colspan="2"><code>ros2 run my_py_pkg number_counter --ros-args -r reset_counter:=reset_counter1</code><code>ros2 run my_py_pkg reset_counter_client --ros-args -r reset_counter:=reset_counter1</code></td></tr>
+<tr><td data-l="Step"><b>Topic or service?</b></td><td data-l="Python and C++" colspan="2"><small>Streams of data go on topics; quick computations and actions on demand go through services. Don't call a service at high frequency.</small></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Chapter 7 covers actions, for when a service isn't enough: long tasks with feedback along the way.</p>
+<p class="cap">The text paraphrases Chapter 6 of <i>ROS 2 from Scratch</i> (Packt, 2024); code and terminal output follow the book's, simplified, and the full C++ listings are written out from its snippets. The book's code is on GitHub at <a href="https://github.com/PacktPublishing/ROS-2-from-Scratch">PacktPublishing/ROS-2-from-Scratch</a>. The drawings and the warehouse cell are an original illustration.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+function dynFig(el,still){return{el,vis:false,still,draw(){this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)}}}
+function nrFig(el,still,W,N){const g=dynFig(el,still);g.draw=function(){this.nr=(this.el.clientWidth||440)<460;const[VW,VH]=this.nr?N:W;this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};return g}
+
+/* helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+const line=(q,extra='')=>`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"${extra}/>`;
+const arrow=(q,s=8)=>line(q)+`<path class="ahd" d="${ahd(...q,s)}"/>`;
+const arrow2=(q,s=8)=>arrow(q,s)+`<path class="ahd" d="${ahd(q[2],q[3],q[0],q[1],s)}"/>`;
+const at=(q,u)=>[lerp(q[0],q[2],u),lerp(q[1],q[3],u)];
+const ellN=(x,y,hw,hh,label,fs,extra='')=>`<ellipse class="pt" cx="${f(x)}" cy="${f(y)}" rx="${f(hw)}" ry="${f(hh)}"${extra}/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px">${esc(label)}</text>`;
+const pill=(x,y,hw,hh,name,iface,fs)=>`<rect class="tb" x="${f(x-hw)}" y="${f(y-hh)}" width="${f(hw*2)}" height="${f(hh*2)}" rx="6"/><text class="tg" x="${f(x)}" y="${f(iface?y-fs*.5:y)}" style="font-size:${f(fs)}px;fill:var(--acc)">${esc(name)}</text>`+(iface?`<text class="lab" x="${f(x)}" y="${f(y+fs*.78)}" font-size="${f(fs*.82)}" text-anchor="middle" dominant-baseline="central">${esc(iface)}</text>`:'');
+const COL={acc:'var(--acc)',cf:'var(--cf)',bad:'var(--bad)'};
+function env(x,y,txt,col,fs){const w=txt.length*fs*.6+fs*1.3,h=fs*1.7;return`<g transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="4" fill="var(--term)" stroke="${COL[col]}" stroke-width="1.8" vector-effect="non-scaling-stroke"/><text class="tg" x="0" y="0" style="font-size:${f(fs)}px;fill:${COL[col]}">${esc(txt)}</text></g>`}
+function termSet(el,lines){el.innerHTML=lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+function Term(el,max=120){const L=[];return{set(a){L.length=0;L.push(...a);termSet(el,L)},push(...a){L.push(...a);while(L.length>max)L.shift();termSet(el,L)}}}
+let lastUs=0;
+function stamp(){let us=Date.now()*1000+Math.floor(Math.random()*1000);if(us<=lastUs)us=lastUs+20+Math.floor(Math.random()*80);lastUs=us;return Math.floor(us/1e6)+'.'+String(us%1e6).padStart(6,'0')+String(Math.floor(Math.random()*1000)).padStart(3,'0')}
+const info=(node,text)=>['',`[INFO] [${stamp()}] [${node}]: ${text}`];
+const warn=(node,text)=>['w',`[WARN] [${stamp()}] [${node}]: ${text}`];
+const HLRE={py:/(#.*$)|("[^"]*"|'[^']*')|\b(import|from|class|def|if|elif|else|while|not|and|pass|return|None|True|False|self|super)\b/g,cpp:/(\/\/.*$)|("[^"]*")|(#include)|\b(class|public|private|int|char|auto|void|return|this|using|namespace|const|true|false|if|else|while)\b/g,cm:/(#.*$)|("[^"]*")|\b(find_package|add_executable|ament_target_dependencies|install|TARGETS|DESTINATION|REQUIRED|rosidl_generate_interfaces)\b/g,srv:/(#.*$)|(^---$)|\b(bool|int64|uint8|string|float64)\b/g,mix:/(^#.*$)|(^\$.*$)|(<\/?[a-z_]+>)/g};
+function hlLine(s,lang){const re=HLRE[lang];re.lastIndex=0;let out='',i=0,m;while((m=re.exec(s))){if(!m[0].length){re.lastIndex++;continue}out+=esc(s.slice(i,m.index));out+=`<span class="${m[1]?'c':m[2]?'s':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}return out+esc(s.slice(i))}
+const codeHTML=(lines,lang)=>lines.map((s,i)=>`<span class="l" data-n="${i+1}">${hlLine(s,lang)}</span>`).join('');
+function mark(el,ns,cls='hl'){for(const l of el.querySelectorAll('.l')){l.classList.toggle(cls,ns.includes(+l.dataset.n));if(cls==='hl')l.classList.remove('bd')}}
+function seg2(el,attr,fn){for(const b of $$(`[${attr}]`,el))b.addEventListener('click',()=>{for(const x of $$(`[${attr}]`,el))x.setAttribute('aria-pressed',String(x===b));fn(b.getAttribute(attr))})}
+/* the counter's server logic, shared by the demos */
+function resetCounter(st,v,term){if(v<0)return{ok:false,msg:'Cannot reset counter to a negative value',br:'neg'};if(v>st.c)return{ok:false,msg:'Reset value must be lower than current counter value',br:'high'};st.c=v;if(term)term.push(info('number_counter','Reset counter to '+v));return{ok:true,msg:'Success',br:'ok'}}
+const callOut=(name,v,r)=>[['p',`$ ros2 service call ${name} my_robot_interfaces/srv/ResetCounter "{reset_value: ${v}}"`],['','waiting for service to become available...'],['',`requester: making request: my_robot_interfaces.srv.ResetCounter_Request(reset_value=${v})`],['','response:'],['',`my_robot_interfaces.srv.ResetCounter_Response(success=${r.ok?'True':'False'}, message='${r.msg}')`]];
+
+/* hero: the book's examples or the cell, step by step */
+const HK={book:{w:{svc:['weather URL','location → weather'],srv:['weather service','cloud'],cl:[['your computer','pc','location: Lyon','weather: sunny'],['phone','phone','location: Oslo','weather: snow'],['laptop','laptop','location: Lima','weather: rain']],dup:'a second weather service'},
+l:{svc:['set_led','LED number, state → success'],srv:['LED panel',''],cl:[['battery','battery']],req:['LED 3, on','LED 3, off','LED 4, on'],res:['success: true','success: true','success: false']}},
+cell:{w:{svc:['/get_rack_slot','GetRackSlot'],srv:['slot_server','rack'],cl:[['arm_planner','arm','box_id: 17','slot: B3'],['amr','amr','box_id: 18','slot: C1'],['cell_dashboard','screen','box_id: 19','slot: A2']],dup:'a second slot_server'},
+l:{svc:['/set_light','SetLight'],srv:['stack_light',''],cl:[['amr_battery','battery']],req:['light 3, on','light 3, off','light 4, on'],res:['success: true','success: true','success: false']}}};
+const HS=[['Request, response','w',1],['Many clients','w',3],['One server only','w',3,1],['Switch on','l',1,0,0],['Switch off','l',1,0,1],['Validation','l',1,0,2]];
+const HC={book:['Your computer sends a request with your location to the weather service\'s URL. The service processes it and sends back a response with the weather, and the exchange is over. In ROS 2 terms, the URL is the service name, and the pair (location, weather) is the interface: a request and a response.','Many people use the same service, at different times or at once. The server handles each request on its own and answers each client. Clients only know the URL: they don\'t know each other, or which machine holds the server.','But there can be only one server. One address leads to one place: with two buildings at the same address, where would the mail go? Same for ROS 2: many clients, one server per service.','An example from robotics. An LED panel node holds a set_led server, and a battery node holds a client. When the battery runs low, the client requests LED 3, on. The server switches LED 3 on and answers with a success flag.','When the battery is charged again, the client requests LED 3, off. Same service, same exchange: a request, then a response.','A server can check a request before acting. The panel has three LEDs, so a request for LED 4 is invalid: nothing changes, and the response reports failure.'],
+cell:['In the cell, the arm planner asks the slot server where box 17 should go. The request travels through the /get_rack_slot service, the server looks it up, and the response comes back: rack slot B3. One request, one response, then it\'s over.','The AMR and the dashboard ask too. The slot server answers each request separately. No client knows about the others, or which node runs the server: they only know the service name.','Only one server can hold /get_rack_slot. A second slot server under the same name would be like two buildings sharing one address: requests would have nowhere sure to go. Many clients, one server.','The AMR\'s battery node watches its charge. When it runs low, its client asks the cell\'s stack light, through /set_light, to switch light 3 on. The stack light does it and replies success.','Once the AMR has charged, the same client asks for light 3, off. Each request gets its own response.','The stack light has three lights, so it refuses a request for light 4: nothing changes, and the response reports failure.']};
+const ICON={pc:'<rect class="ln" x="-18" y="-15" width="26" height="19" rx="2"/><path class="ln" d="M-5,4V9M-11,9H1"/><rect class="ln" x="12" y="-15" width="8" height="24" rx="1"/>',phone:'<rect class="ln" x="-9" y="-16" width="18" height="32" rx="3"/><line class="ln" x1="-4" y1="11" x2="4" y2="11"/>',laptop:'<rect class="ln" x="-14" y="-13" width="28" height="19" rx="2"/><path class="ln" d="M-20,9H20L17,13H-17Z"/>',cloud:'<path class="ln" d="M-15,9A8,8 0 0 1 -13,-6A10,10 0 0 1 5,-10A9,9 0 0 1 16,0A7,7 0 0 1 14,9Z"/>',battery:'<rect class="ln" x="-17" y="-9" width="31" height="18" rx="3"/><rect class="ln" x="14" y="-4" width="4" height="8" rx="1"/><rect x="-14" y="-6" width="7" height="12" rx="1" fill="var(--bad)"/>',arm:'<path class="ln" d="M-13,16H3M-5,16V10"/><circle class="ln" cx="-5" cy="8" r="3"/><path class="ln" d="M-5,8L-12,-8L6,-14M6,-14V-6M3,-6H9M3,-6V-1M9,-6V-1"/>',screen:'<rect class="ln" x="-18" y="-14" width="36" height="24" rx="2"/><path class="ln" d="M-12,4L-5,-3L1,1L11,-8M-4,10V15M-10,15H2"/>',amr:'<rect class="ln" x="-18" y="-6" width="36" height="14" rx="3"/><circle class="pt" cx="-11" cy="10" r="4"/><circle class="pt" cx="11" cy="10" r="4"/><rect class="ln" x="-4" y="-12" width="8" height="6" rx="1"/>',rack:'<rect class="ln" x="-13" y="-17" width="26" height="34" rx="2"/><path class="ln" d="M-9,-9H9M-9,0H9M-9,9H9"/><circle class="pk" cx="6" cy="-13" r="1.6"/><circle class="pk" cx="6" cy="-4" r="1.6"/>'};
+const icon=(k,x,y,s)=>k?`<g transform="translate(${f(x)} ${f(y)}) scale(${f(s)})">${ICON[k]}</g>`:'';
+function hLay(W,n){if(W<640)return{nr:1,VW:520,VH:790,C:n===1?[[260,112]]:[[90,112],[260,112],[430,112]],cw:n===1?200:160,S:[260,300],V:[260,500],G:[260,690],vw:280,vh:150,fs:clamp(13*520/W,14,20)};
+return{nr:0,VW:1200,VH:520,C:n===1?[[170,240]]:[[170,100],[170,250],[170,400]],cw:190,S:[590,250],V:[980,230],G:[980,440],vw:250,vh:150,fs:clamp(15*1200/W,15,21)}}
+const H={el:$('#hero'),vis:true,still:1.3,st:0,skin:'cell',s0:0};
+H.draw=function(){const el=this.el,st=HS[this.st],n=st[2],L=hLay(el.clientWidth||900,n),fs=this.fs=L.fs,Dk=HK[this.skin][st[1]];el.setAttribute('viewBox',`0 0 ${L.VW} ${L.VH}`);el.style.aspectRatio=`${L.VW} / ${L.VH}`;
+const C=L.C.map((p,i)=>({x:p[0],y:p[1],hw:L.cw/2,hh:46,lab:Dk.cl[i][0],ic:Dk.cl[i][1]})),pw=Math.max(200,Math.max(Dk.svc[0].length,Dk.svc[1].length*.85)*.6*fs*.92+40),S={x:L.S[0],y:L.S[1],hw:pw/2,hh:fs*1.75},V={x:L.V[0],y:L.V[1],hw:L.vw/2,hh:L.vh/2},G={x:L.G[0],y:L.G[1],hw:L.vw/2,hh:50};
+Object.assign(this,{L,C,S,V,G,Dk,n,E:C.map(c=>[clip(c,S,6),clip(S,V,6)])});
+let s=this.E.map(e=>arrow2(e[0],fs*.5)).join('')+arrow2(this.E[0][1],fs*.5);
+if(st[3]){if(L.nr)s+=`<path class="pipe" d="M${f(S.x+S.hw+6)},${f(S.y)}H500V${f(G.y)}H${f(G.x+G.hw+6)}" style="stroke:var(--bad)" stroke-dasharray="6 5"/>`;else s+=line(clip(S,G,6),' style="stroke:var(--bad)" stroke-dasharray="6 5"')}
+s+='<g class="dyn"></g>'+pill(S.x,S.y,S.hw,S.hh,Dk.svc[0],Dk.svc[1],fs*.92);
+for(const c of C)s+=`<rect class="pt" x="${f(c.x-c.hw)}" y="${f(c.y-c.hh)}" width="${f(c.hw*2)}" height="${f(c.hh*2)}" rx="10"/>${icon(c.ic,c.x,c.y-13,fs/14)}<text class="tg" x="${c.x}" y="${f(c.y+25)}" style="font-size:${f(fs*.84)}px">${esc(c.lab)}</text><text class="lab" x="${c.x}" y="${f(c.y-c.hh-fs*.55)}" font-size="${f(fs*.8)}" text-anchor="middle">client</text>`;
+s+=`<rect class="pt" x="${f(V.x-V.hw)}" y="${f(V.y-V.hh)}" width="${f(V.hw*2)}" height="${f(V.hh*2)}" rx="12"/>${icon(Dk.srv[1],V.x,V.y-20,fs/11)}<text class="tg" x="${V.x}" y="${f(V.y+V.hh-22)}" style="font-size:${f(fs*.9)}px">${esc(Dk.srv[0])}</text><text class="lab" x="${f(L.nr?V.x-V.hw+4:V.x)}" y="${f(V.y-V.hh-fs*.55)}" font-size="${f(fs*.8)}" text-anchor="${L.nr?'start':'middle'}">server</text>`;
+if(st[3]){const r=fs*.9;s+=`<g opacity=".55"><rect class="pt" x="${f(G.x-G.hw)}" y="${f(G.y-G.hh)}" width="${f(G.hw*2)}" height="${f(G.hh*2)}" rx="12" stroke-dasharray="6 5"/>${icon(Dk.srv[1],G.x,G.y-12,fs/14)}<text class="tg" x="${G.x}" y="${f(G.y+28)}" style="font-size:${f(fs*.84)}px">${esc(Dk.dup)}</text></g><path d="M${f(G.x-G.hw+10)},${f(G.y-G.hh+10)}L${f(G.x+G.hw-10)},${f(G.y+G.hh-10)}M${f(G.x+G.hw-10)},${f(G.y-G.hh+10)}L${f(G.x-G.hw+10)},${f(G.y+G.hh-10)}" stroke="var(--bad)" stroke-width="2.4" opacity=".8" vector-effect="non-scaling-stroke"/><text class="lab" x="${G.x}" y="${f(G.y+G.hh+fs*1.05)}" font-size="${f(fs*.82)}" text-anchor="middle" style="fill:#ffb0b0">not allowed: one server per service</text>`;void r}
+s+='<g class="top"></g>';el.innerHTML=s;this.d=$('.dyn',el);this.u=$('.top',el)};
+function lamps(V,on3,skin,fs){let s='';if(skin==='book'){for(let i=0;i<3;i++){const x=V.x+(i-1)*fs*4.2,y=V.y-fs*1.4,on=i===2&&on3;s+=(on?`<circle cx="${f(x)}" cy="${f(y)}" r="${f(fs*1.6)}" fill="var(--acc)" opacity=".25"/>`:'')+`<circle cx="${f(x)}" cy="${f(y)}" r="${f(fs*1.05)}" fill="${on?'var(--acc)':'var(--term)'}" stroke="var(--line)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><text class="lab" x="${f(x)}" y="${f(y+fs*2)}" font-size="${f(fs*.8)}" text-anchor="middle" dominant-baseline="central">${i+1}</text>`}}
+else{const top=V.y-fs*3.6;for(let i=0;i<3;i++){const y=top+i*fs*1.55,on=i===2&&on3;s+=`<rect x="${f(V.x-fs*1.7)}" y="${f(y)}" width="${f(fs*3.4)}" height="${f(fs*1.3)}" rx="3" fill="${on?'var(--acc)':'var(--term)'}" stroke="var(--line)" stroke-width="1.6" vector-effect="non-scaling-stroke"/><text class="lab" x="${f(V.x-fs*2.3)}" y="${f(y+fs*.65)}" font-size="${f(fs*.8)}" text-anchor="end" dominant-baseline="central">${i+1}</text>`}s+=`<line class="ln" x1="${V.x}" y1="${f(top+3*fs*1.55-fs*.2)}" x2="${V.x}" y2="${f(top+3*fs*1.55+fs*.8)}"/>`}return s}
+H.tick=function(T){if(!this.d)return;const st=HS[this.st],fs=this.fs,Dk=this.Dk,P=this.n>1?3.6:2.4,O=1.2,el=T-this.s0,led=st[1]==='l',S=this.S,V=this.V;let s='',u='';
+for(let i=0;i<this.n;i++){const t=(((T-i*O)%P)+P)%P,[q1,q2]=this.E[i],c=this.C[i],req=led?Dk.req[st[4]]:Dk.cl[i][2],res=led?Dk.res[st[4]]:Dk.cl[i][3],bad=/false/.test(res),rc=bad?'bad':'cf';let p=null,txt=req,col='acc';
+if(t<.4)p=at(q1,t/.4);else if(t<.8)p=at(q2,(t-.4)/.4);else if(t>=1.1&&t<1.5){p=at(q2,1-(t-1.1)/.4);txt=res;col=rc}else if(t>=1.5&&t<1.9){p=at(q1,1-(t-1.5)/.4);txt=res;col=rc}
+if(p)s+=env(p[0],p[1],txt,col,fs*.72);
+if(t>=.8&&t<1.1)u+=`<rect x="${f(V.x-V.hw-5)}" y="${f(V.y-V.hh-5)}" width="${f(V.hw*2+10)}" height="${f(V.hh*2+10)}" rx="16" fill="none" stroke="${bad?'var(--bad)':'var(--acc)'}" stroke-width="2.4" vector-effect="non-scaling-stroke"/>`;
+if(Math.abs(t-.4)<.1||Math.abs(t-1.5)<.1)u+=`<rect x="${f(S.x-S.hw-5)}" y="${f(S.y-S.hh-5)}" width="${f(S.hw*2+10)}" height="${f(S.hh*2+10)}" rx="10" fill="none" stroke="${t<1?'var(--acc)':COL[rc]}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+if(el>1.9+i*O)u+=`<text class="lab" x="${c.x}" y="${f(this.L.nr?c.y-c.hh-fs*1.9:c.y+c.hh+fs*1.05)}" font-size="${f(fs*.8)}" text-anchor="middle"${bad?' style="fill:#ffb0b0"':''}>got ${esc(res)}</text>`}
+if(led){const t=((T%P)+P)%P,k=st[4];u+=lamps(V,k===0?t>=1:k===1?t<1:false,this.skin,fs)}
+this.d.innerHTML=s;this.u.innerHTML=u};
+$('#hsteps').innerHTML=HS.map((h,i)=>`<button class="btn" type="button" data-h="${i}" aria-pressed="${i===0}">${i+1} · ${h[0]}</button>`).join('');
+const hCap=()=>{$('#hcap').textContent=HC[H.skin][H.st]};
+seg2($('#hsteps'),'data-h',v=>{H.st=+v;H.s0=T;paint(H);hCap()});seg2($('#hskin'),'data-s',v=>{H.skin=v;H.s0=T;paint(H);hCap()});hCap();
+
+/* interface: which one fits */
+$('#ifset').innerHTML=codeHTML(['$ cd ~/ros2_ws/src/my_robot_interfaces/','$ mkdir srv','$ touch srv/ResetCounter.srv','','# in CMakeLists.txt, one line per interface','rosidl_generate_interfaces(${PROJECT_NAME}','  "msg/HardwareStatus.msg"','  "srv/ResetCounter.srv"',')','','$ colcon build --packages-select my_robot_interfaces','$ source ~/.bashrc','$ ros2 interface show my_robot_interfaces/srv/ResetCounter'],'mix');
+const IFX=[['AddTwoInts','example_interfaces/srv/AddTwoInts',['int64 a','int64 b'],['int64 sum'],0,'Two integers in, their sum out. The request holds two numbers where we need one, and the response has no success flag or message.'],
+['SetBool','example_interfaces/srv/SetBool',['bool data # e.g. for hardware enabling / disabling'],['bool success   # indicate successful run of triggered service','string message # informational, e.g. for error messages'],0,'The response is just what we want, a success flag and a message, but the request holds a bool, not an integer.'],
+['Trigger','example_interfaces/srv/Trigger',[],['bool success   # indicate successful run of triggered service','string message # informational, e.g. for error messages'],0,'The same response, but an empty request: there\'s no way to send the reset value.'],
+['Empty','std_srvs/srv/Empty',[],[],0,'Empty both ways: a bare trigger, with nothing sent and nothing returned.'],
+['ResetCounter, ours','my_robot_interfaces/srv/ResetCounter',['int64 reset_value'],['bool success','string message'],1,'An int64 reset_value in the request, a success flag and a message in the response: exactly what the server needs. Hence a custom interface.']];
+let ifk=4;const IF=nrFig($('#iffig'),.6,[440,190],[340,210]);
+IF.tick=function(T){if(!this.d)return;const x=IFX[ifk],fl=a=>a.length?a.map(s=>s.split('#')[0].trim()).join(', '):'(empty)',ph=((T/2.4)%1+1)%1,
+L=this.nr?{c:[52,105,44,22],v:[288,105,44,22],rq:[100,84,240,84],rs:[240,126,100,126],mx:170,y1:40,f1:62,f2:152,y2:190,ff:11}:{c:[64,95,52,22],v:[376,95,52,22],rq:[118,70,322,70],rs:[322,122,118,122],mx:220,y1:40,f1:56,f2:150,y2:168,ff:11.5};
+let s=ellN(...L.c,'client',12)+ellN(...L.v,'server',12)+arrow(L.rq,8)+arrow(L.rs,8)+`<text class="lab" x="${L.mx}" y="${L.y1}" font-size="12" text-anchor="middle">request</text><text class="tg" x="${L.mx}" y="${L.f1}" style="font-size:${L.ff}px;fill:var(--acc)">${esc(fl(x[2]))}</text><text class="lab" x="${L.mx}" y="${L.y2}" font-size="12" text-anchor="middle">response</text><text class="tg" x="${L.mx}" y="${L.f2}" style="font-size:${L.ff}px;fill:var(--cf)">${esc(fl(x[3]))}</text>`;
+if(ph<.4){const q=at(L.rq,ph/.4);s+=`<circle class="pk" cx="${f(q[0])}" cy="${f(q[1])}" r="6"/>`}else if(ph>=.5&&ph<.9){const q=at(L.rs,(ph-.5)/.4);s+=`<circle class="cy" cx="${f(q[0])}" cy="${f(q[1])}" r="6"/>`}
+this.d.innerHTML=s};
+function ifRender(){const x=IFX[ifk];$('#ifcode').innerHTML=`<span class="l" style="color:var(--acc)">$ ros2 interface show ${esc(x[1])}</span>`+codeHTML([...x[2],'---',...x[3]],'srv');$('#ifv').innerHTML=`<b style="color:${x[4]?'var(--acc)':'#ffb0b0'}">${x[4]?'Fits.':'Doesn\'t fit.'}</b> ${esc(x[5])}`;paint(IF)}
+$('#ifc').innerHTML=IFX.map((x,i)=>`<button class="btn" type="button" data-f="${i}" aria-pressed="${i===ifk}">${x[0]}</button>`).join('');seg2($('#ifc'),'data-f',v=>{ifk=+v;ifRender()});
+
+/* server: send requests to number_counter */
+const SVPY=['#!/usr/bin/env python3','import rclpy','from rclpy.node import Node','from example_interfaces.msg import Int64','from my_robot_interfaces.srv import ResetCounter','','','class NumberCounterNode(Node):','    def __init__(self):','        super().__init__("number_counter")','        self.counter_ = 0','        self.number_subscriber_ = self.create_subscription(','            Int64, "number", self.callback_number, 10)','        self.reset_counter_service_ = self.create_service(','            ResetCounter, "reset_counter", self.callback_reset_counter)','        self.get_logger().info("Number Counter has been started.")','','    def callback_number(self, msg: Int64):','        self.counter_ += msg.data','        self.get_logger().info("Counter:  " + str(self.counter_))','','    def callback_reset_counter(self, request: ResetCounter.Request,','                               response: ResetCounter.Response):','        if request.reset_value < 0:','            response.success = False','            response.message = "Cannot reset counter to a negative value"','        elif request.reset_value > self.counter_:','            response.success = False','            response.message = "Reset value must be lower than current counter value"','        else:','            self.counter_ = request.reset_value','            self.get_logger().info("Reset counter to " + str(self.counter_))','            response.success = True','            response.message = "Success"','        return response','','','def main(args=None):','    rclpy.init(args=args)','    node = NumberCounterNode()','    rclpy.spin(node)','    rclpy.shutdown()','','','if __name__ == "__main__":','    main()'];
+const SVBR={neg:[22,23,24,25,26,35],high:[22,23,24,27,28,29,35],ok:[22,23,24,27,30,31,32,33,34,35]};
+$('#svcode').innerHTML=codeHTML(SVPY,'py');
+const SV=Object.assign(nrFig($('#svfig'),0,[440,200],[340,290]),{c:76,busy:false,ph:'',t0:0,req:0,res:null,iv:0,hit:-1e9});const SVT=Term($('#svt'),80);
+const SVL={w:{A:[56,100],B:[178,100],C:[342,100],cl:[56,100,46,20],a1:[102,100,128,100],pl:[178,100,48,22],a2:[226,100,252,100],bx:[254,16,176,168],cx:342,ny:36,cy:60,vy:102,sy:150,fe:11.5,fp:10.5},n:{A:[170,28],B:[170,96],C:[170,160],cl:[170,28,60,20],a1:[170,50,170,70],pl:[170,96,72,24],a2:[170,122,170,140],bx:[50,142,240,140],cx:170,ny:164,cy:188,vy:230,sy:264,fe:12,fp:12}};
+SV.tick=function(){if(!this.d)return;const L=this.nr?SVL.n:SVL.w,now=performance.now(),a=playing?now-this.t0:325,hit=now-this.hit<350,[bx,by,bw,bh]=L.bx;
+let s=ellN(...L.cl,'client',L.fe)+arrow2(L.a1,7)+pill(...L.pl,'/reset_counter','ResetCounter',L.fp)+arrow2(L.a2,7);
+s+=`<rect class="pt${this.ph==='proc'||hit?' hot':''}" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="10"/><text class="tg" x="${L.cx}" y="${L.ny}" style="font-size:${L.fe}px">number_counter</text><text class="lab" x="${L.cx}" y="${L.cy}" font-size="11.5" text-anchor="middle">counter_</text><text x="${L.cx}" y="${L.vy}" text-anchor="middle" style="font:700 40px 'Barlow Condensed',sans-serif;fill:${hit?'var(--acc)':'var(--ink)'}">${this.c}</text>`;
+if(this.res&&(this.ph==='proc'||this.ph==='res'))s+=`<text class="tg" x="${L.cx}" y="${L.sy}" style="font-size:${L.fp}px;fill:${this.res.ok?'var(--acc)':'#ffb0b0'}">${this.res.ok?'counter_ = '+this.req:this.res.br==='neg'?'refused: negative':'refused: above counter_'}</text>`;else s+=`<text class="lab" x="${L.cx}" y="${L.sy}" font-size="11.5" text-anchor="middle" dominant-baseline="central">waits for requests</text>`;
+const path=(u,back)=>{if(back)u=1-u;return u<.5?[lerp(L.A[0],L.B[0],u*2),lerp(L.A[1],L.B[1],u*2)]:[lerp(L.B[0],L.C[0],(u-.5)*2),lerp(L.B[1],L.C[1],(u-.5)*2)]};
+if(this.ph==='req'){const q=path(Math.min(1,a/650),false);s+=env(q[0],q[1],'reset_value: '+this.req,'acc',10)}
+if(this.ph==='res'){const q=path(Math.min(1,a/650),true);s+=env(q[0],q[1],'success: '+(this.res.ok?'True':'False'),this.res.ok?'cf':'bad',10)}
+this.d.innerHTML=s};
+const svCap=t=>{$('#svcap').textContent=t};
+function svUI(){$('#svgo').disabled=SV.busy;for(const b of $$('[data-sv]'))b.disabled=SV.busy;$('#svrst').disabled=SV.busy}
+function svStart(){clearInterval(SV.iv);SV.c=0;SVT.set([['p','$ ros2 run my_py_pkg number_counter'],info('number_counter','Number Counter has been started.')]);svTick()}
+function svTick(){clearInterval(SV.iv);if($('#svpub').checked)SV.iv=setInterval(()=>{SV.c+=2;SV.hit=performance.now();SVT.push(info('number_counter','Counter:  '+SV.c));if(!SV.busy){mark($('#svcode'),[18,19,20]);setTimeout(()=>{if(!SV.busy)mark($('#svcode'),[])},300)}paint(SV)},1000)}
+async function svSend(v){if(SV.busy||isNaN(v))return;SV.busy=true;svUI();SV.req=v;SV.res=null;SV.ph='req';SV.t0=performance.now();$('#svres').textContent='';svCap('The request travels to the server…');paint(SV);await sleep(650);
+const r=resetCounter(SV,v,SVT);SV.res=r;SV.ph='proc';if(r.ok)SV.hit=performance.now();mark($('#svcode'),SVBR[r.br]);svCap(r.br==='neg'?'The callback checks the first rule: the value is negative, so it refuses, without touching the counter.':r.br==='high'?`The value passes the first check but not the second: ${v} is above the counter, so the callback refuses.`:'Both checks pass: the callback sets the counter, logs it, fills the response, and returns it.');paint(SV);await sleep(600);
+SV.ph='res';SV.t0=performance.now();await sleep(650);SV.ph='';$('#svres').innerHTML=`response: success=<b style="color:${r.ok?'var(--acc)':'#ffb0b0'}">${r.ok?'True':'False'}</b>, message='${esc(r.msg)}'`;SV.busy=false;svUI();paint(SV);setTimeout(()=>{if(!SV.busy)mark($('#svcode'),[])},2200)}
+$('#svgo').addEventListener('click',()=>svSend(parseInt($('#svv').value,10)));for(const b of $$('[data-sv]'))b.addEventListener('click',()=>{$('#svv').value=b.dataset.sv;svSend(+b.dataset.sv)});
+$('#svrst').addEventListener('click',()=>{svStart();svCap('A restarted node starts again from counter_ = 0, so 20 is refused until the counter gets there.');paint(SV)});$('#svpub').addEventListener('change',()=>{svTick();svCap($('#svpub').checked?'The publisher is back: +2 every second.':'No publisher: the counter holds still.')});
+SVT.set([['p','$ ros2 run my_py_pkg number_counter'],info('number_counter','Number Counter has been started.'),['d','… running for a while: the counter is at 76']]);svTick();svCap('The counter is at 76 and climbing. Ask for 20, then try -7 and 999.');
+
+/* client: three terminals and the sequence of a call */
+const CLPY=v=>['#!/usr/bin/env python3','import rclpy','from rclpy.node import Node','from my_robot_interfaces.srv import ResetCounter','','','class ResetCounterClientNode(Node):','    def __init__(self):','        super().__init__("reset_counter_client")','        self.client_ = self.create_client(ResetCounter, "reset_counter")','','    def call_reset_counter(self, value):','        while not self.client_.wait_for_service(1.0):','            self.get_logger().warn("Waiting for service...")','        request = ResetCounter.Request()','        request.reset_value = value',...(CL.block?['        future = self.client_.call_async(request)','        while not future.done():  # blocks: spin never runs','            pass']:['        future = self.client_.call_async(request)','        future.add_done_callback(','            self.callback_reset_counter_response)']),'','    def callback_reset_counter_response(self, future):','        response = future.result()','        self.get_logger().info("Success flag: " + str(response.success))','        self.get_logger().info("Message: " + str(response.message))','','','def main(args=None):','    rclpy.init(args=args)','    node = ResetCounterClientNode()',`    node.call_reset_counter(${v})`,'    rclpy.spin(node)','    rclpy.shutdown()','','','if __name__ == "__main__":','    main()'];
+const CL={pub:false,piv:0,srv:false,c:0,cli:false,seq:0,stage:0,waits:0,block:false,res:null,v:20,ts:0};
+const CT1=Term($('#clt1'),60),CT2=Term($('#clt2'),80),CT3=Term($('#clt3'),60);
+function clCode(){$('#clcode').innerHTML=codeHTML(CLPY(parseInt($('#clv').value,10)||0),'py');if(CL.block)mark($('#clcode'),[18,19],'bd')}
+const clCap=t=>{$('#clcap').textContent=t};
+function clUI(){$('#clp').innerHTML=CL.pub?'Ctrl+C':'<code>ros2 run my_py_pkg number_publisher</code>';$('#cls').innerHTML=CL.srv?'Ctrl+C':'<code>ros2 run my_py_pkg number_counter</code>';$('#clc').innerHTML=CL.cli?'Ctrl+C':'<code>ros2 run my_py_pkg reset_counter_client</code>';$('#clv').disabled=CL.cli;$('#clb').disabled=CL.cli}
+$('#clp').addEventListener('click',()=>{if(CL.pub){clearInterval(CL.piv);CL.pub=false;CT1.push(['d','^C'],['p','$ '])}else{CL.pub=true;CT1.set([['p','$ ros2 run my_py_pkg number_publisher'],info('number_publisher','Number publisher has been started.')]);CL.piv=setInterval(()=>{if(CL.srv){CL.c+=2;CT2.push(info('number_counter','Counter:  '+CL.c))}},1000)}clUI()});
+$('#cls').addEventListener('click',()=>{if(CL.srv){CL.srv=false;CT2.push(['d','^C'],['p','$ '])}else{CL.srv=true;CL.c=0;CT2.set([['p','$ ros2 run my_py_pkg number_counter'],info('number_counter','Number Counter has been started.')])}clUI();paint(SQ)});
+$('#clc').addEventListener('click',()=>{if(CL.cli){CL.seq++;CL.cli=false;CT3.push(['d','^C'],['p','$ ']);mark($('#clcode'),[]);if(CL.block)mark($('#clcode'),[18,19],'bd');clUI();paint(SQ)}else clRun()});
+$('#clb').addEventListener('change',e=>{CL.block=e.target.checked;CL.stage=0;clCode();paint(SQ);clCap(CL.block?'Now the method waits for the response itself, before spin() is ever reached. Run the client and watch.':'Back to the book\'s version: send, register a callback, return, and spin.')});$('#clv').addEventListener('input',clCode);
+async function clRun(){const id=++CL.seq,v=parseInt($('#clv').value,10)||0,el=$('#clcode');Object.assign(CL,{cli:true,stage:1,waits:0,res:null,v,ts:performance.now()});clCode();CT3.set([['p','$ ros2 run my_py_pkg reset_counter_client']]);clUI();paint(SQ);
+const step=async(ns,ms,stage)=>{if(id!==CL.seq)throw 0;mark(el,ns);if(CL.block)mark(el,[18,19],'bd');if(stage!=null&&stage!==CL.stage){CL.stage=stage;CL.ts=performance.now();paint(SQ)}await sleep(ms);if(id!==CL.seq)throw 0};
+try{await step([29,30],600,1);if(!CL.srv)clCap('No server yet: wait_for_service() gives up after one second, so the loop warns and tries again. Start number_counter.');
+while(!CL.srv){await step([13,14],1000,1);if(!CL.srv){CL.waits++;CT3.push(warn('reset_counter_client','Waiting for service...'));paint(SQ)}}
+await step([13],300,1);await step([15,16],500,2);await step([17],400,3);
+await step([18,19],450,4);const r=resetCounter(CL,v,CT2);CL.res=r;await step(CL.block?[18,19]:[31],700,5);
+if(CL.block){CL.stage=7;CL.ts=performance.now();paint(SQ);mark(el,[18,19],'bd');clCap('Deadlock. The response has reached the client node, but its only thread is stuck in this loop, so spin() never runs, the future never completes, and the program hangs until Ctrl+C.');return}
+await step([21,22],450,6);await step([23,24],400,6);CT3.push(info('reset_counter_client','Success flag: '+(r.ok?'True':'False')),info('reset_counter_client','Message: '+r.msg));CL.stage=8;CL.ts=performance.now();paint(SQ);mark(el,[31]);
+clCap(r.ok?`Success: the counter was at ${v} or more, so the server reset it. The client keeps spinning until Ctrl+C.`:`Refused: ${r.msg.toLowerCase()}. With the counter below ${v}, wait for it to grow, or ask for less.`)}catch(e){}}
+const SQ=nrFig($('#seq'),0,[440,270],[350,290]);
+const SQL={w:{cx:140,sx:336,bc:176,bs:176,fs:10.5,y0:46,ly:266,bx:18,l0:28},n:{cx:122,sx:246,bc:176,bs:196,fs:11,y0:54,ly:286,bx:12,l0:36}};
+SQ.tick=function(){if(!this.d)return;const L=this.nr?SQL.n:SQL.w,st=CL.stage,a=playing?Math.min(1,(performance.now()-CL.ts)/450):1,cx=L.cx,sx=L.sx,r=i=>L.y0+i*34,
+box=(x,y,w,txt,hot,col)=>`<rect class="pt${hot?' hot':''}" x="${x-w/2}" y="${y-13}" width="${w}" height="26" rx="5"${col?` style="stroke:${col}"`:''}/><text class="tg" x="${x}" y="${y}" style="font-size:${L.fs}px${col?';fill:'+col:''}">${esc(txt)}</text>`,
+cb=(i,txt,hot,col)=>box(cx,r(i),L.bc,txt,hot,col),
+msg=(y,x1,x2,u,txt,col)=>`<line x1="${x1}" y1="${y}" x2="${f(lerp(x1,x2,u))}" y2="${y}" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>`+(u>=1?`<path d="${ahd(x1,y,x2,y,7)}" fill="${col}"/>`:'')+`<text class="lab" x="${(cx+sx)/2}" y="${y-8}" font-size="11" text-anchor="middle" style="fill:${col}">${esc(txt)}</text>`,
+bar=(col,lab,y2)=>`<rect x="${L.bx}" y="${r(1)+18}" width="6" height="${y2-r(1)-18}" rx="3" fill="${col}"/><text class="lab" x="${L.bx+3}" y="${r(1)+8}" font-size="11" text-anchor="middle" style="fill:${col}">${lab}</text>`;
+const off=CL.srv?'':(this.nr?'':' (not running)');
+let s=`<text class="tg" x="${cx}" y="14" style="font-size:11px;fill:var(--acc)">reset_counter_client</text><text class="tg" x="${sx}" y="14" style="font-size:11px;fill:${CL.srv?'var(--acc)':'var(--mute)'}">number_counter${off}</text>`+(this.nr&&!CL.srv?`<text class="tg" x="${sx}" y="27" style="font-size:10px;fill:var(--mute)">not running</text>`:'')+`<line x1="${cx}" y1="${L.l0}" x2="${cx}" y2="${L.ly}" stroke="var(--faint)" stroke-dasharray="4 4"/><line x1="${sx}" y1="${L.l0}" x2="${sx}" y2="${L.ly}" stroke="var(--faint)" stroke-dasharray="4 4"/>`;
+if(!st){this.d.innerHTML=s+`<text class="lab" x="${(cx+sx)/2}" y="${r(3)}" font-size="13" text-anchor="middle">Run the client to draw its call</text>`;return}
+s+=cb(0,'wait_for_service(1.0)'+(CL.waits?` ×${CL.waits+1}`:''),st===1);
+if(st===2)s+=cb(1,'build the request',true);
+if(st>=3)s+=cb(1,'call_async(request)',st===3);
+if(st>=4)s+=msg(r(2),cx,sx,st===4?a:1,'request: reset_value='+CL.v,'var(--acc)');
+if(st>=5){const ok=CL.res&&CL.res.ok;s+=box(sx,r(3),L.bs,'callback_reset_counter()',st===5)+msg(r(4),sx,cx,st===5?a:1,'response: success='+(ok?'True':'False'),ok?'var(--cf)':'var(--bad)')}
+if(!CL.block&&st>=3)s+=bar('var(--acc)','spin',st>=6?L.ly-4:r(4)+18);
+if(CL.block&&st>=4)s+=bar('var(--bad)','stuck',st>=7?L.ly-4:r(4)+18);
+if(st===6||st===8)s+=cb(5,'done callback runs',st===6);
+if(st===8)s+=cb(6,'logs the response',false);
+if(st===7)s+=cb(5,'while not future.done()',false,'var(--bad)')+`<text class="tg" x="${cx}" y="${r(6)}" style="font-size:12px;fill:#ffb0b0">deadlock: nothing runs</text>`;
+this.d.innerHTML=s};
+CT1.set([['p','$ ']]);CT2.set([['p','$ ']]);CT3.set([['p','$ ']]);clCode();clUI();
+
+/* c++: the build, and the side-by-side code */
+function cmkRender(){$('#cmk').innerHTML=codeHTML(['find_package(ament_cmake REQUIRED)','find_package(rclcpp REQUIRED)','find_package(example_interfaces REQUIRED)','find_package(my_robot_interfaces REQUIRED)','','add_executable(number_counter src/number_counter.cpp)','ament_target_dependencies(number_counter rclcpp example_interfaces'+($('#bdok').checked?' my_robot_interfaces)':')')],'cm');mark($('#cmk'),[7],$('#bdok').checked?'hl':'bd')}
+const BDT=Term($('#bdt'),40);let bdBusy=false;
+$('#bdok').addEventListener('change',cmkRender);
+$('#bdgo').addEventListener('click',async()=>{if(bdBusy)return;bdBusy=true;$('#bdgo').disabled=true;const ok=$('#bdok').checked;BDT.set([['p','$ colcon build --packages-select my_cpp_pkg'],['','Starting >>> my_cpp_pkg']]);await wait(ok?2400:1490);
+if(ok)BDT.push(['ok','Finished <<< my_cpp_pkg [9.84s]'],['','Summary: 1 package finished [10.1s]']);else BDT.push(['','--- stderr: my_cpp_pkg'],['e','fatal error: my_robot_interfaces/srv/reset_counter.hpp: No such file or directory'],['','---'],['e','Failed   <<< my_cpp_pkg [1.49s, exited with code 2]']);bdBusy=false;$('#bdgo').disabled=false});
+cmkRender();BDT.set([['p','$ ']]);
+const SVCPP=['#include "rclcpp/rclcpp.hpp"','#include "example_interfaces/msg/int64.hpp"','#include "my_robot_interfaces/srv/reset_counter.hpp"','','using namespace std::placeholders;','using ResetCounter = my_robot_interfaces::srv::ResetCounter;','','class NumberCounterNode : public rclcpp::Node','{','public:','    NumberCounterNode() : Node("number_counter"), counter_(0)','    {','        number_subscriber_ = this->create_subscription<example_interfaces::msg::Int64>(','            "number", 10,','            std::bind(&NumberCounterNode::callbackNumber, this, _1));','        reset_counter_service_ = this->create_service<ResetCounter>(','            "reset_counter",','            std::bind(&NumberCounterNode::callbackResetCounter, this, _1, _2));','        RCLCPP_INFO(this->get_logger(), "Number Counter has been started.");','    }','','private:','    void callbackNumber(const example_interfaces::msg::Int64::SharedPtr msg)','    {','        counter_ += msg->data;','        RCLCPP_INFO(this->get_logger(), "Counter: %d", counter_);','    }','','    void callbackResetCounter(const ResetCounter::Request::SharedPtr request,','                              const ResetCounter::Response::SharedPtr response)','    {','        if (request->reset_value < 0) {','            response->success = false;','            response->message = "Cannot reset counter to a negative value";','        }','        else if (request->reset_value > counter_) {','            response->success = false;','            response->message = "Reset value must be lower than current counter value";','        }','        else {','            counter_ = request->reset_value;','            RCLCPP_INFO(this->get_logger(), "Reset counter to %d", counter_);','            response->success = true;','            response->message = "Success";','        }','    }','','    int counter_;','    rclcpp::Subscription<example_interfaces::msg::Int64>::SharedPtr number_subscriber_;','    rclcpp::Service<ResetCounter>::SharedPtr reset_counter_service_;','};','','int main(int argc, char **argv)','{','    rclcpp::init(argc, argv);','    auto node = std::make_shared<NumberCounterNode>();','    rclcpp::spin(node);','    rclcpp::shutdown();','    return 0;','}'];
+const CLCPP=['#include "rclcpp/rclcpp.hpp"','#include "my_robot_interfaces/srv/reset_counter.hpp"','','using ResetCounter = my_robot_interfaces::srv::ResetCounter;','using namespace std::chrono_literals;','using namespace std::placeholders;','','class ResetCounterClientNode : public rclcpp::Node','{','public:','    ResetCounterClientNode() : Node("reset_counter_client")','    {','        client_ = this->create_client<ResetCounter>("reset_counter");','    }','','    void callResetCounter(int value)','    {','        while (!client_->wait_for_service(1s)) {','            RCLCPP_WARN(this->get_logger(), "Waiting for the server...");','        }','        auto request = std::make_shared<ResetCounter::Request>();','        request->reset_value = value;','        client_->async_send_request(request,','            std::bind(&ResetCounterClientNode::callbackResetCounterResponse, this, _1));','    }','','private:','    void callbackResetCounterResponse(rclcpp::Client<ResetCounter>::SharedFuture future)','    {','        auto response = future.get();','        RCLCPP_INFO(this->get_logger(), "Success flag: %d, Message: %s",','            (int)response->success, response->message.c_str());','    }','','    rclcpp::Client<ResetCounter>::SharedPtr client_;','};','','int main(int argc, char **argv)','{','    rclcpp::init(argc, argv);','    auto node = std::make_shared<ResetCounterClientNode>();','    node->callResetCounter(20);','    rclcpp::spin(node);','    rclcpp::shutdown();','    return 0;','}'];
+const CMP={srv:{py:SVPY,cpp:SVCPP,hp:'my_py_pkg/my_py_pkg/number_counter.py',hc:'my_cpp_pkg/src/number_counter.cpp',ch:[['inc','The interface',[5],[3,6],'Python imports ResetCounter from the srv folder. C++ includes "<package>/srv/<service>.hpp", and a using line shortens my_robot_interfaces::srv::ResetCounter to ResetCounter.'],['make','create_service',[14,15],[16,17,18],'Interface, name, callback in both. C++ gives the interface as a template, and binds the callback with two placeholders: _1 for the request, _2 for the response.'],['attr','The attribute',[14],[50],'C++ declares the server as a private attribute, an rclcpp::Service shared pointer.'],['sig','The callback\'s signature',[22,23],[29,30],'The callback receives a request and a response. Python types them ResetCounter.Request and ResetCounter.Response; C++ receives both as const shared pointers.'],['val','Validate',[24,25,26,27,28,29],[32,33,34,35,36,37,38,39],'Check the request first: no negative values, nothing above the current counter. C++ reads the pointers with arrows.'],['proc','Process',[30,31,32],[40,41,42],'Only a valid request changes the counter, and the node logs it.'],['fill','Fill the response',[33,34],[43,44],'Set success and message. Fields you skip keep their defaults: 0 for numbers, "" for strings.'],['ret','Return',[35],[29,46],'Python must return the response, or you get an error at run time. The C++ callback returns void: filling the response through the pointer is enough.']]},
+cli:{py:(()=>{const b=CL.block;CL.block=false;const r=CLPY(20);CL.block=b;return r})(),cpp:CLCPP,hp:'my_py_pkg/my_py_pkg/reset_counter_client.py',hc:'my_cpp_pkg/src/reset_counter_client.cpp',ch:[['inc','The interface',[4],[2,4],'The client imports the same interface as the server.'],['make','create_client',[10],[13],'The interface and the service name: the same as the server\'s, or the client never finds it.'],['attr','The attribute',[10],[35],'C++ declares the client as an rclcpp::Client shared pointer.'],['wait','Wait for the server',[13,14],[18,19,20],'Loop until the service is found, warning every second. C++\'s 1s comes from std::chrono_literals, and the loop needs the ! in front.'],['req','Build the request',[15,16],[21,22],'Create a request object from the interface and fill its fields. C++ makes it a shared pointer with std::make_shared.'],['send','Send it',[17,18,19],[23,24],'Send asynchronously and register the response callback: call_async plus add_done_callback in Python, async_send_request with a bound callback in C++.'],['resp','The response',[21,22,23,24],[28,29,30,31,32],'The callback receives a future: future.result() in Python, future.get() in C++. Then read the fields.'],['call','Call it',[30],[42],'Here the call happens once, after creating the node and before spinning. A real node calls it whenever needed, from a timer or a subscriber callback.']]}};
+let cmpTab='srv';
+function cmpRender(){const C=CMP[cmpTab];$('#cpy').innerHTML=codeHTML(C.py,'py');$('#ccp').innerHTML=codeHTML(C.cpp,'cpp');$('#cpyh').textContent=C.hp;$('#ccph').textContent=C.hc;$('#cmpc').innerHTML=C.ch.map(([k,l])=>`<button class="btn" type="button" data-m="${k}" aria-pressed="false">${l}</button>`).join('');$('#cmpcap').textContent='Pick an idea to light it up in both files.';seg2($('#cmpc'),'data-m',k=>{const r=C.ch.find(x=>x[0]===k);mark($('#cpy'),r[2]);mark($('#ccp'),r[3]);$('#cmpcap').textContent=r[4]})}
+seg2($('#cmpt'),'data-x',v=>{cmpTab=v;cmpRender()});cmpRender();
+
+/* tools: a small lab */
+const TL={pub:{run:false,iv:0},cnt:{run:false,remap:false,c:0},cli:{run:false,remap:false,seq:0},busy:false};
+const TLT={pub:Term($('#tc-pub .term'),60),cnt:Term($('#tc-cnt .term'),80),cli:Term($('#tc-cli .term'),60)},TL4=Term($('#tl4'),160);
+const tlName={cnt:()=>'/reset_counter'+(TL.cnt.remap?'1':''),cli:()=>'/reset_counter'+(TL.cli.remap?'1':'')};
+const TLCMD={pub:()=>'$ ros2 run my_py_pkg number_publisher',cnt:()=>'$ ros2 run my_py_pkg number_counter'+(TL.cnt.remap?' --ros-args -r reset_counter:=reset_counter1':''),cli:()=>'$ ros2 run my_py_pkg reset_counter_client'+(TL.cli.remap?' --ros-args -r reset_counter:=reset_counter1':'')};
+const PARAMS=['describe_parameters','get_parameter_types','get_parameters','get_type_description','list_parameters','set_parameters','set_parameters_atomically'];
+function tlServices(){const a=[];for(const[k,n]of[['pub','number_publisher'],['cnt','number_counter'],['cli','reset_counter_client']])if(TL[k].run)for(const p of PARAMS)a.push(`/${n}/${p}`);if(TL.cnt.run)a.push(tlName.cnt());return a.sort()}
+async function tlClient(){const s=TL.cli,id=++s.seq;s.run=true;TLT.cli.set([['p',TLCMD.cli()]]);tlUI();await sleep(500);
+while(id===s.seq&&!(TL.cnt.run&&tlName.cnt()===tlName.cli())){await sleep(1000);if(id!==s.seq)return;if(!(TL.cnt.run&&tlName.cnt()===tlName.cli())){TLT.cli.push(warn('reset_counter_client','Waiting for service...'));tlCap()}}
+if(id!==s.seq)return;await sleep(500);const r=resetCounter(TL.cnt,20,TLT.cnt);TLT.cli.push(info('reset_counter_client','Success flag: '+(r.ok?'True':'False')),info('reset_counter_client','Message: '+r.msg));tlCap()}
+function tlRun(k){const s=TL[k];if(s.run){if(k==='pub')clearInterval(s.iv);if(k==='cli')s.seq++;s.run=false;TLT[k].push(['d','^C'],['p','$ '])}else if(k==='cli'){tlClient();return}else{s.run=true;TLT[k].set([['p',TLCMD[k]()]]);if(k==='cnt'){s.c=0;TLT.cnt.push(info('number_counter','Number Counter has been started.'))}else{TLT.pub.push(info('number_publisher','Number publisher has been started.'));s.iv=setInterval(()=>{if(TL.cnt.run){TL.cnt.c+=2;TLT.cnt.push(info('number_counter','Counter:  '+TL.cnt.c))}},1000)}}tlUI()}
+function tlCap(){const C=TL.cnt,L=TL.cli;let m;if(L.run&&!C.run)m='The client waits: no server is running. Start number_counter.';else if(L.run&&C.run&&tlName.cnt()!==tlName.cli())m=`Name mismatch: the server offers ${tlName.cnt()}, the client asks for ${tlName.cli()}, so the client waits forever. Remap both sides the same way.`;else if(C.run&&tlName.cnt()==='/reset_counter1')m='The service is now /reset_counter1. Check it with ros2 service list.';else if(C.run)m='Try ros2 service list, type and call. A call with 7 works once the counter has reached 7.';else m='Start number_counter, and number_publisher so the counter grows.';$('#tlcap').textContent=m;paint(TF)}
+function tlUI(){for(const k of['pub','cnt','cli']){const c=$('#tc-'+k);$('.lcmd',c).textContent=TLCMD[k]();for(const i of $$('input',c))i.disabled=TL[k].run;$('[data-a=run]',c).textContent=TL[k].run?'Ctrl+C':'Run'}
+const sv=TL.cnt.run?[tlName.cnt()]:[],sel=$('#tlsel');sel.innerHTML=sv.map(x=>`<option>${x}</option>`).join('');sel.disabled=!sv.length;$('#tlt').disabled=!sv.length||TL.busy;$('#tlc').disabled=!sv.length||TL.busy;$('#tls').disabled=TL.busy;$('#tli').disabled=TL.busy;tlCap()}
+for(const k of['pub','cnt','cli']){const c=$('#tc-'+k);$('[data-a=run]',c).addEventListener('click',()=>tlRun(k));for(const i of $$('input',c))i.addEventListener('change',()=>{TL[k][i.dataset.o]=i.checked;tlUI()})}
+$('#tls').addEventListener('click',()=>TL4.push(['p','$ ros2 service list'],...tlServices().map(x=>['',x])));
+$('#tlt').addEventListener('click',()=>{const n=$('#tlsel').value;if(n)TL4.push(['p','$ ros2 service type '+n],['','my_robot_interfaces/srv/ResetCounter'])});
+$('#tli').addEventListener('click',()=>TL4.push(['p','$ ros2 interface show my_robot_interfaces/srv/ResetCounter'],['','int64 reset_value'],['','---'],['','bool success'],['','string message']));
+$('#tlc').addEventListener('click',async()=>{const n=$('#tlsel').value,v=parseInt($('#tlv').value,10);if(!n||isNaN(v)||TL.busy)return;TL.busy=true;tlUI();const o=callOut(n,v,{ok:true,msg:''});TL4.push(o[0],o[1]);await wait(500);if(!TL.cnt.run||tlName.cnt()!==n){TL.busy=false;tlUI();return}const r=resetCounter(TL.cnt,v,TLT.cnt);const o2=callOut(n,v,r);TL4.push(o2[2],o2[3],o2[4]);TL.busy=false;tlUI()});
+const TF=nrFig($('#tlfig'),0,[440,170],[340,250]);
+TF.tick=function(T){if(!this.d)return;const C=TL.cnt,Lc=TL.cli,cn=tlName.cnt(),ln=tlName.cli(),match=cn===ln,live=Lc.run&&C.run,u=((T/1.6)%1+1)%1;let s;
+if(!this.nr){s=`<g opacity="${Lc.run?1:.3}">${ellN(78,85,68,20,'reset_counter_client',10.5)}</g><g opacity="${C.run?1:.3}">${ellN(372,85,58,20,'number_counter',10.5)}</g>`;
+if(match){s+=arrow2([148,85,158,85],7)+pill(220,85,60,16,cn,'',11)+arrow2([282,85,312,85],7);if(live)s+=`<circle class="${u<.5?'pk':'cy'}" cx="${f(u<.5?lerp(148,312,u*2):lerp(312,148,(u-.5)*2))}" cy="85" r="5"/>`}
+else s+=arrow([128,101,150,122],7)+pill(214,132,64,15,ln,'',11)+`<text class="lab" x="214" y="160" font-size="11" text-anchor="middle" style="fill:#ffb0b0">nobody serves this name</text>`+pill(236,40,64,15,cn,'',11)+line([300,46,328,70])}
+else{s=`<g opacity="${Lc.run?1:.3}">${ellN(170,30,100,20,'reset_counter_client',11.5)}</g><g opacity="${C.run?1:.3}">${ellN(170,222,80,20,'number_counter',11.5)}</g>`;
+if(match){s+=arrow2([170,52,170,108],7)+pill(170,126,76,16,cn,'',11.5)+arrow2([170,144,170,200],7);if(live)s+=`<circle class="${u<.5?'pk':'cy'}" cx="170" cy="${f(u<.5?lerp(52,200,u*2):lerp(200,52,(u-.5)*2))}" r="5"/>`}
+else s+=arrow([140,50,104,106],7)+pill(92,124,74,16,ln,'',11.5)+`<text class="lab" x="92" y="162" font-size="11.5" text-anchor="middle" style="fill:#ffb0b0">nobody serves this name</text>`+pill(250,124,74,16,cn,'',11.5)+line([196,203,240,141])}
+this.d.innerHTML=s};
+for(const k in TLT)TLT[k].set([['p','$ ']]);TL4.set([['p','$ ']]);
+
+/* topic or service quiz */
+const QZ=[['Send a velocity command to the AMR ten times a second','t','A continuous, one-way stream of commands: a topic, like the book\'s velocity example.'],['Share the readings of the arm\'s force sensor','t','Sensor data flowing out to whoever listens: a topic.'],['Switch the conveyor motor on','s','An action on demand, with an answer saying whether it worked: a service, like enabling a motor in the book.'],['Ask the slot server where box 17 goes','s','A quick computation on request, with an answer: a service.'],['Start the AMR\'s mission from the dashboard','s','Starting or stopping a robot on demand is the book\'s other service example.'],['Recolor the turtle\'s pen each time it crosses the middle','s','A service, called only when the side changes. Calling it on every pose, 62 times a second, would be a design problem.']];
+const QA={};function qzScore(){const n=Object.keys(QA).length,ok=Object.values(QA).filter(Boolean).length;$('#qzs').textContent=n?`${ok} of ${n} right so far.`:'Pick topic or service for each.'}
+$('#qz').innerHTML=QZ.map((q,i)=>`<div class="card"><p>${esc(q[0])}</p><div class="row" role="group" aria-label="Topic or service"><button class="btn" type="button" data-q="${i}" data-a="t">Topic</button><button class="btn" type="button" data-q="${i}" data-a="s">Service</button></div><p class="qv" id="qv${i}" aria-live="polite"></p></div>`).join('');
+for(const b of $$('#qz [data-q]'))b.addEventListener('click',()=>{const i=+b.dataset.q,q=QZ[i],ok=b.dataset.a===q[1];QA[i]=ok;for(const x of $$(`#qz [data-q="${i}"]`))x.setAttribute('aria-pressed',String(x===b));const v=$('#qv'+i);v.className='qv'+(ok?'':' no');v.innerHTML=`<b>${ok?'Right.':'Not quite.'}</b> ${esc(q[2])}`;qzScore()});qzScore();
+
+/* challenge: set_pen client and activate_turtle server */
+const WS=11.08889,MID=5.544445,wrapA=a=>{while(a>Math.PI)a-=2*Math.PI;while(a<=-Math.PI)a+=2*Math.PI;return a};
+function turtle(x,y,s,rot){return`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})"><ellipse class="pt" cx="13" cy="0" rx="5" ry="4.2"/><ellipse class="pt" cx="-6" cy="-11" rx="3.6" ry="2.4" transform="rotate(-35 -6 -11)"/><ellipse class="pt" cx="-6" cy="11" rx="3.6" ry="2.4" transform="rotate(35 -6 11)"/><ellipse class="pt" cx="6" cy="-11" rx="3.6" ry="2.4" transform="rotate(35 6 -11)"/><ellipse class="pt" cx="6" cy="11" rx="3.6" ry="2.4" transform="rotate(-35 6 11)"/><path class="pt" d="M-12,0L-17,-2.5L-17,2.5Z"/><ellipse class="pt" cx="0" cy="0" rx="12" ry="10"/><path class="ln" d="M-4,-5H4L7,0L4,5H-4L-7,0Z"/></g>`}
+const CHPY=['def __init__(self):','    # ... the Chapter 5 publisher and subscriber ...','    self.previous_x_ = 0.0','    self.is_active_ = True','    self.set_pen_client_ = self.create_client(SetPen, "/turtle1/set_pen")','    self.activate_turtle_service_ = self.create_service(','        ActivateTurtle, "activate_turtle", self.callback_activate_turtle)','','def callback_pose(self, pose: Pose):','    if self.is_active_:','        # ... publish the Twist command, as in Chapter 5 ...','        if pose.x > 5.5 and self.previous_x_ <= 5.5:','            self.previous_x_ = pose.x','            self.get_logger().info("Set color to red.")','            self.call_set_pen(255, 0, 0)','        elif pose.x <= 5.5 and self.previous_x_ > 5.5:','            self.previous_x_ = pose.x','            self.get_logger().info("Set color to green.")','            self.call_set_pen(0, 255, 0)','','def call_set_pen(self, r, g, b):','    while not self.set_pen_client_.wait_for_service(1.0):','        self.get_logger().warn("Waiting for service...")','    request = SetPen.Request()','    request.r = r','    request.g = g','    request.b = b','    future = self.set_pen_client_.call_async(request)','    future.add_done_callback(self.callback_set_pen_response)','','def callback_set_pen_response(self, future):','    self.get_logger().info("Successfully changed pen color")','','def callback_activate_turtle(self, request: ActivateTurtle.Request,','                             response: ActivateTurtle.Response):','    self.is_active_ = request.activate','    if request.activate:','        response.message = "Starting the turtle"','    else:','        response.message = "Stopping the turtle"','    return response'];
+$('#chcode').innerHTML=codeHTML(CHPY,'py');
+const CH={sim:false,ctl:false,active:true,prev:0,pen:[179,184,255],t:null,poses:[],calls:[],ncall:0,every:false,hl:0};
+const CHT=Term($('#cht'),60),CHT2=Term($('#cht2'),40);
+const chReset=()=>{CH.t={x:MID,y:MID,th:0,v:0,w:0,until:-1,pen:[]}};chReset();
+const chMark=(ns,ms=700)=>{mark($('#chcode'),ns);clearTimeout(CH.hl);CH.hl=setTimeout(()=>mark($('#chcode'),[]),ms)};
+function chPen(r,g,b,log){CH.ncall++;CH.calls.push(performance.now());if(log){setTimeout(()=>{CH.pen=[r,g,b];CHT.push(info('turtle_controller','Successfully changed pen color'))},60)}else CH.pen=[r,g,b]}
+const CS=dynFig($('#chsim'),0);
+CS.step=function(T,dt){if(!CH.sim)return;const t=CH.t,now=performance.now();if(CH.ctl){CH.poses.push(now);if(CH.active){const right=t.x>=5.5,c=right?[2,2]:[1,1];t.v=c[0];t.w=c[1];t.until=T+1;
+if(CH.every)chPen(right?255:0,right?0:255,0,false);else if(t.x>5.5&&CH.prev<=5.5){CH.prev=t.x;CHT.push(info('turtle_controller','Set color to red.'));chMark([12,13,14,15]);chPen(255,0,0,true)}else if(t.x<=5.5&&CH.prev>5.5){CH.prev=t.x;CHT.push(info('turtle_controller','Set color to green.'));chMark([16,17,18,19]);chPen(0,255,0,true)}}}
+while(CH.poses.length&&now-CH.poses[0]>1000)CH.poses.shift();while(CH.calls.length&&now-CH.calls[0]>1000)CH.calls.shift();
+if(T<t.until){t.th=wrapA(t.th+t.w*dt);const nx=clamp(t.x+t.v*Math.cos(t.th)*dt,0,WS),ny=clamp(t.y+t.v*Math.sin(t.th)*dt,0,WS);if(t.v){const col=CH.pen.join(',');if(!t.pen.length||t.pen[t.pen.length-1][2]!==col)t.pen.push([t.x,t.y,col]);t.pen.push([nx,ny,col]);if(t.pen.length>1800)t.pen.shift()}t.x=nx;t.y=ny}};
+CS.tick=function(T){if(!this.d)return;if(!CH.sim){this.d.innerHTML='<rect width="300" height="300" fill="#071f4d"/><text x="150" y="150" text-anchor="middle" dominant-baseline="central" style="font:500 26px Barlow,sans-serif;fill:var(--mute)">not running</text>';return}
+const X=x=>f(x/WS*300),Y=y=>f(300-y/WS*300),t=CH.t;let s=`<rect width="300" height="300" fill="rgb(69,86,255)"/><line x1="${X(5.5)}" y1="0" x2="${X(5.5)}" y2="300" stroke="#fff" stroke-opacity=".6" stroke-dasharray="5 5" vector-effect="non-scaling-stroke"/><text x="${f(+X(5.5)+5)}" y="16" style="font:500 12px var(--mono);fill:#fff">x = 5.5</text>`;
+let run=[],col=null;const flush=()=>{if(run.length>1)s+=`<polyline points="${run.join(' ')}" fill="none" stroke="rgb(${col})" stroke-width="2.4"/>`};for(const p of t.pen){if(p[2]!==col){flush();run=run.length?[run[run.length-1]]:[];col=p[2]}run.push(X(p[0])+','+Y(p[1]))}flush();
+s+=turtle(+X(t.x),+Y(t.y),.95,-t.th*D);this.d.innerHTML=s;
+if(Math.floor(T*6)!==this.q){this.q=Math.floor(T*6);const pr=CH.poses.length,cr=CH.calls.length;$('#chst').innerHTML=`<span class="${CH.ctl?'ok':''}">pose callbacks: ${pr}/s</span><span class="${cr>10?'no':CH.ctl?'ok':''}">set_pen calls: ${cr}/s</span><span>${CH.ctl?(CH.active?'active':'stopped'):'no controller'}</span>`}};
+const chCap=t=>{$('#chcap').textContent=t};
+function chUI(){$('#chs').innerHTML=CH.sim?'Ctrl+C (turtlesim)':'<code>ros2 run turtlesim turtlesim_node</code>';$('#chc').innerHTML=CH.ctl?'Ctrl+C (controller)':'<code>ros2 run turtle_controller turtle_controller</code>';$('#chr').disabled=!CH.sim;for(const id of['cha0','cha1'])$('#'+id).disabled=!CH.ctl;paint(CS)}
+$('#chs').addEventListener('click',()=>{CH.sim=!CH.sim;chReset();CH.pen=[179,184,255];CH.prev=0;chCap(CH.sim?(CH.ctl?'Both running: watch the pen change color at the line.':'turtlesim is up. Now start the controller.'):'turtlesim stopped.');chUI()});
+$('#chc').addEventListener('click',()=>{CH.ctl=!CH.ctl;if(CH.ctl){CH.prev=0;CH.active=true;CHT.set([['p','$ ros2 run turtle_controller turtle_controller']]);chCap(CH.sim?'The pen turns red on the right and green on the left, with one service call per crossing, while the pose callback runs about 60 times a second.':'The controller waits for /turtle1/pose: start turtlesim.')}else{CHT.push(['d','^C'],['p','$ ']);chCap('Controller stopped: with no new command, turtlesim stops the turtle after about a second.')}chUI()});
+$('#chr').addEventListener('click',()=>{CH.t.pen=[]});
+$('#chevery').addEventListener('change',e=>{CH.every=e.target.checked;chCap(CH.every?'Now set_pen is called on every pose: about 60 requests a second for a color that rarely changes. Services aren\'t made for that rate. It\'s a design problem, so the book calls it only on a change of side.':'Back to one call per crossing.');if(!CH.every)CH.prev=CH.t.x>5.5?0:11});
+for(const[id,v]of[['cha0',false],['cha1',true]])$('#'+id).addEventListener('click',async()=>{if(!CH.ctl)return;CHT2.set([['p',`$ ros2 service call /activate_turtle my_robot_interfaces/srv/ActivateTurtle "{activate: ${v}}"`],['','waiting for service to become available...'],['',`requester: making request: my_robot_interfaces.srv.ActivateTurtle_Request(activate=${v?'True':'False'})`]]);await wait(400);CH.active=v;chMark([34,35,36,37,38,39,40,41],1200);CHT2.push(['','response:'],['',`my_robot_interfaces.srv.ActivateTurtle_Response(message='${v?'Starting the turtle':'Stopping the turtle'}')`]);chCap(v?'Active again: the pose callback publishes commands, and the turtle moves.':'is_active_ is now False: the pose callback publishes nothing, so turtlesim stops the turtle after about a second.')});
+CHT.set([['p','$ ']]);CHT2.set([['p','$ ']]);chUI();
+
+/* controls and the animation clock */
+const pbs=$$('.pausebtn');
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,IF,SV,SQ,TF,CS])add(g);
+ifRender();tlUI();svUI();setPlay(playing);
+function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(playing){T+=dt;for(const g of figs){try{if(typeof g.step==='function')g.step(T,dt);if(g.vis)g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

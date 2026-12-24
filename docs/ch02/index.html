@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 2 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:24px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=text]{font:16px Barlow,sans-serif;color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}input[type=range]{accent-color:var(--acc);width:100%;height:44px;margin:0}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.duo{display:grid;gap:16px}@media(min-width:760px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}}.ph{font-weight:600;margin:0 0 8px}
+.term,pre.cmd{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:12px 14px;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .d{color:var(--mute)}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .pt.done{fill:var(--acc);stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .fa{fill:none;stroke:var(--faint);stroke-width:1;vector-effect:non-scaling-stroke}svg .dash{fill:none;stroke:var(--mute);stroke-width:1.2;stroke-dasharray:5 5;vector-effect:non-scaling-stroke}
+svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}svg .dk{fill:#0b2a63}
+svg .sc{font-family:var(--mono);font-size:19px;fill:var(--ink)}svg .sc.big{font:600 34px Barlow,sans-serif}svg .sc.mid{font:500 22px Barlow,sans-serif;fill:var(--mute)}svg .sc.p{fill:var(--acc)}svg .sc.e{fill:#ff9d9d}svg .sc.d{fill:var(--mute)}svg .sc.tt{font:600 15px Barlow,sans-serif;fill:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 2 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,340px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:16ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.steps{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:2px}
+.steps a{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 10px;align-items:center;color:var(--ink);text-decoration:none;padding:4px 8px;border-radius:8px;min-height:44px}
+.steps a:hover{background:rgba(230,238,255,.08)}
+.steps b{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:600 14px Barlow,sans-serif}
+.steps span{font-size:14px;color:var(--mute);line-height:1.35}.steps em{font-style:normal;color:var(--ink);font-weight:600;font-size:16px;display:block}
+.herofig{margin-top:20px}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>Setting up ROS 2, drawn step by step</h1>
+<p class="lede">Chapter 2 of <i>ROS 2 from Scratch</i> by Edouard Renard, explained on the warehouse cell from the Chapter 1 page. This time the job is getting two computers ready: your development laptop and the small computer inside the mobile robot. The author's timing on a good connection: about an hour for Ubuntu and twenty minutes for ROS 2, mostly spent waiting.</p>
+</div>
+<div>
+<ol class="steps">
+<li><a href="#dist"><b>1</b><span><em>Pick a distribution</em>Jazzy, the long-term release the book uses</span></a></li>
+<li><a href="#os-install"><b>2</b><span><em>Install Ubuntu 24.04</em>dual boot, or a virtual machine to start fast</span></a></li>
+<li><a href="#install"><b>3</b><span><em>Install ROS 2</em>Desktop on the laptop, Base on the robot</span></a></li>
+<li><a href="#source"><b>4</b><span><em>Source the environment</em>once per terminal, or once in ~/.bashrc</span></a></li>
+<li><a href="#tools"><b>5</b><span><em>Add tools</em>VS Code and Terminator</span></a></li>
+</ol>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 600" role="img" aria-label="Animated drawing of the five setup stations. A token moves from station to station while a laptop screen acts out each step: choosing Jazzy, installing Ubuntu, installing ROS 2 packages, sourcing the environment and running turtlesim, then splitting the terminal into four. Beside it, the robot's onboard computer gains Ubuntu Server and ROS-Base, and the robot starts moving."></svg></div>
+<figcaption class="cap">Both computers pass the same five stations. The laptop gets the full ROS 2 Desktop; the robot's onboard computer gets the lighter ROS-Base on Ubuntu Server, as the chapter suggests for a board without a desktop.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 11px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#dist">Distributions</a><a href="#lts">LTS</a><a href="#ubuntu">Ubuntu pairing</a><a href="#os-install">Dual boot or VM</a><a href="#install">Install ROS 2</a><a href="#source">Source it</a><a href="#tools">Tools</a><a href="#checklist">Checklist</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="dist">
+<style>
+.names{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.names li{margin:0;display:flex;align-items:baseline;gap:6px;border:1px solid var(--faint);border-radius:999px;padding:4px 12px 4px 6px;font-size:14px;color:var(--mute)}
+.names b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--line);color:#0b2a63;font:700 14px Barlow,sans-serif;align-self:center}
+.names em{font-style:normal;color:var(--ink);font-weight:600}
+.names .lt{border-color:var(--line)}.names .new em::after{content:" *";color:var(--acc)}
+.bkey{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--mute);font-size:14px}
+.bkey span{display:inline-flex;align-items:center;gap:8px}.bkey i{width:30px;border-top:3px solid var(--line)}.bkey i.n{border-top-width:1.5px}.bkey i.p{border-top:1.5px dashed var(--line)}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>A distribution is a frozen, stable release</h2>
+<p>ROS 2 never stops changing. A <b>distribution</b> freezes it at one moment into a stable release, so the core packages you build on won't break under you. Without distributions you would be rewriting your code with every update.</p>
+<p>A new one arrives every year on 23 May, World Turtle Day. That's why turtles are everywhere in ROS: the logos, the TurtleBot robot, the Turtlesim tool. They trace back to Logo, a teaching language from 1967 that drove a turtle around the screen.</p>
+<p>Names go in alphabetical order, and people use only the first word: "ROS Jazzy", not "ROS 2 Jazzy Jalisco". Alongside the releases runs <b>Rolling</b>, where all new development lands first. It works like the development branch in Git: fine for testing new features or contributing to ROS, not for learning or for a product.</p>
+</div>
+<figure>
+<div class="sheet"><svg id="branchfig" viewBox="0 0 1000 270" role="img" aria-label="Rolling is a line where new changes keep flowing. Each May a stable release branches off it: Humble 2022, Iron 2023, Jazzy 2024, Kilted 2025, Lyrical 2026, and Makoa planned for 2027. Long-term releases are drawn thicker."></svg></div>
+<div class="bkey"><span><i></i>long-term (LTS)</span><span><i class="n"></i>short-term</span><span><i class="p"></i>planned</span></div>
+<figcaption class="cap">Yellow dots are new changes landing in Rolling. Once a release branches off, it only gets small fixes (white dots). Branch lengths here are schematic; the next sheet draws them to scale.</figcaption>
+</figure>
+</div>
+<ul class="names" aria-label="All ROS 2 distribution names so far">
+<li><b>A</b><em>Ardent</em>2017</li><li><b>B</b><em>Bouncy</em>2018</li><li><b>C</b><em>Crystal</em>2018</li><li><b>D</b><em>Dashing</em>2019</li><li><b>E</b><em>Eloquent</em>2019</li><li><b>F</b><em>Foxy</em>2020</li><li><b>G</b><em>Galactic</em>2021</li><li class="lt"><b>H</b><em>Humble</em>2022</li><li><b>I</b><em>Iron</em>2023</li><li class="lt"><b>J</b><em>Jazzy</em>2024</li><li class="new"><b>K</b><em>Kilted</em>2025</li><li class="lt new"><b>L</b><em>Lyrical</em>2026</li><li class="new"><b>M</b><em>Makoa</em>2027, planned</li>
+</ul>
+<p class="cap">The book was written when only "ROS K" and "ROS L" were announced. * Kilted Kaiju, Lyrical Luth and the planned Makoa Mata-mata were added after the book.</p>
+</div>
+</section>
+
+<section class="band" id="lts">
+<style>
+.ltw{padding:16px clamp(12px,2.5vw,22px) 18px}
+.ltg{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px 12px;align-items:center}
+.ltax{position:relative;height:18px;font-size:13px;color:var(--mute)}
+.ltax span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ltn b{display:block;font:700 19px/1 "Barlow Condensed",sans-serif}.ltn span{font-size:13px;color:var(--mute)}
+.ltt{position:relative;height:30px;border-bottom:1px solid var(--faint)}
+.ltt i{position:absolute;top:50%;display:block}
+.b-l{height:14px;margin-top:-7px;background:var(--line);border-radius:3px}
+.b-n{height:8px;margin-top:-4px;background:repeating-linear-gradient(135deg,rgba(230,238,255,.75) 0 2px,transparent 2px 7px);border:1px solid var(--line);border-radius:2px}
+.b-p{height:8px;margin-top:-4px;border:1.5px dashed var(--line);border-radius:2px}
+.ltt s{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px solid var(--acc);text-decoration:none}
+.ltt s.now{border-left:1px dashed var(--mute)}
+.ltc{display:grid;gap:6px;margin-top:14px}
+.ltc label{font-weight:600}
+.lto{margin-top:12px;padding:14px 16px;border:1.5px solid var(--acc);border-radius:8px}
+.lto p{margin:0 0 6px}.lto .d{font:700 24px/1.1 "Barlow Condensed",sans-serif;color:var(--acc)}
+</style>
+<div class="wrap two">
+<div>
+<h2>LTS or not, and which one to pick</h2>
+<p>Since 2022 the pattern is simple. <b>Long-term support (LTS)</b> releases come in even years and get five years of updates: Humble covers 2022 to 2027, Jazzy 2024 to 2029. <b>Non-LTS</b> releases come in odd years and last only a year and a half; they exist to let you try new features without waiting two years. Several LTS releases can be supported at once.</p>
+<p>End of life means no more official updates, not that the software stops working; plenty of companies run releases from five years back. Still, for learning, teaching or a product, skip the non-LTS ones.</p>
+<p>The author's rule: take the newest LTS, but give it a few months to settle, since fresh releases still have bugs and some plugins haven't been ported yet. Humble came out in May 2022, and he'd have waited until September or even November before using it in production.</p>
+</div>
+<figure>
+<div class="sheet ltw">
+<div class="ltg" id="ltg" role="img" aria-label="Support bars from 2022 to 2031: Humble May 2022 to May 2027, Iron May 2023 to November 2024, Jazzy May 2024 to May 2029, Kilted May 2025 to November 2026, Lyrical May 2026 to May 2031, and Makoa planned May 2027 to December 2028."></div>
+<div class="ltc"><label for="ltr">Slide through time</label><input type="range" id="ltr" min="4" max="113" value="59" step="1"></div>
+<div class="lto" id="lto" aria-live="polite"></div>
+</div>
+<figcaption class="cap">The dashed line is today, December 2026. To follow this book, use Jazzy either way: it's the release the book was written for, and the author says 99% of the book applies to any LTS from 2022 on. Kilted, Lyrical and Makoa dates were added after the book.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="ubuntu">
+<style>
+.tiers{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:16px}
+.tiers div{border:1.5px solid var(--faint);border-radius:6px;padding:12px 14px}
+.tiers div.go{border-color:var(--acc)}
+.tiers b{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif}.tiers span{font-size:15px;color:var(--mute)}
+.pairs{display:grid;gap:10px;padding:18px clamp(12px,2.5vw,22px)}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 70px minmax(0,1fr);align-items:center}
+.pr span{border:1.5px solid var(--line);border-radius:6px;padding:10px 12px;background:var(--bg);font-weight:600}
+.pr small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.pr i{position:relative;height:2px;background:var(--line)}
+.pr i::after{content:"";position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:var(--acc);animation:zip 2.4s linear infinite}
+@keyframes zip{to{left:calc(100% - 10px)}}
+.pr.hot span{border-color:var(--acc)}
+.chk{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end;margin:16px 0 10px}
+.chk label{display:grid;gap:4px;font-weight:600;font-size:15px}
+#pterm{min-height:118px}
+.verdict{margin:10px 0 0;font-weight:600}
+</style>
+<div class="wrap two">
+<div>
+<h2>ROS 2 is paired with one Ubuntu</h2>
+<p>ROS 2 runs on Ubuntu, Windows and macOS, but not equally well. Ubuntu and Windows are Tier 1, fully tested; macOS is Tier 3, best effort only. From teaching, the author finds Windows installs fiddly, with bugs especially in the 2D and 3D tools. When you're learning, you want to spend your time on ROS, not on fixing your setup, so: Ubuntu.</p>
+<p>Each ROS 2 LTS is built for exactly one Ubuntu LTS. Install the wrong pair and apt simply can't find the packages, which is the most common install error. If a school or work computer forces another Ubuntu on you, use the ROS release that matches it, but nothing older than Humble and no non-LTS, or put Ubuntu 24.04 in a virtual machine.</p>
+<div class="tiers">
+<div class="go"><b>Ubuntu</b><span>Tier 1, fully tested. The author's choice.</span></div>
+<div><b>Windows</b><span>Tier 1, but tricky to set up; 2D and 3D tools often misbehave.</span></div>
+<div><b>macOS</b><span>Tier 3: best effort, not fully tested.</span></div>
+</div>
+</div>
+<figure>
+<div class="sheet pairs" role="img" aria-label="Pairings: Ubuntu 22.04 Jammy with Humble, Ubuntu 24.04 Noble with Jazzy, Ubuntu 26.04 Resolute with Lyrical.">
+<div class="pr"><span>Ubuntu 22.04<small>Jammy</small></span><i></i><span>Humble<small>LTS, to May 2027</small></span></div>
+<div class="pr hot"><span>Ubuntu 24.04<small>Noble, used by the book</small></span><i></i><span>Jazzy<small>LTS, to May 2029</small></span></div>
+<div class="pr"><span>Ubuntu 26.04<small>Resolute *</small></span><i></i><span>Lyrical *<small>LTS, to May 2031</small></span></div>
+</div>
+<div class="chk">
+<label for="pu">Ubuntu<select id="pu"><option value="22.04">22.04 Jammy</option><option value="24.04" selected>24.04 Noble</option><option value="26.04">26.04 Resolute</option></select></label>
+<label for="pd">ROS 2<select id="pd"><option value="humble" selected>Humble</option><option value="jazzy">Jazzy</option><option value="lyrical">Lyrical</option></select></label>
+<button class="btn" id="pgo" type="button">Try installing</button>
+</div>
+<div class="term" id="pterm" aria-live="polite"></div>
+<p class="verdict" id="pverdict"></p>
+<figcaption class="cap">Non-LTS releases share the Ubuntu of the LTS before them: Iron used 22.04 and Kilted used 24.04. * Added after the book, which called this pair "ROS L" on Ubuntu 26.04.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="os-install">
+<style>
+.calc{display:grid;gap:12px;padding:16px clamp(12px,2.5vw,20px)}
+.ci{display:flex;flex-wrap:wrap;gap:10px 16px}
+.ci label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.vmo{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.vmo>div{border:1.5px solid var(--faint);border-radius:6px;padding:10px 12px}
+.vmo b{display:block;font:700 clamp(26px,3vw,32px)/1.05 "Barlow Condensed",sans-serif;color:var(--acc);white-space:nowrap}
+.vmo span{font-size:14px;color:var(--mute)}
+.share{display:flex;height:16px;border:1px solid var(--faint);border-radius:3px;overflow:hidden;margin-top:6px}
+.share i{display:block;height:100%}.share .vm{background:var(--acc)}.share .host{background:repeating-linear-gradient(135deg,rgba(230,238,255,.5) 0 2px,transparent 2px 8px)}
+.cores{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.cores i{width:16px;height:16px;border:1.5px solid var(--line);border-radius:3px}.cores i.on{background:var(--acc);border-color:var(--acc)}
+.vmn{font-size:15px;color:var(--mute);margin:0}
+.setl{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.setl li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;align-items:start;margin:0}
+.setl i{width:22px;height:22px;border:1.5px solid var(--line);border-radius:4px;display:grid;place-items:center;font:700 14px Barlow,sans-serif;font-style:normal;margin-top:2px}
+.setl i.y{background:var(--acc);border-color:var(--acc);color:#0b2a63}
+details{border:1.5px solid var(--faint);border-radius:6px;padding:0 14px;margin-top:12px}
+details[open]{padding-bottom:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Dual boot or virtual machine</h2>
+<p><b>Dual boot</b> is the best option: Ubuntu runs natively next to Windows, and you pick one each time the computer starts. A <b>virtual machine (VM)</b> runs Ubuntu as a program inside your current system. It's quick to set up, and the author hands workshop beginners a ready-made VM so they can start straight away.</p>
+<p>The catch: Part 3 of the book, the 3D simulation in Gazebo, probably won't run well in a VM. A VM is fine for Parts 1 and 2; switch to a dual boot before Part 3. The robot's own computer never runs a VM: it gets Ubuntu natively.</p>
+</div>
+<div class="duo">
+<div><p class="ph">Dual boot</p><div class="sheet"><svg id="dbfig" viewBox="0 0 480 300" role="img" aria-label="A disk bar: space is taken from Windows to make an Ubuntu partition of 70 GB or more. Then a boot menu lets you choose Ubuntu or Windows."></svg></div></div>
+<div><p class="ph">Virtual machine</p><div class="sheet"><svg id="vmfig" viewBox="0 0 480 300" role="img" aria-label="Your Windows or macOS screen with a VirtualBox window inside it running Ubuntu 24.04. Some of the host's CPU and memory flow into the VM, and its virtual disk grows as you install things."></svg></div></div>
+</div>
+</div>
+<div class="two" style="margin-top:28px">
+<div>
+<h3 style="margin-top:0">Dual boot in six steps</h3>
+<ol>
+<li>Free up disk space for a new partition: at least 70 GB, more if you can.</li>
+<li>Download the Ubuntu 24.04 LTS image (.iso) from the official Ubuntu site.</li>
+<li>Write the image to a USB key or SD card, with a tool such as Balena Etcher.</li>
+<li>Restart and boot from that USB key.</li>
+<li>When asked how to install, choose to install alongside Windows. Never erase the whole disk.</li>
+<li>Finish; from now on a boot menu asks which system to start.</li>
+</ol>
+<h3>Virtual machine with VirtualBox</h3>
+<p>Download the 64-bit PC (AMD64) desktop image of Ubuntu 24.04 "Noble Numbat" from releases.ubuntu.com/noble (5 to 6 GB), and install VirtualBox for your current system while it downloads. VMware Workstation also has a free version; the book sticks to VirtualBox because it's slightly easier.</p>
+</div>
+<div>
+<div class="sheet calc">
+<p class="ph" style="margin:0">Size your VM the way the book does</p>
+<div class="ci">
+<label for="hram">Your computer's RAM<select id="hram"><option>4</option><option>8</option><option>12</option><option selected>16</option><option>32</option><option>64</option></select></label>
+<label for="hcpu">Its CPUs<select id="hcpu"><option>2</option><option>4</option><option>6</option><option selected>8</option><option>12</option><option>16</option></select></label>
+</div>
+<div class="vmo" id="vmo" aria-live="polite"></div>
+<p class="vmn" id="vmn"></p>
+</div>
+<h3>VirtualBox settings that avoid trouble</h3>
+<ul class="setl">
+<li><i class="y">✓</i><span>New VM: type Linux, version Ubuntu (64-bit), pick the .iso, and tick <b>Skip Unattended Installation</b>; leaving it unticked can cause problems later.</span></li>
+<li><i class="y">✓</i><span>Virtual disk: 30 to 40 GB rather than the default 25 GB, with <b>Pre-allocate Full Size</b> unticked, so it grows only as you install things.</span></li>
+<li><i>✕</i><span>Settings, System, Acceleration: untick <b>Enable Nested Paging</b>.</span></li>
+<li><i>✕</i><span>Settings, Display: untick <b>Enable 3D Acceleration</b>, and raise Video Memory to 128 MB if you can.</span></li>
+</ul>
+<p class="cap">If the VM still misbehaves, change one of those settings at a time; every computer is different.</p>
+</div>
+</div>
+<details>
+<summary>The Ubuntu installer, screen by screen</summary>
+<ol>
+<li>Language: English keeps your screens the same as the book's.</li>
+<li>Skip the accessibility menu unless you need it, then pick your keyboard layout.</li>
+<li>Internet: choose the wired connection.</li>
+<li>If it offers an installer update, take it, close the installer, and start "Install Ubuntu 24.04 LTS" again from the desktop.</li>
+<li>Choose Interactive installation, then the Default selection of apps.</li>
+<li>Accept third-party software for graphics and Wi-Fi hardware.</li>
+<li>Disk: Erase disk and install Ubuntu. That's safe here, since it's the empty virtual disk; on a dual boot you'd choose differently.</li>
+<li>Pick a short username, computer name and password, checking the password against your keyboard layout.</li>
+<li>Pick your time zone, click Install, and wait.</li>
+<li>Restart now; at "Please remove the installation medium", just press Enter; skip the welcome steps and click Finish.</li>
+<li>Open a terminal and bring everything up to date: <code>sudo apt update</code> then <code>sudo apt upgrade</code>.</li>
+</ol>
+</details>
+<details>
+<summary>Guest Additions: window resizing and copy and paste in the VM</summary>
+<ol>
+<li>Install what the next step needs (type it, as copy and paste doesn't work yet): <code>sudo apt install build-essential gcc make perl dkms</code></li>
+<li>In the VM window's menu: Devices, Insert Guest Additions CD image. Open the new CD, right-click inside the folder, and choose Open in Terminal.</li>
+<li>Run <code>sudo ./VBoxLinuxAdditions.run</code>, then restart (or run <code>sudo reboot</code>). If the screen still doesn't resize, run it once more and restart.</li>
+<li>Eject the CD, then enable Devices, Shared Clipboard, Bidirectional.</li>
+</ol>
+</details>
+</div>
+</section>
+
+<section class="band" id="install">
+<style>
+.nest{display:grid;gap:10px}
+.nd,.nb{border:1.5px solid var(--line);border-radius:8px;padding:14px}
+.nb{border-color:var(--acc);background:var(--bg);margin:10px 0}
+.nh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;margin:0 0 6px;font-weight:600}
+.nh code{font-size:15px}.nh span{color:var(--mute);font-weight:500;font-size:15px}
+.nd>p,.nb>p:last-child{margin:0;font-size:15px}
+.conv{display:grid;gap:8px;margin-top:16px}
+.conv .row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:end}
+.conv label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.conv input{width:min(100%,16em)}
+.cmdrow{display:flex;gap:8px;align-items:stretch}
+.cmdrow pre{flex:1;overflow-x:auto;white-space:pre}
+.note{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin-top:16px}
+.note p:last-child{margin-bottom:0}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Installing ROS 2: add the source, then the packages</h2>
+<p>ROS 2 installs through apt, Ubuntu's package manager, following the official guide. Commands there change from time to time, so the author's advice is to copy them from the guide rather than from any book. The steps:</p>
+<ol>
+<li>Make sure the locale supports UTF-8; check with <code>locale</code>.</li>
+<li>Tell apt where ROS packages live by adding the ROS 2 repository, packages.ros.org. After <code>sudo apt update</code> you'll see lines from packages.ros.org mentioning "noble", meaning packages for Ubuntu 24.04, which means Jazzy.</li>
+<li>Upgrade what you already have, then install ROS 2. A few hundred packages arrive, so this takes a while.</li>
+<li>Add the development tools you'll need to build your own code: <code>sudo apt install ros-dev-tools</code>, the same for every release.</li>
+</ol>
+<p>Later, keep ROS 2 current the same way as everything else: <code>sudo apt update</code> and <code>sudo apt upgrade</code>.</p>
+</div>
+<div>
+<figure>
+<div class="sheet"><svg id="aptfig" viewBox="0 0 1000 330" role="img" aria-label="On the left, packages.ros.org drawn as a warehouse rack of boxes. Once its line is added to apt's sources, boxes ride two conveyors: a long stream to the laptop installing ros-jazzy-desktop, and a shorter one to the robot installing ros-jazzy-ros-base, which finishes first."></svg></div>
+<figcaption class="cap">Each box is a package. The robot's install finishes first because ROS-Base is a subset of Desktop.</figcaption>
+</figure>
+<div class="nest" style="margin-top:16px">
+<div class="nd"><p class="nh"><code>ros-jazzy-desktop</code><span>your laptop</span></p>
+<div class="nb"><p class="nh"><code>ros-jazzy-ros-base</code><span>the robot's onboard computer</span></p><p>The bare minimum to make ROS 2 work: communication libraries, message packages and command-line tools, with no graphical tools.</p></div>
+<p>Everything in ROS-Base, plus many more packages: graphical tools such as RViz, simulations, demos and tutorials. Pick it for any computer with a desktop.</p>
+</div>
+</div>
+<div class="note"><p><b>Since the book *</b> The official guide now adds the repository by installing a small <code>ros2-apt-source</code> package instead of the book's download-the-key-and-write-the-source lines. It updates the repository settings on its own when new versions come out. Copy those commands from the <a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html">official Jazzy install guide</a>.</p></div>
+</div>
+</div>
+</div>
+<div class="two" style="margin-top:22px">
+<div>
+<h3 style="margin-top:0">Two errors and a naming rule</h3>
+<p>If apt says <code>Unable to locate package ros-jazzy-desktop</code>, you're almost certainly on the wrong Ubuntu for that release: check the pairing.</p>
+<p>Every ROS 2 package follows the same pattern: <code>ros-</code>, then the release, then the package name, with dashes instead of underscores. Try it:</p>
+</div>
+<div class="conv">
+<div class="row">
+<label for="pkgn">Package name<input id="pkgn" type="text" value="abc_def" spellcheck="false" autocomplete="off"></label>
+<label for="pkgd">Release<select id="pkgd"><option value="humble">Humble</option><option value="jazzy" selected>Jazzy</option><option value="lyrical">Lyrical</option></select></label>
+</div>
+<div class="cmdrow"><pre class="cmd" id="pkgo"></pre><button class="btn cpy" type="button" data-copy="#pkgo">Copy</button></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="source">
+<style>
+.srcw{display:grid;gap:16px}
+@media(min-width:900px){.srcw{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+#srcterm{height:300px;overflow-y:auto}
+.srcb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.path{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:4px}
+.path li{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0;border:1.5px solid var(--faint);border-radius:6px;padding:6px 10px;font-size:14px;transition:border-color .15s}
+.path li span{color:var(--mute);font-size:13px;white-space:nowrap}
+.path li.look{border-color:var(--line)}.path li.got{border-color:var(--acc);background:rgba(255,210,63,.12)}.path li.got span{color:var(--acc)}
+.path li.ros code{color:var(--acc)}
+</style>
+<div class="wrap">
+<div class="two">
+<div>
+<h2>Source the environment in every terminal</h2>
+<p>Right after installing, type <code>ros2</code> and the terminal answers <i>command not found</i>. ROS 2 is on the disk, but this terminal doesn't know about it yet. Every new terminal needs one line first: <code>source /opt/ros/jazzy/setup.bash</code>. After that, <code>ros2</code> prints its usage message, the sign that ROS 2 is installed and set up.</p>
+</div>
+<div>
+<p>Typing it every time is easy to forget, so put it in <code>~/.bashrc</code>, a hidden script in your home folder that runs whenever a new terminal or session opens. Add it once, not twice. The final check: <code>ros2 run turtlesim turtlesim_node</code> should open a window with a turtle in it; press Ctrl+C to stop it.</p>
+<p class="cap" style="margin-top:0"><b style="color:var(--ink)">Under the hood:</b> sourcing adds ROS 2's folders to environment variables such as PATH, the list of folders the shell searches for commands. That's why <code>ros2</code> goes from missing to found. The book doesn't go into this; it's added here to show what the line does.</p>
+</div>
+</div>
+<div class="srcw" style="margin-top:8px">
+<div>
+<div class="term" id="srcterm" aria-live="polite"></div>
+<div class="srcb">
+<button class="btn" type="button" data-act="ros2">Run ros2</button>
+<button class="btn" type="button" data-act="source">Source setup.bash</button>
+<button class="btn" type="button" data-act="turtle" id="turtbtn">Run turtlesim</button>
+<button class="btn" type="button" data-act="bashrc">Add the line to ~/.bashrc</button>
+<button class="btn" type="button" data-act="new">Close, open a new terminal</button>
+</div>
+</div>
+<div>
+<p class="ph">Where the shell looks for <code>ros2</code></p>
+<ol class="path" id="pathl"></ol>
+<div class="sheet"><svg id="turtfig" viewBox="0 0 320 220" role="img" aria-label="The turtlesim window: a turtle in the middle that drives a circle when turtlesim is running."></svg></div>
+</div>
+</div>
+<p class="cap">The terminal starts where the chapter does: ROS 2 just installed, nothing sourced. Its output is simplified.</p>
+</div>
+</section>
+
+<section class="band" id="tools">
+<style>
+.tmw{border:1px solid var(--faint);border-radius:8px;overflow:hidden;background:var(--term)}
+.tmbar{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-bottom:1px solid var(--faint);font-size:14px;color:var(--mute)}
+#tmgrid{height:340px;display:flex}
+#tmgrid>*{flex:1 1 0}
+.spl{display:flex;flex:1 1 0;min-width:0;min-height:0;gap:2px;background:var(--faint)}
+.spl.h{flex-direction:column}.spl.v{flex-direction:row}
+.pane{flex:1 1 0;min-width:0;min-height:0;overflow:hidden;background:var(--term);padding:6px 9px;font:12px/1.5 var(--mono);cursor:pointer;border:2px solid transparent}
+.pane.sel{border-color:var(--acc)}
+.pane p{margin:0;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pd{color:var(--mute)}.pp{color:var(--acc)}
+.cur{display:inline-block;width:7px;height:13px;background:var(--ink);vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tmb{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tmb .btn{padding:0 14px}
+kbd{font:500 12px var(--mono);color:var(--mute);margin-left:6px}
+#tmmsg{min-height:1.6em;margin:8px 0 0;font-size:15px;color:var(--mute)}
+.ext{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.ext li{border:1.5px solid var(--faint);border-radius:6px;padding:10px 12px;margin:0}
+.ext b{display:block}.ext span{font-size:15px;color:var(--mute)}
+@media(max-width:600px){#tmgrid{height:300px}}
+</style>
+<div class="wrap two">
+<div>
+<h2>Tools that make the work easier</h2>
+<p>Beyond the required steps, the editor and terminal are your choice. These are what the author and many ROS developers use.</p>
+<h3>Visual Studio Code</h3>
+<p>A free, open-source editor with good ROS support. Install it with <code>sudo snap install code --classic</code>, then start it from the app menu or by typing <code>code</code>.</p>
+<ul class="ext">
+<li><b>ROS extension, by Microsoft</b><span>Works with ROS 1 and ROS 2, and pulls in the Python and C++ extensions too.</span></li>
+<li><b>CMake extension, by twxs</b><span>Highlights CMakeLists.txt files, which you'll edit often with ROS 2.</span></li>
+</ul>
+<h3>Terminator</h3>
+<p>ROS work means many terminals at once: one to build, a few to run nodes, a few more to inspect and debug. Terminator keeps them in one window. Install it with <code>sudo apt install terminator</code> and pin it to the dash. Every pane is its own session, and since ~/.bashrc sources ROS 2, each one is ready to use. Four to six panes cover most applications.</p>
+</div>
+<figure>
+<div class="tmw">
+<div class="tmbar"><span>Terminator</span><span id="tmn">4 terminals</span></div>
+<div id="tmgrid"></div>
+</div>
+<div class="tmb">
+<button class="btn" type="button" data-op="h">Split horizontally<kbd>Ctrl+Shift+O</kbd></button>
+<button class="btn" type="button" data-op="v">Split vertically<kbd>Ctrl+Shift+E</kbd></button>
+<button class="btn" type="button" data-op="x">Zoom one<kbd>Ctrl+Shift+X</kbd></button>
+<button class="btn" type="button" data-op="w">Close<kbd>Ctrl+Shift+W</kbd></button>
+<button class="btn" type="button" id="tmreset">Reset</button>
+</div>
+<p id="tmmsg" aria-live="polite">Click a pane to select it, then split, zoom or close it.</p>
+<figcaption class="cap">Sample commands for the warehouse cell; its package names are made up. The shortcuts are Terminator's; on this page, use the buttons.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" id="checklist">
+<style>
+.ckh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:10px 20px}
+.ckbar{height:12px;border:1px solid var(--faint);border-radius:999px;overflow:hidden;margin:12px 0 4px}
+.ckbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.ckl{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.ckl li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:6px 12px;align-items:start;margin:0;padding:10px 12px;border:1.5px solid var(--faint);border-radius:6px}
+.ckl li.ok{border-color:var(--acc)}
+.ckl input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--acc)}
+.ckl label{font-weight:600;cursor:pointer}
+.ckl .cmdrow{grid-column:2}
+.ckl .cmdrow pre{padding:8px 10px}
+</style>
+<div class="wrap">
+<div class="ckh">
+<div><h2 style="margin-bottom:6px">Your setup checklist</h2><p style="margin:0">The whole chapter as things to tick off while you install. Ticks stay in this browser.</p></div>
+<p id="ckn" style="margin:0;font-weight:600">0 of 11 done</p>
+</div>
+<div class="ckbar"><i id="ckbar"></i></div>
+<ul class="ckl" id="ckl"></ul>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>Next:</b> Chapter 3 runs your first ROS 2 programs and uncovers the core concepts: nodes, topics, services and more.</p>
+<p class="cap">The text paraphrases Chapter 2 of <i>ROS 2 from Scratch</i> (Packt, 2024); the drawings and the warehouse cell are an original illustration. Items marked * were added after the book was written and checked in December 2026.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const sm=u=>u*u*(3-2*u);
+const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+
+/* drawing helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function dots(x1,y1,x2,y2,n,u0,r){let s='';for(let i=0;i<n;i++){const u=(u0+i/n)%1;s+=`<circle class="pk" cx="${f(lerp(x1,x2,u))}" cy="${f(lerp(y1,y2,u))}" r="${r}"/>`}return s}
+function box(x,y,k,op=1){if(op<=0)return'';const w=56*k,h=46*k;return`<g opacity="${f(op*100)/100}"><rect class="pt" x="${f(x-w/2)}" y="${f(y-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(3*k)}"/><path class="ln" d="M${f(x-w/2)},${f(y-h/6)}H${f(x+w/2)}M${f(x)},${f(y-h/2)}V${f(y-h/6)}"/></g>`}
+function amr(x,g,k,rot){const K=v=>f(v*k);let s=`<rect class="pt" x="${f(x-100*k)}" y="${f(g-90*k)}" width="${K(200)}" height="${K(56)}" rx="${K(10)}"/><rect class="pt" x="${f(x-90*k)}" y="${f(g-98*k)}" width="${K(180)}" height="${K(8)}" rx="${K(2)}"/><line class="fa" x1="${f(x-88*k)}" y1="${f(g-70*k)}" x2="${f(x+80*k)}" y2="${f(g-70*k)}"/><rect class="ln" x="${f(x+93*k)}" y="${f(g-74*k)}" width="${K(9)}" height="${K(18)}" rx="${K(2)}"/>`;
+for(const wx of[-60,60]){const cx=x+wx*k,cy=g-26*k;s+=`<circle class="pt" cx="${f(cx)}" cy="${f(cy)}" r="${K(26)}"/><g transform="rotate(${f(rot)} ${f(cx)} ${f(cy)})">`;for(const a of[0,60,120]){const c=Math.cos(a/D)*20*k,n=Math.sin(a/D)*20*k;s+=`<line class="ln" x1="${f(cx-c)}" y1="${f(cy-n)}" x2="${f(cx+c)}" y2="${f(cy+n)}"/>`}s+=`</g><circle class="pt" cx="${f(cx)}" cy="${f(cy)}" r="${K(6)}"/>`}
+return s}
+function turtle(x,y,s,rot){return`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(rot)}) scale(${s})"><ellipse class="pt" cx="13" cy="0" rx="5" ry="4.2"/><ellipse class="pt" cx="-6" cy="-11" rx="3.6" ry="2.4" transform="rotate(-35 -6 -11)"/><ellipse class="pt" cx="-6" cy="11" rx="3.6" ry="2.4" transform="rotate(35 -6 11)"/><ellipse class="pt" cx="6" cy="-11" rx="3.6" ry="2.4" transform="rotate(35 6 -11)"/><ellipse class="pt" cx="6" cy="11" rx="3.6" ry="2.4" transform="rotate(-35 6 11)"/><path class="pt" d="M-12,0L-17,-2.5L-17,2.5Z"/><ellipse class="pt" cx="0" cy="0" rx="12" ry="10"/><path class="ln" d="M-4,-5H4L7,0L4,5H-4L-7,0Z"/></g>`}
+/* a turtlesim window: x,y top-left; tt = seconds since start, or -1 when stopped */
+function tsim(x,y,w,h,tt){let s=`<rect class="pt" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/><line class="fa" x1="${x}" y1="${y+24}" x2="${x+w}" y2="${y+24}"/><text class="sc tt" x="${x+10}" y="${y+17}">TurtleSim</text>`;
+const cx=x+w/2,cy=y+24+(h-24)/2;if(tt<0)return s+turtle(cx,cy,1.1,-90);
+const R=Math.min(w,h-24)*.26,a=(tt*.9)%(Math.PI*2),C=[cx,cy-R],th=Math.PI/2+a,px=C[0]+R*Math.cos(th),py=C[1]+R*Math.sin(th);
+if(a>.02)s+=`<path d="M${f(cx)},${f(cy)}A${f(R)},${f(R)} 0 ${a>Math.PI?1:0} 1 ${f(px)},${f(py)}" fill="none" stroke="var(--acc)" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`;
+return s+turtle(px,py,1.1,(th+Math.PI/2)*D)}
+
+/* hero: five stations, a laptop and the robot's computer */
+const HX=[150,375,600,825,1050],HL=['distro','Ubuntu','ROS 2','source','tools'],HP=[0,3,6.5,10,14,18];
+const PKG=['rclcpp','rclpy','rviz2','turtlesim','tf2-ros','ros2cli','demo-nodes-cpp','rqt-graph'];
+const H={el:$('#hero'),vis:true,still:12.9};
+H.draw=function(){const el=this.el,W=el.clientWidth||900,fs=clamp(13*1200/W,16,30);let s=`<line class="ln" x1="${HX[0]}" y1="64" x2="${HX[4]}" y2="64"/>`;
+HX.forEach((x,i)=>{s+=`<circle class="pt hs" cx="${x}" cy="64" r="22"/><text class="tg hn" x="${x}" y="64" font-size="${f(Math.min(fs,24))}">${i+1}</text><text class="lab" x="${x}" y="${f(98+fs*.8)}" font-size="${f(fs)}" text-anchor="middle">${HL[i]}</text>`});
+s+=`<rect class="pt" x="70" y="150" width="620" height="350" rx="14"/><rect x="88" y="168" width="584" height="314" rx="4" fill="var(--term)" stroke="var(--faint)" vector-effect="non-scaling-stroke"/><path class="pt" d="M30,500H730L752,528H8Z"/><path class="fa" d="M330,512H430"/><text class="lab" x="380" y="${f(560+fs*.4)}" font-size="${f(fs)}" text-anchor="middle">your laptop</text>`;
+s+=`<rect class="pt" x="800" y="150" width="370" height="250" rx="10"/><text class="lab" x="985" y="${f(178+fs*.3)}" font-size="${f(Math.min(fs*.85,24))}" text-anchor="middle">robot's onboard computer</text><rect class="dash" x="830" y="256" width="310" height="34" rx="4"/><rect class="dash" x="830" y="298" width="310" height="34" rx="4"/><rect class="ln" x="830" y="342" width="310" height="40" rx="4"/><rect class="ln" x="852" y="350" width="44" height="24" rx="2"/><path class="fa" d="M860,350V344M870,350V344M880,350V344M890,350V344M860,374V380M870,374V380M880,374V380M890,374V380M910,362H1060"/>`;
+s+=`<path class="dash" d="M985,400V488"/><line class="ln" x1="760" y1="572" x2="1200" y2="572"/>`;
+el.innerHTML=s+'<g class="scr"></g><g class="rb"></g><g class="amrg"></g><g class="tok"></g>';
+this.r={scr:el.querySelector('.scr'),rb:el.querySelector('.rb'),amr:el.querySelector('.amrg'),tok:el.querySelector('.tok'),st:[...el.querySelectorAll('.hs')],hn:[...el.querySelectorAll('.hn')]}};
+function hscreen(t,k,u){const L=(i,txt,c='')=>`<text class="sc ${c}" x="104" y="${206+i*32}">${esc(txt)}</text>`;
+if(k===0)return turtle(380,282,2.6,-90+12*Math.sin(t*2.2))+`<text class="sc big" x="380" y="392" text-anchor="middle">ROS 2 Jazzy</text><text class="sc mid" x="380" y="432" text-anchor="middle">long-term support, 2024 to 2029</text>`;
+if(k===1)return`<text class="sc big" x="380" y="282" text-anchor="middle">Installing Ubuntu 24.04</text><rect class="ln" x="160" y="312" width="440" height="22" rx="4"/><rect x="163" y="315" width="${f(434*u)}" height="16" rx="3" fill="var(--acc)"/><text class="sc mid" x="380" y="384" text-anchor="middle">dual boot, or a virtual machine</text>`;
+if(k===2){const n=Math.floor(u*22),m=Math.min(6,n);let s=L(0,'$ sudo apt install ros-jazzy-desktop','p');for(let i=0;i<m;i++)s+=L(i+1,`Setting up ros-jazzy-${PKG[(n-m+i)%PKG.length]} ...`,'d');return s+`<rect class="ln" x="104" y="446" width="552" height="16" rx="3"/><rect x="106" y="448" width="${f(548*u)}" height="12" rx="2" fill="var(--acc)"/>`}
+if(k===3){let s=L(0,'$ ros2','p');if(t>=10.5)s+=L(1,'ros2: command not found','e');if(t>=11.1)s+=L(2,'$ source /opt/ros/jazzy/setup.bash','p');if(t>=11.7)s+=L(3,'$ ros2 run turtlesim turtlesim_node','p');if(t>=12.3)s+=tsim(372,318,280,156,t-12.3);return s}
+const C=['$ colcon build','$ ros2 node list','$ ros2 topic list','$ ros2 topic echo /scan'],R=[[96,176],[384,176],[96,330],[384,330]];let s='';
+R.forEach(([x,y],i)=>{const op=seg(t,14+i*.55,14.3+i*.55);if(op<=0)return;s+=`<g opacity="${f(op*100)/100}"><rect x="${x}" y="${y}" width="280" height="144" rx="3" fill="var(--term)" stroke="${i===0?'var(--acc)':'var(--faint)'}" stroke-width="1.5" vector-effect="non-scaling-stroke"/><text class="sc p" x="${x+12}" y="${y+30}" style="font-size:17px">${esc(C[i])}</text>${(t*2)%2<1?`<rect x="${x+12}" y="${y+46}" width="10" height="17" fill="var(--ink)"/>`:''}</g>`});return s}
+function hrobot(k,u){let s='';const ub=k<1?0:k===1?u:1,rb=k<2?0:k===2?u:1;
+if(ub>0)s+=`<rect x="831" y="299" width="${f(308*ub)}" height="32" rx="3" fill="rgba(230,238,255,.14)"/>`+(ub>.55?`<text class="sc" x="845" y="321" style="font:500 19px Barlow,sans-serif">Ubuntu 24.04 Server</text>`:'');
+if(rb>0)s+=`<rect x="831" y="257" width="${f(308*rb)}" height="32" rx="3" fill="rgba(255,210,63,.3)"/>`+(rb>.6?`<text class="sc" x="845" y="279" style="font-size:17px">ros-jazzy-ros-base</text>`:'');
+s+=`<circle cx="1090" cy="362" r="6" fill="var(--line)"/><circle cx="1114" cy="362" r="6" fill="${k>=3?'var(--acc)':'none'}" stroke="var(--line)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;return s}
+H.tick=function(T){const r=this.r;if(!r)return;const t=T%18;let k=0;while(k<4&&t>=HP[k+1])k++;const u=seg(t,HP[k],HP[k+1]);
+r.st.forEach((c,i)=>c.setAttribute('class',i<k?'pt hs done':i===k?'pt hs hot':'pt hs'));r.hn.forEach((n,i)=>n.setAttribute('class',i<k?'tg hn dk':'tg hn'));
+const tx=k===0?HX[0]:lerp(HX[k-1],HX[k],sm(seg(t,HP[k],HP[k]+.7))),pu=(T*1.1)%1;
+r.tok.innerHTML=`<circle cx="${HX[k]}" cy="64" r="${f(26+10*pu)}" fill="none" stroke="var(--acc)" stroke-width="1.5" opacity="${f((1-pu)*100)/100}" vector-effect="non-scaling-stroke"/><circle class="pk" cx="${f(tx)}" cy="64" r="9"/>`;
+r.scr.innerHTML=hscreen(t,k,u);r.rb.innerHTML=hrobot(k,u);
+const dx=k===4?24*Math.sin((t-14)*1.5):0,ax=985+dx;let sc='';if(k===4)for(let i=0;i<3;i++){const v=(T*.9+i/3)%1,rr=8+30*v,c=Math.cos(.61)*rr,n=Math.sin(.61)*rr;sc+=`<path class="ln" opacity="${f((1-v)*100)/100}" d="M${f(ax+82+c)},${f(512-n)}A${f(rr)},${f(rr)} 0 0 1 ${f(ax+82+c)},${f(512+n)}"/>`}
+r.amr.innerHTML=amr(ax,572,.8,dx/(26*.8)*D)+sc};
+
+/* distributions branching off Rolling */
+const BRD=[['Humble','2022',1],['Iron','2023',0],['Jazzy','2024',1],['Kilted','2025',0],['Lyrical','2026',1],['Makoa','2027',2]];
+const bx=i=>70+i*165,blen=i=>BRD[i][2]===1?112:52;
+function bpos(i,u){const x=bx(i);if(u<.4){const v=u/.4,w=1-v;return[w*w*w*x+3*w*w*v*x+3*w*v*v*(x+10)+v*v*v*(x+40),w*w*w*60+3*w*w*v*105+3*w*v*v*130+v*v*v*130]}return[x+40+blen(i)*(u-.4)/.6,130]}
+const BF={el:$('#branchfig'),vis:false,still:3};
+BF.draw=function(){const el=this.el,W=el.clientWidth||700,fs=clamp(13*1000/W,14,28);let s=`<line class="ln" x1="30" y1="60" x2="958" y2="60"/><path class="ahd" d="${ahd(900,60,974,60,14)}"/><text class="lab" x="30" y="${f(40)}" font-size="${f(fs*.9)}">Rolling: where new development lands</text>`;
+BRD.forEach(([n,y,lt],i)=>{const x=bx(i);s+=`<path class="brn" d="M${x},60C${x},105 ${x+10},130 ${x+40},130H${x+40+blen(i)}" fill="none" stroke="var(--line)" stroke-width="${lt===1?3.2:1.6}"${lt===2?' stroke-dasharray="6 6"':''} vector-effect="non-scaling-stroke"/>`+(lt!==2?turtle(x+40,130,.55,0):'')+`<text class="lab" x="${x+8}" y="${f(152+fs*.85)}" font-size="${f(fs)}" style="fill:var(--ink)">${n}</text><text class="lab" x="${x+8}" y="${f(158+fs*1.8)}" font-size="${f(fs*.8)}">${y}</text>`});
+el.innerHTML=s+'<g class="dyn"></g>';this.d=el.querySelector('.dyn');this.b=[...el.querySelectorAll('.brn')]};
+BF.tick=function(T){if(!this.d)return;let s=dots(30,60,958,60,16,T*70/928,4);const cur=Math.floor(T/1.4)%6,v=(T/1.4)%1;
+this.b.forEach((p,i)=>p.setAttribute('stroke',i===cur?'var(--acc)':'var(--line)'));const q=bpos(cur,v);s+=`<circle class="pk" cx="${f(q[0])}" cy="${f(q[1])}" r="5"/>`;
+for(let i=0;i<5;i++){const w=bpos(i,.4+.6*((T*.12+i*.37)%1));s+=`<circle cx="${f(w[0])}" cy="${f(w[1])}" r="2.8" fill="var(--line)"/>`}this.d.innerHTML=s};
+
+/* LTS timeline with a time slider */
+const LT=[['Humble',4,64,1],['Iron',16,34,0],['Jazzy',28,88,1],['Kilted',40,58,0],['Lyrical',52,112,1],['Makoa',64,83,2]];
+const LM=116,NOW=59,MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const pct=m=>f(m/LM*1000)/10,mon=m=>`${MN[m%12]} ${2022+Math.floor(m/12)}`,mons=m=>`${MN[m%12].slice(0,3)} ${2022+Math.floor(m/12)}`;
+$('#ltg').innerHTML=`<div></div><div class="ltax">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<span style="left:${pct(i*12)}%">${i%2?'':2022+i}</span>`).join('')}</div>`+LT.map(([n,r,e,t])=>`<div class="ltn"><b>${n}${n==='Humble'||n==='Iron'||n==='Jazzy'?'':' *'}</b><span>${t===1?'LTS':t===2?'planned':'non-LTS'}</span></div><div class="ltt"><i class="${t===1?'b-l':t===2?'b-p':'b-n'}" style="left:${pct(r)}%;width:${pct(e-r)}%"></i><s class="now" style="left:${pct(NOW)}%"></s><s class="cur"></s></div>`).join('');
+function ltUpdate(){const m=+$('#ltr').value;for(const c of document.querySelectorAll('#ltg .cur'))c.style.left=pct(m)+'%';
+const sup=LT.filter(d=>m>=d[1]&&m<=d[2]),lts=sup.filter(d=>d[3]===1).sort((a,b)=>b[1]-a[1]);let pick='none listed here',note='';
+if(lts.length){const nw=lts[0],age=m-nw[1];if(age<4&&lts[1]){pick=lts[1][0];note=`${nw[0]} came out ${age===0?'this month':age===1?'a month ago':age+' months ago'}: test it, but wait until around September before relying on it.`}else{pick=nw[0];note=age<4?`It's brand new, so expect a few rough edges.`:`It's the newest LTS and has had time to settle.`}}
+$('#lto').innerHTML=`<p class="d">${mon(m)}${m===NOW?', today':''}</p><p><b>Supported:</b> ${sup.length?sup.map(d=>`${d[0]} (${d[3]===1?'LTS':d[3]===2?'planned, non-LTS':'non-LTS'}, to ${mons(d[2])})`).join(', '):'none of these yet'}</p><p style="margin:0"><b>The author's rule picks ${pick}.</b> ${note}</p>`}
+$('#ltr').addEventListener('input',ltUpdate);ltUpdate();
+
+/* Ubuntu and ROS pairing check */
+const PAIR={humble:['Humble','22.04'],jazzy:['Jazzy','24.04'],lyrical:['Lyrical','26.04']},UBN={'22.04':'Humble','24.04':'Jazzy','26.04':'Lyrical'};
+let pbusy=false;
+async function pairTry(){if(pbusy)return;pbusy=true;$('#pgo').disabled=true;const u=$('#pu').value,d=$('#pd').value,ok=PAIR[d][1]===u,term=$('#pterm');$('#pverdict').textContent='';
+const lines=[['p',`$ sudo apt install ros-${d}-desktop`],['d','Reading package lists... Done'],['d','Building dependency tree... Done']].concat(ok?[['',`The following NEW packages will be installed:`],['d',`  ros-${d}-desktop and a few hundred more`]]:[['e',`E: Unable to locate package ros-${d}-desktop`]]);
+term.innerHTML='';for(const[c,t]of lines){term.innerHTML+=`<span class="${c}">${esc(t)}</span>\n`;await wait(320)}
+$('#pverdict').textContent=ok?`Match: Ubuntu ${u} pairs with ${PAIR[d][0]}.`:`No match: ${PAIR[d][0]} is built for Ubuntu ${PAIR[d][1]}. On Ubuntu ${u}, install ${UBN[u]}.`;pbusy=false;$('#pgo').disabled=false}
+$('#pgo').addEventListener('click',pairTry);
+$('#pterm').innerHTML='<span class="d">Pick an Ubuntu and a ROS 2 release, then try installing.</span>';
+
+/* dual boot drawing */
+const DB={el:$('#dbfig'),vis:false,still:5.5};
+DB.draw=function(){const el=this.el,W=el.clientWidth||400,fs=this.fs=clamp(13*480/W,13,24);el.innerHTML=`<defs><pattern id="dbh" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="rgba(230,238,255,.4)" stroke-width="1.5"/></pattern></defs><text class="lab" x="30" y="${f(40)}" font-size="${f(fs*.8)}">disk</text><g class="dyn"></g><rect class="ln" x="30" y="52" width="420" height="40" rx="3"/>`;this.d=el.querySelector('.dyn')};
+DB.tick=function(T){if(!this.d)return;const t=T%9,fs=this.fs,sx=lerp(450,296,sm(seg(t,.4,2.2)));let s=`<rect x="30" y="52" width="${f(sx-30)}" height="40" fill="url(#dbh)"/><text class="lab" x="${f((30+sx)/2)}" y="${f(72+fs*.33)}" font-size="${f(fs)}" text-anchor="middle" style="fill:var(--ink)">Windows</text>`;
+if(sx<449)s+=`<rect x="${f(sx)}" y="52" width="${f(450-sx)}" height="40" fill="rgba(255,210,63,.3)" stroke="var(--acc)" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+if(450-sx>80)s+=`<text class="lab" x="${f((sx+450)/2)}" y="${f(72+fs*.33)}" font-size="${f(fs)}" text-anchor="middle" style="fill:var(--ink)">Ubuntu</text>`;
+if(t>2.2)s+=`<path class="ln" d="M${f(sx)},100V116M450,100V116M${f(sx+6)},108H444"/><path class="ahd" d="${ahd(sx+40,108,sx+3,108,8)}"/><path class="ahd" d="${ahd(410,108,447,108,8)}"/><text class="lab" x="${f((sx+450)/2)}" y="${f(118+fs)}" font-size="${f(fs*.8)}" text-anchor="middle">70 GB or more</text>`;
+const op=seg(t,2.6,3.1);if(op>0){const row=Math.floor(Math.max(0,t-3.2)/1.4)%2;s+=`<g opacity="${f(op*100)/100}"><rect class="pt" x="110" y="160" width="260" height="118" rx="6"/><text class="lab" x="126" y="${f(184)}" font-size="${f(fs*.75)}">boot menu</text><rect x="122" y="${row?236:198}" width="236" height="32" rx="4" fill="rgba(255,210,63,.22)" stroke="var(--acc)" stroke-width="1.4" vector-effect="non-scaling-stroke"/><text class="lab" x="140" y="${f(214+fs*.33)}" font-size="${f(fs)}" style="fill:var(--ink)">Ubuntu</text><text class="lab" x="140" y="${f(252+fs*.33)}" font-size="${f(fs)}" style="fill:var(--ink)">Windows</text></g>`}
+this.d.innerHTML=s};
+
+/* virtual machine drawing */
+const VM={el:$('#vmfig'),vis:false,still:2};
+VM.draw=function(){const el=this.el,W=el.clientWidth||400,fs=clamp(13*480/W,13,24);el.innerHTML=`<rect class="pt" x="20" y="22" width="440" height="234" rx="8"/><path class="pt" d="M210,256H270L282,282H198Z"/><text class="lab" x="34" y="${f(46)}" font-size="${f(fs*.75)}">Windows or macOS (host)</text><rect class="pt" x="110" y="64" width="330" height="178" rx="5"/><line class="fa" x1="110" y1="86" x2="440" y2="86"/><text class="lab" x="122" y="${f(80)}" font-size="${f(Math.min(fs*.7,15))}">Ubuntu 24.04 VM (guest)</text><rect class="fa" x="112" y="88" width="16" height="152"/><rect class="ln" x="150" y="104" width="270" height="118" rx="3"/><text class="tg" x="160" y="128" style="text-anchor:start;font-size:14px;fill:var(--acc)">$ ros2 node list</text><text class="tg" x="160" y="150" style="text-anchor:start;font-size:14px;fill:var(--mute)">/turtlesim</text>`+
+`<rect class="pt" x="34" y="96" width="52" height="34" rx="4"/><text class="tg" x="60" y="113" style="font-size:14px">CPU</text><rect class="pt" x="34" y="148" width="52" height="34" rx="4"/><text class="tg" x="60" y="165" style="font-size:14px">RAM</text><ellipse class="pt" cx="60" cy="206" rx="22" ry="6"/><path class="pt" d="M38,206V238A22,6 0 0 0 82,238V206"/><ellipse class="ln" cx="60" cy="206" rx="22" ry="6"/><g class="dyn"></g>`;this.d=el.querySelector('.dyn')};
+VM.tick=function(T){if(!this.d)return;const lv=(T*.12)%1;this.d.innerHTML=dots(86,113,150,130,2,T*.7,3.5)+dots(86,165,150,180,2,T*.7+.5,3.5)+`<rect x="39" y="${f(238-28*lv)}" width="42" height="${f(28*lv)}" fill="rgba(255,210,63,.45)"/>`};
+
+/* VM sizing calculator */
+function vmUpdate(){const ram=+$('#hram').value,cpu=+$('#hcpu').value;let vr,vt;if(ram>=16){vr=6;vt='6 GB or a bit more'}else if(ram>=8){vr=4;vt='4 GB'}else{vr=2;vt='try about 2 GB'}
+const vc=Math.max(2,Math.floor(cpu/2));
+$('#vmo').innerHTML=`<div><b>${vr} GB</b><span>Base Memory: ${vt}</span><div class="share"><i class="vm" style="width:${f(vr/ram*100)}%"></i><i class="host" style="width:${f(100-vr/ram*100)}%"></i></div><span>VM ${vr} GB, your system keeps ${ram-vr} GB</span></div><div><b>${vc} CPU${vc>1?'s':''}</b><span>Processors: half of yours, never under 2</span><div class="cores">${Array.from({length:cpu},(_,i)=>`<i class="${i<vc?'on':''}"></i>`).join('')}</div></div><div><b>30–40 GB</b><span>virtual disk, not pre-allocated</span></div>`;
+let n='';if(ram<8)n='Below 8 GB, set a value you can change later. Ubuntu, VS Code and Firefox with a few tabs should run without the computer slowing down; if it stays slow, the book suggests a more powerful machine. ';if(cpu<=2)n+='With 2 CPUs, the VM takes all of them: while it runs, keep everything else closed except perhaps a browser tab or this book.';else n+=n?'':'If a setting pushes VirtualBox into its orange zone, run nothing else beside the VM, except perhaps a browser tab or this book.';
+$('#vmn').textContent=n}
+$('#hram').addEventListener('change',vmUpdate);$('#hcpu').addEventListener('change',vmUpdate);vmUpdate();
+
+/* apt: packages from packages.ros.org to both computers */
+const AP={el:$('#aptfig'),vis:false,still:5.2};
+AP.draw=function(){const el=this.el,W=el.clientWidth||700,fs=clamp(12.5*1000/W,13,28),cf=f(Math.min(fs*.72,19));let s=`<path class="ln" d="M40,96V312M230,96V312M34,166H236M34,238H236M34,310H236"/>`;
+for(const y of[166,238,310])for(const x of[70,124,178])s+=box(x,y-14.2,.62);
+s+=`<text class="tg" x="135" y="${f(74)}" font-size="${f(Math.min(fs*.82,23))}">packages.ros.org</text><rect class="pt" x="300" y="20" width="360" height="92" rx="6"/><text class="sc" x="316" y="46" style="font:600 ${cf}px Barlow,sans-serif;fill:var(--mute)">apt sources</text><text class="sc d" x="316" y="72" style="font-size:${cf}px">Ubuntu archive</text><text class="sc p apl" x="316" y="98" style="font-size:${cf}px">packages.ros.org noble main</text><path class="apk" d="M300,94L232,100" fill="none" stroke="var(--acc)" stroke-width="1.5" stroke-dasharray="4 4" vector-effect="non-scaling-stroke"/>`;
+for(const y of[178,290]){s+=`<rect class="pt" x="250" y="${y}" width="410" height="18" rx="9"/>`;for(let x=264;x<656;x+=26)s+=`<circle class="ln" cx="${x}" cy="${y+9}" r="5"/>`}
+s+=`<rect class="pt" x="700" y="44" width="250" height="148" rx="8"/><rect x="712" y="56" width="226" height="124" rx="3" fill="var(--term)" stroke="var(--faint)" vector-effect="non-scaling-stroke"/><path class="pt" d="M680,192H970L982,206H668Z"/><text class="tg" x="825" y="90" style="font-size:${f(Math.min(fs*.72,19))}px">ros-jazzy-desktop</text><rect class="ln" x="728" y="146" width="194" height="14" rx="3"/>`;
+s+=`<text class="tg" x="830" y="222" style="font-size:${f(Math.min(fs*.72,19))}px">ros-jazzy-ros-base</text><rect class="ln" x="760" y="236" width="140" height="12" rx="3"/><line class="ln" x1="690" y1="318" x2="990" y2="318"/>`+amr(830,318,.58,0);
+el.innerHTML=s+'<g class="dyn"></g>';this.d=el.querySelector('.dyn');this.l=el.querySelector('.apl');this.k=el.querySelector('.apk')};
+AP.tick=function(T){if(!this.d)return;const t=T%11;this.l.setAttribute('opacity',f(seg(t,.2,.9)*100)/100);this.k.setAttribute('opacity',t>.9&&t<1.8?1:0);let s='';
+for(let j=0;j<14;j++){const st=1.5+j*.45,x=250+186*(t-st);if(x>=250&&x<=660)s+=box(x,178-11,.42)}
+for(let j=0;j<6;j++){const st=1.5+j*.7,x=250+186*(t-st);if(x>=250&&x<=660)s+=box(x,290-11,.42)}
+s+=`<rect x="730" y="148" width="${f(190*seg(t,3.7,9.8))}" height="10" rx="2" fill="var(--acc)"/><rect x="762" y="238" width="${f(136*seg(t,3.7,7.4))}" height="8" rx="2" fill="var(--acc)"/>`;this.d.innerHTML=s};
+
+/* package name converter */
+function pkgUpdate(){const raw=$('#pkgn').value.trim().toLowerCase().replace(/[_\s]+/g,'-').replace(/[^a-z0-9-]/g,'')||'package-name';$('#pkgo').textContent=`sudo apt install ros-${$('#pkgd').value}-${raw}`}
+$('#pkgn').addEventListener('input',pkgUpdate);$('#pkgd').addEventListener('change',pkgUpdate);pkgUpdate();
+
+/* the source simulator */
+const SR={src:false,rc:0,run:false,t0:0,lines:[],busy:false};
+const BASEP=['/usr/local/bin','/usr/bin','/bin','/snap/bin'];
+function sPrint(arr){for(const l of arr)SR.lines.push(l);SR.lines=SR.lines.slice(-14);const el=$('#srcterm');el.innerHTML=SR.lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+function pList(){return(SR.src?['/opt/ros/jazzy/bin']:[]).concat(BASEP)}
+function pDraw(look=-1,got=-1){$('#pathl').innerHTML=pList().map((p,i)=>`<li class="${i===look?'look':''}${i===got?' got':''}${p.startsWith('/opt')?' ros':''}"><code>${p}</code><span>${i===got?'ros2 found here':i===look?'no ros2 here':''}</span></li>`).join('')}
+async function pSearch(){const P=pList();for(let i=0;i<P.length;i++){if(P[i].startsWith('/opt')){pDraw(-1,i);return true}pDraw(i);await wait(260)}pDraw();return false}
+function sBtns(d){for(const b of document.querySelectorAll('#source .srcb .btn'))b.disabled=d}
+async function sAct(a){if(SR.busy)return;SR.busy=true;sBtns(true);
+if(a==='ros2'){sPrint([['p','$ ros2']]);if(await pSearch())sPrint([['','usage: ros2 [-h] <command> ...'],['d','  (followed by the list of ros2 commands)']]);else sPrint([['e','ros2: command not found']])}
+else if(a==='source'){sPrint([['p','$ source /opt/ros/jazzy/setup.bash']]);SR.src=true;pDraw()}
+else if(a==='turtle'){if(SR.run){sPrint([['p','^C']]);SR.run=false}else{sPrint([['p','$ ros2 run turtlesim turtlesim_node']]);if(await pSearch()){sPrint([['','[INFO] [turtlesim]: Starting turtlesim with node name /turtlesim'],['','[INFO] [turtlesim]: Spawning turtle [turtle1] at x=[5.544445], y=[5.544445]']]);SR.run=true;SR.t0=T}else sPrint([['e','ros2: command not found']])}}
+else if(a==='bashrc'){sPrint([['p',"$ echo 'source /opt/ros/jazzy/setup.bash' >> ~/.bashrc"]]);SR.rc++;sPrint([['d',SR.rc>1?'~/.bashrc now has that line twice: open it and delete the duplicate.':'Saved. This terminal is unchanged; every new terminal will be sourced.']])}
+else if(a==='new'){SR.run=false;SR.lines=[];SR.src=SR.rc>0;sPrint([['d','(new terminal)']].concat(SR.rc>0?[['d','~/.bashrc ran: source /opt/ros/jazzy/setup.bash']]:[]));pDraw()}
+$('#turtbtn').textContent=SR.run?'Stop it (Ctrl+C)':'Run turtlesim';paint(TS);SR.busy=false;sBtns(false)}
+for(const b of document.querySelectorAll('#source .srcb .btn'))b.addEventListener('click',()=>sAct(b.dataset.act));
+SR.lines=[['p','$ sudo apt install ros-jazzy-desktop'],['d','... a few hundred packages set up ...'],['p','$ ros2'],['e','ros2: command not found']];sPrint([]);pDraw();
+const TS={el:$('#turtfig'),vis:false,still:2};
+TS.draw=function(){this.el.innerHTML='<g class="dyn"></g>';this.d=this.el.querySelector('.dyn')};
+TS.tick=function(T){if(!this.d)return;this.d.innerHTML=tsim(10,10,300,200,SR.run?Math.max(0,(started?T:3)-SR.t0):-1)+(SR.run?'':`<text class="lab" x="160" y="196" font-size="14" text-anchor="middle">not running</text>`)};
+
+/* Terminator panes */
+const ROLES=[['colcon build','Summary: 3 packages finished'],['ros2 run cell_perception camera_driver','[INFO] [camera_driver]: publishing images'],['ros2 run cell_navigation navigation','[INFO] [navigation]: waiting for a goal'],['ros2 topic echo /scan','ranges: [2.31, 2.30, 2.29, ...]'],['ros2 node list','/camera_driver  /navigation'],['ros2 run cell_arm motion_planner','[INFO] [motion_planner]: ready'],['ros2 topic list','/scan  /cmd_vel  /image'],['','']];
+let tmId=0,tmSel=1,tmZoom=false,tmRoot=null;
+const leaf=()=>{const r=ROLES[tmId%ROLES.length];tmId++;return{l:1,id:tmId,r}};
+const leaves=(n,o=[])=>{if(n.l)o.push(n);else{leaves(n.a,o);leaves(n.b,o)}return o};
+const parentOf=(n,c)=>n.l?null:(n.a===c||n.b===c)?n:(parentOf(n.a,c)||parentOf(n.b,c));
+function swap(oldN,newN){const p=parentOf(tmRoot,oldN);if(!p)tmRoot=newN;else if(p.a===oldN)p.a=newN;else p.b=newN}
+function rend(n){if(n.l)return`<div class="pane${n.id===tmSel?' sel':''}" data-id="${n.id}" tabindex="0" role="button" aria-pressed="${n.id===tmSel}" aria-label="Terminal ${n.id}"><p class="pd">~/.bashrc: ROS 2 sourced</p>${n.r[0]?`<p><span class="pp">$</span> ${esc(n.r[0])}</p><p class="pd">${esc(n.r[1])}</p>`:''}<p><span class="pp">$</span> <span class="cur"></span></p></div>`;return`<div class="spl ${n.d}">${rend(n.a)}${rend(n.b)}</div>`}
+function tmDraw(){const L=leaves(tmRoot);$('#tmgrid').innerHTML=tmZoom?rend(L.find(x=>x.id===tmSel)):rend(tmRoot);$('#tmn').textContent=`${L.length} terminal${L.length>1?'s':''}${tmZoom?', one zoomed':''}`}
+function tmInit(){tmId=0;const a=leaf(),b=leaf(),c=leaf(),d=leaf();tmRoot={d:'v',a:{d:'h',a,b},b:{d:'h',a:c,b:d}};tmSel=a.id;tmZoom=false;tmDraw();$('#tmmsg').textContent='Click a pane to select it, then split, zoom or close it.'}
+function tmOp(op){const L=leaves(tmRoot),cur=L.find(x=>x.id===tmSel);if(!cur)return;let m='';
+if(op==='x'){tmZoom=!tmZoom;m=tmZoom?'Zoomed: this terminal fills the window. Press again to bring the others back.':'Back to all terminals.'}
+else if(op==='h'||op==='v'){tmZoom=false;if(L.length>=8)m='Eight terminals is plenty here; close one first.';else{const nl=leaf();swap(cur,{d:op,a:cur,b:nl});tmSel=nl.id;m=`Split ${op==='h'?'horizontally: the new terminal opens below':'vertically: the new terminal opens to the right'}, already sourced by ~/.bashrc.`}}
+else if(op==='w'){if(L.length<2)m='That is the last terminal; closing it would close Terminator.';else{const p=parentOf(tmRoot,cur),sib=p.a===cur?p.b:p.a;swap(p,sib);tmSel=leaves(sib)[0].id;tmZoom=false;m='Closed. Its neighbour takes the space.'}}
+tmDraw();$('#tmmsg').textContent=m}
+$('#tmgrid').addEventListener('click',e=>{const p=e.target.closest('.pane');if(!p)return;tmSel=+p.dataset.id;tmDraw()});
+$('#tmgrid').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const p=e.target.closest('.pane');if(!p)return;e.preventDefault();tmSel=+p.dataset.id;tmDraw();const q=$(`#tmgrid .pane[data-id="${tmSel}"]`);if(q)q.focus()});
+for(const b of document.querySelectorAll('#tools [data-op]'))b.addEventListener('click',()=>tmOp(b.dataset.op));
+$('#tmreset').addEventListener('click',tmInit);tmInit();
+
+/* checklist */
+const CK=[['Ubuntu 24.04 installed: dual boot, or a VM for Parts 1 and 2',''],['Everything up to date','sudo apt update && sudo apt upgrade'],['VM only: Guest Additions installed, clipboard set to Bidirectional','sudo apt install build-essential gcc make perl dkms'],['Locale supports UTF-8','locale'],['ROS 2 apt repository added, with the commands from the official guide','@'],['ROS 2 Desktop installed','sudo apt install ros-jazzy-desktop'],['Development tools installed','sudo apt install ros-dev-tools'],['Source line added to ~/.bashrc, exactly once',"echo 'source /opt/ros/jazzy/setup.bash' >> ~/.bashrc"],['Turtlesim opens a window with a turtle; Ctrl+C stops it','ros2 run turtlesim turtlesim_node'],['VS Code, with the ROS extension by Microsoft and CMake by twxs','sudo snap install code --classic'],['Terminator installed and pinned to the dash','sudo apt install terminator']];
+const KEY='ros2-ch2-checklist';let done=[];try{done=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){done=[]}
+$('#ckl').innerHTML=CK.map(([t,c],i)=>`<li id="cki${i}"><input type="checkbox" id="ck${i}"><label for="ck${i}">${esc(t)}</label>${c==='@'?`<div class="cmdrow"><a href="https://docs.ros.org/en/jazzy/Installation/Ubuntu-Install-Debs.html">Official Jazzy install guide: Enable required repositories</a></div>`:c?`<div class="cmdrow"><pre class="cmd" id="ckc${i}">${esc(c)}</pre><button class="btn cpy" type="button" data-copy="#ckc${i}">Copy</button></div>`:''}</li>`).join('');
+function ckUpdate(){let n=0;CK.forEach((_,i)=>{const on=!!done[i];$(`#ck${i}`).checked=on;$(`#cki${i}`).classList.toggle('ok',on);if(on)n++});$('#ckn').textContent=`${n} of ${CK.length} done`;$('#ckbar').style.width=f(n/CK.length*100)+'%'}
+$('#ckl').addEventListener('change',e=>{const m=/^ck(\d+)$/.exec(e.target.id);if(!m)return;done[+m[1]]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(err){}ckUpdate()});ckUpdate();
+
+/* copy buttons */
+document.addEventListener('click',e=>{const b=e.target.closest('.cpy');if(!b)return;const src=$(b.dataset.copy);if(!src)return;const txt=src.textContent,old=b.textContent;const done2=m=>{b.textContent=m;setTimeout(()=>{b.textContent=old},1400)};try{navigator.clipboard.writeText(txt).then(()=>done2('Copied'),()=>done2('Select it'))}catch(err){done2('Select it')}});
+
+/* controls and the animation clock */
+const pbs=[...document.querySelectorAll('.pausebtn')];
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p)for(const g of figs)paint(g)}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,BF,DB,VM,AP,TS])add(g);
+setPlay(playing);
+function frame(now){const dt=clamp((now-last)/1000,0,.05);last=now;if(playing){T+=dt;for(const g of figs)if(g.vis){try{g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

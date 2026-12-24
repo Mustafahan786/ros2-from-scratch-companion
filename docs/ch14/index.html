@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROS 2 chapter 14 explainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e3d91;--deep:#0b3480;--term:#071f4d;--ink:#f1f5ff;--mute:#bccbee;--line:#e6eeff;--faint:rgba(230,238,255,.3);--grid:rgba(230,238,255,.07);--acc:#ffd23f;--bad:#ff6b6b;--cf:#7fe0ff;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}h2{font-size:clamp(30px,3.6vw,42px);margin-bottom:14px}h3{font-size:23px;font-weight:600;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:68ch}a{color:var(--acc)}code{font-family:var(--mono);font-size:.86em;overflow-wrap:anywhere}figure{margin:0}ol,ul{padding-left:1.3em}li{margin:3px 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px);border-top:1px solid var(--faint)}.wrap{max-width:1240px;margin:0 auto}.two{display:grid;gap:clamp(20px,3vw,44px);align-items:start}@media(min-width:980px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.stick{position:sticky;top:76px}}
+.sheet{position:relative;border:1px solid var(--faint);border-radius:4px;background:linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--deep)}.sheet>svg{display:block;width:100%;height:auto}
+.btn{font:600 15px/1 Barlow,sans-serif;color:var(--ink);background:transparent;border:1.5px solid var(--line);border-radius:999px;min-height:44px;padding:0 18px;cursor:pointer}.btn:hover{background:rgba(230,238,255,.1)}.btn:disabled{opacity:.5;cursor:default}.btn[aria-pressed=true]{background:var(--acc);color:#0b2a63;border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.btn code{font-size:.9em}
+select,input[type=text],input[type=number]{font:15px var(--mono);color:var(--ink);background:var(--deep);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:0 10px}select{font-family:Barlow,sans-serif;font-size:16px}input[type=number]{width:6.4em}input:disabled{opacity:.55}input[type=checkbox]{accent-color:var(--acc);width:20px;height:20px;margin:0;flex:none}
+.cap{color:var(--mute);font-size:15px;margin:10px 0 0}.ph{font-weight:600;margin:0 0 6px}.tl{font:600 14px Barlow,sans-serif;color:var(--mute);margin:0 0 4px}.row{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:end}.row>label:not(.chk){display:grid;gap:4px;font-weight:600;font-size:15px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
+.term{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:10px 12px;color:var(--ink);white-space:pre-wrap;overflow-wrap:break-word;margin:0;overflow-y:auto}.term .p{color:var(--acc)}.term .e{color:#ffb0b0}.term .w{color:#ffd9a0}.term .d{color:var(--mute)}.term .ok{color:var(--acc);font-weight:500}
+.code{font:13px/1.6 var(--mono);background:var(--term);border:1px solid var(--faint);border-radius:6px;padding:8px 0;margin:0;overflow-x:auto;color:var(--ink)}.code .l{display:block;white-space:pre;padding:0 14px 0 46px;position:relative;min-height:1.6em;transition:background .2s}.code .l::before{content:attr(data-n);position:absolute;left:0;width:32px;text-align:right;color:rgba(188,203,238,.45)}
+.code .hl{background:rgba(255,210,63,.24);box-shadow:inset 3px 0 0 var(--acc)}.code .bd{background:rgba(255,107,107,.2);box-shadow:inset 3px 0 0 var(--bad)}.code .c{color:var(--mute);font-style:italic}.code .s{color:#ffe08a}.code .k{color:#a9c8ff}.code.nn .l{padding-left:14px}.code.nn .l::before{content:none}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.chips .btn{padding:0 14px}
+.stat{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.stat span{font:500 13px var(--mono);border:1px solid var(--faint);border-radius:999px;padding:4px 10px;color:var(--mute)}.stat .ok{border-color:var(--acc);color:var(--acc)}.stat .no{border-color:var(--bad);color:#ffb0b0}
+.card{border:1px solid var(--faint);border-radius:8px;padding:12px;background:rgba(7,31,77,.35)}
+svg .pt{fill:var(--deep);stroke:var(--line);stroke-width:1.6;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pt.hot{stroke:var(--acc)}svg .ln,svg .pipe{fill:none;stroke:var(--line);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}svg .pipe{stroke:var(--mute)}svg .ahd{fill:var(--mute)}svg .pk{fill:var(--acc)}svg .fb{fill:var(--line)}svg .cy{fill:var(--cf)}
+svg .tb{fill:var(--term);stroke:var(--line);stroke-width:1.6;vector-effect:non-scaling-stroke}svg .lab{fill:var(--mute);font-family:Barlow,sans-serif;font-weight:500;paint-order:stroke;stroke:var(--deep);stroke-width:3px;stroke-linejoin:round}svg .tg{font-family:var(--mono);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}.paused *{animation-play-state:paused!important}
+</style>
+</head>
+<body>
+<div style="background:#071f4d;border-bottom:1px solid rgba(230,238,255,.18);padding:7px 16px;font:500 13px Barlow,sans-serif"><a href="../" style="color:#ffd23f;text-decoration:none">&larr; ROS 2 from Scratch, visual companion</a><span style="color:#bccbee"> &nbsp;·&nbsp; Chapter 14 of 14</span></div>
+
+<header class="band top">
+<style>
+.top{border-top:0;padding-bottom:clamp(20px,3vw,36px)}
+.hd{display:grid;gap:18px 40px;align-items:end}
+@media(min-width:900px){.hd{grid-template-columns:minmax(0,1fr) minmax(0,460px)}}
+.top h1{font-size:clamp(36px,5.2vw,58px);max-width:22ch}
+.lede{font-size:clamp(17px,1.5vw,19px);margin:14px 0 0}
+.herofig{margin-top:20px}
+#hcap{min-height:4.8em}
+.rules{display:grid;gap:8px 32px;margin:14px 0 0;padding-left:1.2em;max-width:none}
+@media(min-width:900px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.top h2{font-size:clamp(24px,2.6vw,30px);margin:34px 0 0}
+svg.v3{touch-action:pan-y;cursor:grab}
+.term .c{color:var(--cf)}
+.panel{border:1px solid var(--faint);border-radius:10px;background:var(--deep);padding:10px 12px}
+.panel h4{margin:0 0 6px;font:700 17px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em}
+.panel p{margin:0 0 6px;font-size:15px}
+.panel .k{color:var(--mute);font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin:8px 0 2px}
+.fig{display:grid;gap:10px}
+.fig .row{margin:0}
+.codebox{max-height:380px;overflow:auto}
+.tbtn .btn{padding:0 12px;min-height:40px;font-size:14px}
+.readout{font:500 13px/1.6 var(--mono);color:var(--mute);margin:0}
+.readout b{color:var(--ink);font-weight:500}
+.readout .ok{color:var(--acc)}
+.readout .e{color:#ffb0b0}
+.duo{display:grid;gap:10px}
+@media(min-width:560px){.duo{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.duo .tl{margin:0 0 4px}
+.keys{display:grid;grid-template-columns:repeat(3,48px);gap:6px}
+.keys .btn{min-height:44px;padding:0;font:600 16px var(--mono)}
+.keys .btn[aria-pressed=true]{background:var(--cf);border-color:var(--cf);color:#0b2a63}
+canvas.map{display:block;width:100%;height:auto;touch-action:manipulation}
+.maplg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:8px 2px 2px;font:500 12px/1.5 'IBM Plex Mono',monospace;color:var(--ink)}.maplg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-2px;border:1px solid rgba(230,238,255,.6)}.maplg .nt{color:var(--acc)}.maplg .sp{color:var(--mute);margin-left:auto}
+.tree{font:500 13px/1.6 var(--mono);white-space:pre;overflow-x:auto;margin:0;padding:10px 12px;background:var(--term);border:1px solid var(--faint);border-radius:10px;color:var(--ink)}
+.tree .n{color:var(--acc);font-weight:600}
+.tree .d{color:#a9c8ff}
+.tree .m{color:var(--mute)}
+</style>
+<div class="wrap">
+<div class="hd">
+<div>
+<h1>What next? A roadmap, tried on a library robot</h1>
+<p class="lede">Chapter 14 of <i>ROS 2 from Scratch</i> by Edouard Renard closes the book with advice. You've finished the discovery phase; now explore, then specialize. The chapter lists the stacks most robots use, the ROS 2 concepts and other skills to learn next, and how to pick them for a project or a job. This page tries that roadmap on one of the book's own examples, a mobile robot that finds books in a library. You can map the library, navigate it, plan an arm's motion and step a lifecycle node through its states yourself.</p>
+</div>
+<div>
+<p class="ph">From the robot you built to the skills you pick</p>
+<div class="chips" id="hsteps"></div>
+<div class="row"><button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button></div>
+</div>
+</div>
+<figure class="herofig">
+<div class="sheet"><svg id="hero" viewBox="0 0 1200 640" role="img" aria-label="Notes and commands on the left. On the right, a roadmap of three phases, discovery, exploration and specialization, above a view of the library robot. Step by step: the robot from Part 3 in Gazebo; a real motor driven through a driver, a node and ros2_control; the library mapped with SLAM; a trip to a shelf with Nav2, around a book cart; a camera finding the book; and the skills this project asks for."></svg></div>
+<figcaption class="cap" id="hcap" aria-live="polite"></figcaption>
+<p class="cap" style="margin-top:4px">The robot is the book's mobile robot from Chapters 11 to 13, with a lidar and a camera added. The library, its map and the robot's moves are an illustration; commands follow ROS 2 Jazzy, Gazebo Harmonic, slam_toolbox, Nav2 and ros2_control. Long lines are shortened with … to fit.</p>
+</figure>
+<h2>Chapter 14 in six points</h2>
+<ul class="rules">
+<li><b>Three phases.</b> Discovery, the basics everyone needs, is what the book covered. Exploration comes now. Specialization comes later.</li>
+<li><b>Hardware first.</b> Write a driver for a motor or a sensor, then wrap it in a node. ros2_control comes later: it needs C++, lifecycle nodes and components.</li>
+<li><b>Two big stacks.</b> Nav2 maps with SLAM and navigates around obstacles; MoveIt 2 plans arm motions. Together they run more than half of ROS 2 robots, by the author's estimate.</li>
+<li><b>Basics hold everything up:</b> the Linux command line, Python with classes, and C++, which a lot of ROS 2 code is written in.</li>
+<li><b>Then go deeper.</b> Actions, lifecycle nodes, executors and components in ROS 2; electronics, CAD, prototyping, Git, Docker, DDS and vision beyond it.</li>
+<li><b>Learn for a goal.</b> A project or a job decides what to learn and in what order. Learn by building.</li>
+</ul>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections of the page">
+<style>
+.toc{background:var(--bg);border-top:1px solid var(--faint);padding:0 max(5vw,16px);z-index:5}
+.toc .scroll{display:flex;gap:2px;align-items:center;max-width:1240px;margin:0 auto;padding:4px 0;overflow-x:auto;scrollbar-width:none}
+.toc a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:12px 10px;border-radius:999px;white-space:nowrap}
+.toc a:hover{background:rgba(230,238,255,.1)}
+.toc .btn{flex:none;margin-left:auto}
+@media(min-width:900px){.toc{position:sticky;top:0;border-bottom:1px solid var(--faint)}}
+</style>
+<div class="scroll">
+<a href="#roadmap">Roadmap</a><a href="#hardware">Hardware and ros2_control</a><a href="#nav2">Nav2</a><a href="#moveit">MoveIt 2</a><a href="#concepts">More ROS 2</a><a href="#goal">For a goal</a><a href="#recap">Recap</a>
+<button class="btn pausebtn" type="button" aria-pressed="false">Pause motion</button>
+</div>
+</nav>
+
+<section class="band" id="roadmap">
+<style>
+#rcap{min-height:3.2em}
+</style>
+<div class="wrap two">
+<div>
+<h2>Discovery is done. Now explore</h2>
+<p>Learning a technology usually goes in three phases, the book says. First, discovery: the basics everyone should know, a broad picture, and how to use the tool. Then exploration: applications, projects and topics around the technology, which connect many dots and make you better technically. Last, specialization: nobody can be an expert in everything, so for a deep project, a job or a career, you focus on one field. By then you'll know what you like, and what's in demand.</p>
+<p>The book covered discovery. Part 1 cleared up misconceptions, installed ROS 2 and showed the main concepts through experiments. Part 2 taught the most important ones: nodes, topics, services and actions, then parameters and launch files. Part 3 built a simulated robot with TF, URDF and Gazebo; TFs are the backbone of almost every ROS 2 application.</p>
+<p>This chapter is about exploration. Its roadmap is a list of skills, in no particular order and not complete, and it's the author's own version, which other ROS experts might not share. Don't follow it in order. Projects teach best, and the last section shows how a project or a job picks the skills for you.</p>
+<p class="cap">The roadmap has no links: search its keywords, perhaps followed by "tutorial". You'll find official documentation, independent tutorials, YouTube videos, GitHub projects and questions in forums. For advanced ROS 2 topics, expect much less documentation.</p>
+<h3>The map of skills</h3>
+<p>Pick a skill on the map: what the book says about it, what it would do for a library robot, and what to learn before it. The arrows come from the chapter's own advice, such as executors before components, and components and lifecycle nodes before ros2_control.</p>
+</div>
+<figure class="fig">
+<div class="sheet"><svg id="rmap" viewBox="0 0 640 430" role="img" aria-label="The chapter's skills in four groups: stacks and frameworks, back to the basics, advanced ROS 2, and beyond ROS. Arrows show what to learn first; dashed lines show stacks that work together. Pick a skill to read about it."></svg></div>
+<div class="panel" id="rinfo" aria-live="polite"></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="hardware">
+<style>
+#hcap2{min-height:4.8em}
+#ht{height:auto;max-height:240px}
+#hstage .btn{padding:0 12px;min-height:40px;font-size:14px}
+#hspeed{display:grid;grid-template-columns:auto minmax(0,1fr) 6.5em;gap:8px;align-items:center;font:500 13px var(--mono)}
+#hspeed input{width:100%;accent-color:var(--acc)}
+#hspeed output{text-align:right;color:var(--acc)}
+</style>
+<div class="wrap two">
+<div>
+<h2>Hardware first, then ros2_control</h2>
+<p>In the end, robotics software moves motors and reads sensors, with algorithms in between to make the system do something useful. Unless you only ever simulate, you'll work with hardware. So learn how to write a hardware driver, which has nothing to do with ROS at first, and how to connect it to ROS 2.</p>
+<p>Start with something simple: a motor, a camera, any sensor. Once you can control it from Python or C++, put the driver inside a node, and add topics, services and parameters: they're the bridge between the driver and ROS 2. Also look at hardware that already has a ROS 2 driver, and read its interface and code, often on GitHub. Understanding how to talk to hardware is a big step.</p>
+<p>Then comes ros2_control, a framework that makes robust interfaces between your ROS 2 application and your hardware drivers. Most robots powered by ROS 2 use it, and once you understand it, you can set up the hardware of a new robot very fast.</p>
+<p class="cap">The book's warning: ros2_control is not easy, and its documentation isn't beginner friendly. It needs C++ and advanced concepts such as lifecycle nodes and components. Don't start it right after this book, especially if the book began your ROS 2 journey. Get comfortable with basic hardware interfaces first, and you'll reach ros2_control through your projects.</p>
+<h3>How the pieces fit</h3>
+<p>Here's where that leads, on the library robot's wheels. Your hardware component is a C++ plugin around the driver. For each joint, it offers command interfaces, such as a wheel's velocity, and state interfaces, such as its position and velocity, all declared in a <code>&lt;ros2_control&gt;</code> tag in the URDF. The controller manager runs controllers on top. <code>diff_drive_controller</code> turns velocity commands into wheel commands and publishes odometry; <code>joint_state_broadcaster</code> publishes <code>/joint_states</code> for <code>robot_state_publisher</code>.</p>
+<p>In Gazebo, <code>gz_ros2_control</code> takes the hardware plugin's place, so the same controllers run in simulation and on the real robot. That's an alternative to the DiffDrive and JointStatePublisher systems from Chapter 13. Step through the four stages in the demo.</p>
+<p class="cap">On Jazzy, <code>diff_drive_controller</code> listens on <code>/diff_drive_controller/cmd_vel</code> and only accepts <code>geometry_msgs/msg/TwistStamped</code>. <code>teleop_twist_keyboard</code> can send that: add <code>--ros-args -p stamped:=true -r /cmd_vel:=/diff_drive_controller/cmd_vel</code>.</p>
+</div>
+<figure class="fig">
+<div class="chips" id="hstage" style="margin:0"></div>
+<div class="sheet"><svg id="hdiag" viewBox="0 0 640 300" role="img" aria-label="From the wheel to ROS 2: the motor and its encoder, the motor board, then a script, a node or ros2_control's controller manager with its hardware component and controllers, and the topics on the ROS 2 side. Commands flow toward the motor and encoder readings flow back."></svg></div>
+<div id="hspeed"><span>command</span><input type="range" id="hsr" min="-6" max="6" step="0.5" value="4"><output id="hso">4.0 rad/s</output></div>
+<p class="cap" id="hcap2" aria-live="polite" style="margin:0"></p>
+<div><p class="tl" id="hfile">wheel_driver.py</p><div class="code codebox" id="hcode"></div></div>
+<div><p class="tl">Terminal</p><div class="term" id="ht" aria-live="polite"></div></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="nav2">
+<style>
+#ncap{min-height:4.8em}
+#nt{height:auto;max-height:220px}
+#nmode .btn,#nctl .btn{padding:0 12px;min-height:40px;font-size:14px}
+.nkeys{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.nkeys .btn{min-width:44px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Nav2: map the library, then navigate</h2>
+<p>Most robots running ROS 2 are mobile robots, and what you usually do with a mobile robot is make it navigate on its own. Between writing nodes and a URDF, and a robot that plans paths, there's a big gap. Building it yourself would take a lot of time, and it would be reinventing the wheel, which ROS exists to avoid.</p>
+<p>The Navigation 2 stack, or Nav2, fills that gap. You map the environment with SLAM, Simultaneous Localization And Mapping, then use the map to drive from one place to another while avoiding obstacles. It has its own challenges, but once you understand it, you can set up a new autonomous mobile robot in no time, and work with the hundreds of projects that use it. The book strongly recommends learning a bit of Nav2, even if you don't plan to work with mobile robots: the basics take a few hours.</p>
+<h3>On the library robot</h3>
+<p>Take the robot from Chapter 13, add a lidar to the URDF, and bridge its <code>/scan</code> topic. Then:</p>
+<pre class="code" style="white-space:pre-wrap"><span class="l" data-n="$">ros2 launch slam_toolbox online_async_launch.py</span><span class="l" data-n="$">ros2 run teleop_twist_keyboard teleop_twist_keyboard</span><span class="l" data-n="$" style="white-space:pre-wrap;overflow-wrap:anywhere">ros2 run nav2_map_server map_saver_cli -f ~/library_map</span><span class="l" data-n="$" style="white-space:pre-wrap;overflow-wrap:anywhere">ros2 launch nav2_bringup bringup_launch.py use_sim_time:=True map:=$HOME/library_map.yaml</span></pre>
+<p><code>slam_toolbox</code> builds the map while you drive through every aisle. It publishes the map and the <code>map</code> → <code>odom</code> TF, above the <code>odom</code> → <code>base_footprint</code> TF from Chapter 13. <code>map_saver_cli</code> writes the map as an image and a YAML file. Then Nav2 starts. <code>amcl</code> localizes the robot on the saved map, once you give it a first estimate with RViz's 2D Pose Estimate. Send a goal with 2D Goal Pose. The planner server finds a path on a costmap, where obstacles are inflated by the robot's size. The controller server follows it, sending velocity commands on <code>/cmd_vel</code>, the topic the bridge already passes to Gazebo.</p>
+<p>Nav2 is also a good example of the concepts further down. Its servers are lifecycle nodes, which a lifecycle manager configures and activates in order, and <code>bringup_launch.py</code> loads them as components into one container by default.</p>
+<p class="cap">In simulation, bridge Gazebo's clock too (<code>/clock</code>, <code>gz.msgs.Clock</code> to <code>rosgraph_msgs/msg/Clock</code>), and run the nodes with <code>use_sim_time</code>. <code>slam_toolbox</code>'s launch file sets it by default; <code>nav2_bringup</code> needs <code>use_sim_time:=True</code>. <code>slam_toolbox</code> expects <code>base_footprint</code>, like this robot, while Nav2's default parameters use <code>base_link</code>: check <code>robot_base_frame</code> in its parameter file.</p>
+</div>
+<figure class="fig">
+<div class="chips" id="nmode" style="margin:0"></div>
+<div class="sheet"><canvas class="map" id="nmap" width="640" height="448" aria-label="A top-down map of the library: walls, three rows of shelves and a reading table. In SLAM mode, the map fills in as the robot's lidar sees the library. In Navigate mode, tap the map to send a goal; the robot follows a planned path and goes around a book cart if you drop one." role="img"></canvas></div>
+<div class="maplg" id="nlg" aria-hidden="true"></div>
+<div class="row" id="nctl"></div>
+<p class="readout" id="nread" aria-live="polite"></p>
+<p class="cap" id="ncap" aria-live="polite" style="margin:0"></p>
+<div><p class="tl">Terminal</p><div class="term" id="nt" aria-live="polite"></div></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="moveit">
+<style>
+#mcap{min-height:4.8em}
+#mctl .btn,#mgoal .btn{padding:0 12px;min-height:40px;font-size:14px}
+</style>
+<div class="wrap two">
+<div>
+<h2>MoveIt 2: plan an arm's motion</h2>
+<p>The two robots you'll meet most in ROS 2 projects and jobs are mobile robots and robotic arms. Drones come next, but they're more niche and less supported. Boats, spider robots and submarines are rarer still.</p>
+<p>With an arm of 5, 6 or 7 axes, you have to compute positions and trajectories. How do you reach a point with a given orientation, or pick up an object and place it somewhere else? That gets hard quickly: inverse kinematics, motion planning, and all the joints moving so that they arrive at the same time, without colliding with anything, with continuous positions, velocities and accelerations.</p>
+<p>MoveIt 2 does the motion planning for you, for one arm or a system of several, and it has features for grasping. You configure it for your robot, starting from the URDF, then send commands from your nodes through its Python or C++ API. The book recommends at least a basic introduction, even if you never use arms: you can set up a basic project in a few hours.</p>
+<h3>What planning means</h3>
+<p>In the demo, a 2-joint arm moves parts from a conveyor to a bin, under a camera that hangs over the cell. With two joints, every pose of the arm is one point on a flat picture: the joint space, where the camera becomes a forbidden zone. Planning means finding a way between two points of that picture without entering a shaded zone. MoveIt does the same in 6 or 7 dimensions.</p>
+<ul>
+<li><b>Setup.</b> The MoveIt Setup Assistant (<code>ros2 launch moveit_setup_assistant setup_assistant.launch.py</code>) reads the URDF and generates a configuration package: planning groups, link pairs that never need collision checks, the kinematics solver, joint limits and controllers.</li>
+<li><b>Plan.</b> <code>move_group</code> takes a goal, solves the inverse kinematics, and asks a planner for a collision-free path. By default it uses OMPL, with planners such as RRTConnect.</li>
+<li><b>Time.</b> A time-parameterization step adds velocities and accelerations within the joint limits, so that all the joints start and stop together.</li>
+<li><b>Execute.</b> The trajectory goes to the arm's controllers, often through ros2_control. From code, use MoveGroupInterface in C++ or MoveItPy in Python.</li>
+</ul>
+<p class="cap">Nav2 and MoveIt 2 together cover more than half of all ROS 2 robots, the author estimates, and both integrate with ros2_control.</p>
+</div>
+<figure class="fig">
+<div class="duo"><div><p class="tl">The arm, from the side (tap to set a target)</p><div class="sheet"><svg id="mws" viewBox="0 0 340 300" role="img" aria-label="A 2-joint arm between a conveyor on the left and a bin on the right, with a camera hanging above. Tap a point to set a target for the gripper."></svg></div></div><div><p class="tl">Joint space: shoulder × elbow</p><div class="sheet"><canvas class="map" id="mcs" width="340" height="300" aria-label="The arm's joint space: shoulder angle across, elbow angle up. Shaded areas are poses that hit the camera, the conveyor, the bin or the floor. The planner's two trees grow from the start and the goal until they meet." role="img"></canvas></div></div></div>
+<div class="row" id="mctl"><div class="seg" id="mgoal" style="margin:0"></div><button class="btn" type="button" id="mplan">Plan</button><button class="btn" type="button" id="mexec" disabled>Execute</button></div>
+<p class="cap" id="mcap" aria-live="polite" style="margin:0"></p>
+<div><p class="tl">Joint angles over time, after time parameterization</p><div class="sheet"><svg id="mtime" viewBox="0 0 640 170" role="img" aria-label="The planned trajectory: shoulder and elbow angles over time, starting and stopping together, with smooth velocities."></svg></div></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="concepts">
+<style>
+#lcap{min-height:4.8em}
+#lt{height:auto;max-height:220px}
+#ltab .btn,#lctl .btn,#lexs .btn{padding:0 12px;min-height:40px;font-size:14px}
+</style>
+<div class="wrap two">
+<div>
+<h2>More ROS 2, and beyond it</h2>
+<h3>Back to the basics</h3>
+<p>Before advanced topics, make sure the basics hold. In his courses and workshops, the author often sees people struggle to type the right command with auto-completion. That basic skill makes you about five times faster on Linux; without it, your whole ROS 2 learning slows down. Spend some time on these:</p>
+<ul>
+<li><b>Linux</b>, especially the command line and your environment: what <code>.bashrc</code> does, how to get to a package's install folder, remote access with SSH. You don't need to be an expert, but a few hours help.</li>
+<li><b>Python</b>, if Python itself, not ROS 2, got in your way: review classes and OOP.</li>
+<li><b>C++</b>. If you only did the Python examples, redo them in C++. A lot of ROS 2 code exists only in C++, especially for hardware control and algorithms that need a lot of computing power. Great robotics developers need it.</li>
+</ul>
+<h3>Advanced ROS 2 concepts</h3>
+<ul>
+<li><b>Actions</b>, from Chapter 7, if you skipped them then. Together with topics and services, they give you every way nodes can communicate.</li>
+<li><b>Lifecycle nodes</b>, also called managed nodes, contain a state machine that separates the steps of initialization and activation. That's especially useful with hardware: you can check that a device is connected and set up before a critical part of the application uses it. You'll also need them for ros2_control.</li>
+<li><b>Executors</b> give you more control over how callbacks run, in one node or several, as in Chapter 7's cancel example.</li>
+<li><b>Components</b> let one executable run several nodes, which uses fewer resources and speeds up communication. Learn executors first; components then help you understand ros2_control.</li>
+</ul>
+<p>Almost every ROS developer needs these at some point. Try the last three in the demo.</p>
+<h3>Beyond ROS</h3>
+<p>Being a ROS developer takes more than ROS. The book's list, in no particular order:</p>
+<ul>
+<li><b>Electronics and hardware:</b> platforms, communication protocols, soldering, designing a PCB. It's a whole career for hardware engineers, and worth knowing a little about.</li>
+<li><b>Mechanics, CAD and 3D design:</b> enough to design a part.</li>
+<li><b>Fast prototyping:</b> 3D printing, Arduino and Raspberry Pi boards (ROS 2 runs on a Raspberry Pi), to test an idea quickly.</li>
+<li><b>Git and CI/CD:</b> to work with others and release code more easily.</li>
+<li><b>Docker:</b> more and more robotics developers use it to set up the right Ubuntu and ROS 2 versions for each project.</li>
+<li><b>DDS and networking:</b> ROS 2 communication runs on the Data Distribution Service.</li>
+<li><b>Image processing and machine learning:</b> cameras, laser scanners and depth sensors, with libraries such as OpenCV.</li>
+</ul>
+<p>That's a lot, and it can be discouraging. Don't worry: nobody is an expert in all of it, the author included. A goal helps you choose.</p>
+</div>
+<figure class="fig">
+<div class="seg" id="ltab" style="margin:0"></div>
+<div id="lp-life">
+<div class="sheet"><svg id="lsm" viewBox="0 0 640 300" role="img" aria-label="The lifecycle state machine: unconfigured, inactive, active and finalized, with the transitions between them. The current state is highlighted, and a motor board shows what the node does in each state."></svg></div>
+<div class="row tbtn" id="lctl" style="margin-top:10px"></div>
+</div>
+<div id="lp-exec" hidden>
+<div class="seg" id="lexs" style="margin:0 0 10px"></div>
+<div class="sheet"><svg id="lex" viewBox="0 0 640 230" role="img" aria-label="Six seconds of one node's callbacks: a timer every half second and a two-second service call. With one thread, or two threads but one callback group, the timer waits; with two groups on two threads, both run on time."></svg></div>
+</div>
+<div id="lp-comp" hidden>
+<div class="seg" id="lcos" style="margin:0 0 10px"></div>
+<div class="sheet"><svg id="lco" viewBox="0 0 640 230" role="img" aria-label="Two nodes, a talker and a listener, either in two separate processes talking through the middleware, or loaded as components into one container process."></svg></div>
+</div>
+<p class="cap" id="lcap" aria-live="polite" style="margin:0"></p>
+<div class="code codebox" id="lcode"></div>
+<div><p class="tl">Terminal</p><div class="term" id="lt" aria-live="polite"></div></div>
+</figure>
+</div>
+</section>
+
+<section class="band" id="goal">
+<style>
+#gcap{min-height:3.2em}
+#gpick .btn,#gjob .btn{padding:0 12px;min-height:40px;font-size:14px}
+</style>
+<div class="wrap two">
+<div>
+<h2>Learn for a goal</h2>
+<p>What to learn next depends on what you want to do. A student finishing a university project with a mobile robot and a new hire at a start-up building simulation products won't need the same things. Think about what you want to do with ROS 2 first, then pick the skills. And don't stress: you don't need a final answer. Exploring means going one way and perhaps switching, and everything you learn along the way counts.</p>
+<h3>For a project</h3>
+<p>The best way overall is to find a project and learn as you go. Each challenge forces you to learn something, and gives you a practical understanding of it. Project ideas are everywhere online. Without hardware or a budget, start with a simulation; with some hardware, build a robot, or part of one, that does a real task. The book's four examples:</p>
+<ul>
+<li><b>A library robot that finds books</b>, a typical university project. Nav2 maps the library and moves the robot in it. A camera, which you choose, test and integrate, gives you practice with hardware interfaces. Image processing recognizes the books. Start with an existing mobile base, then design your own.</li>
+<li><b>Warehouse robots.</b> Navigation again, but several robots in the same space, organized: controlling robot swarms, a topic the roadmap doesn't list.</li>
+<li><b>A drone on maintenance patrol.</b> Precise hardware control and remote communication come first, then the drone's behavior. Nav2 and MoveIt 2 don't apply, and when the book was written, ROS 2 had no plug-and-play stack for drones: expect extra research.</li>
+<li><b>Sorting objects on a production line.</b> Manipulation this time. Choose an arm, or another device, and a gripper if they aren't given, and control the arm with MoveIt 2. Then sort: perhaps with a camera, placed and calibrated, so the robot knows what to pick and where.</li>
+</ul>
+<p>The author's own path: he discovered ROS when he co-founded a robotics start-up building an educational 6-axis arm. He learned the basics, made a simplified URDF and moved it with MoveIt in RViz, without Gazebo, since a physical robot was being built. The big challenge was finding reliable low-cost motors for the six axes, writing a driver for each, and controlling them from a Raspberry Pi, which meant communication protocols and ros_control. Then came APIs on top of ROS and an Angular interface. Gazebo and navigation came much later: they weren't what mattered at the time.</p>
+<h3>For a job</h3>
+<p>Read job offers for the kind of work you want, and note what they ask for. For junior positions and internships, nobody expects expertise: a strong motivation to learn matters more, and a portfolio of personal projects is a bonus. The book's three examples, with the requirements shortened, are on the right.</p>
+<p>Many "ROS jobs" use ROS as one tool among many. For a job you want, focus on its skills: find a project that needs them, and find resources as you build it.</p>
+<p class="cap">ROS 1 in a job offer usually means legacy projects, and you can learn it on the go. Since the book came out, ROS 1 has ended: Noetic, its last release, reached end-of-life on May 31, 2025.</p>
+</div>
+<figure class="fig">
+<div><p class="tl">A project</p><div class="chips" id="gpick" style="margin:0"></div></div>
+<div><p class="tl">A job offer</p><div class="chips" id="gjob" style="margin:0"></div></div>
+<div class="sheet"><svg id="gmap" viewBox="0 0 640 430" role="img" aria-label="The map of skills, with the ones this project or job needs highlighted, and the needs the roadmap doesn't list shown apart."></svg></div>
+<div class="panel" id="gpath" aria-live="polite"></div>
+<p class="cap" id="gcap" aria-live="polite" style="margin:0"></p>
+</figure>
+</div>
+</section>
+
+<section class="band" id="recap">
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--faint)}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td b{display:block;font:700 20px/1.1 "Barlow Condensed",sans-serif}
+td small{display:block;margin-top:2px;color:var(--mute);font-size:13px}
+td code{display:block;margin:2px 0;font-size:13px}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--faint)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;color:var(--mute);font-size:12px}}
+.rtwo{display:grid;gap:24px;align-items:start}
+@media(min-width:980px){.rtwo{grid-template-columns:minmax(0,7fr) minmax(0,4fr)}}
+.res{display:grid;gap:10px}
+.res a{font-weight:600}
+</style>
+<div class="wrap">
+<h2>Recap: the roadmap after the book</h2>
+<div class="rtwo">
+<table class="stack">
+<thead><tr><th>Step</th><th>What it is</th><th>Where to start</th></tr></thead>
+<tbody>
+<tr><td data-l="Step"><b>Three phases</b></td><td data-l="What it is">Discovery, which the book covered; exploration, now; specialization, later.</td><td data-l="Where to start">Projects, more than lists<small>search the keywords, maybe with "tutorial"</small></td></tr>
+<tr><td data-l="Step"><b>Hardware interface</b></td><td data-l="What it is">A driver for a motor or sensor, then a node around it with topics, services and parameters.</td><td data-l="Where to start">A simple device<small>and existing ROS 2 drivers on GitHub</small></td></tr>
+<tr><td data-l="Step"><b>ros2_control</b></td><td data-l="What it is">Hardware components and controllers. Needs C++, lifecycle nodes and components.</td><td data-l="Where to start"><code>ros2 control list_controllers</code><small>later, through projects</small></td></tr>
+<tr><td data-l="Step"><b>Nav2</b></td><td data-l="What it is">SLAM to map, then navigation around obstacles.</td><td data-l="Where to start"><code>slam_toolbox</code><code>map_saver_cli</code><code>nav2_bringup</code></td></tr>
+<tr><td data-l="Step"><b>MoveIt 2</b></td><td data-l="What it is">Motion planning for one or more arms, and grasping.</td><td data-l="Where to start"><code>moveit_setup_assistant</code><small>then MoveGroupInterface or MoveItPy</small></td></tr>
+<tr><td data-l="Step"><b>Basics</b></td><td data-l="What it is">Linux command line, Python with classes, C++.</td><td data-l="Where to start">auto-completion, <code style="display:inline">.bashrc</code>, SSH</td></tr>
+<tr><td data-l="Step"><b>Advanced ROS 2</b></td><td data-l="What it is">Actions, lifecycle nodes, executors, components.</td><td data-l="Where to start"><code>ros2 lifecycle</code><code>ros2 component</code></td></tr>
+<tr><td data-l="Step"><b>Beyond ROS</b></td><td data-l="What it is">Electronics, CAD, prototyping, Git and CI/CD, Docker, DDS, vision and ML.</td><td data-l="Where to start">whatever your project needs</td></tr>
+<tr><td data-l="Step"><b>A goal</b></td><td data-l="What it is">A project or a job decides what you learn, and when.</td><td data-l="Where to start">a project that matches the skills</td></tr>
+</tbody>
+</table>
+<div class="res">
+<div class="panel"><h4>The author's resources, from the book</h4><p><a href="https://roboticsbackend.com/" target="_blank" rel="noopener">Robotics Backend website</a>: written tutorials on ROS 2 and other robotics topics.</p><p><a href="https://www.youtube.com/c/RoboticsBackend" target="_blank" rel="noopener">Robotics Backend YouTube channel</a>: video tutorials and free crash courses.</p><p><a href="https://roboticsbackend.com/courses/" target="_blank" rel="noopener">Online courses</a>: complete ROS 2 courses, for a fee.</p></div>
+<div class="panel"><h4>Since the book came out</h4><p>ROS 1 ended: Noetic reached end-of-life on May 31, 2025.</p><p>The book's Jazzy Jalisco is supported until May 2029. The newest long-term release, Lyrical Luth, came out on May 22, 2026, for Ubuntu 26.04, with support until May 2031.</p></div>
+<p class="cap">The book ends here: you've finished discovery. Until you know what to specialize in, start several projects, try other technologies, stay curious, and have fun building.</p>
+</div>
+</div>
+</div>
+</section>
+
+<footer class="band">
+<div class="wrap">
+<p><b>That's the whole book.</b> The pages for Chapters 1 to 13 cover the skills this roadmap builds on.</p>
+<p class="cap">The text paraphrases Chapter 14 of <i>ROS 2 from Scratch</i> (Packt, 2024). Commands and names in the library-robot illustration follow the Jazzy sources of <code>slam_toolbox</code>, <code>nav2_bringup</code>, <code>nav2_map_server</code>, <code>ros2_controllers</code>, <code>gz_ros2_control</code> and MoveIt 2. Release dates come from ROS's release pages. The library, its map, the arm, the planner and the simple physics are an original illustration, not the real algorithms.</p>
+</div>
+</footer>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let playing=!RM,started=!RM,T=0,last=performance.now();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const f=n=>Math.round(n*10)/10;
+const D=180/Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,RM?0:ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const figs=[];
+const seen=new IntersectionObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)g.vis=e.isIntersecting}},{rootMargin:'150px'});
+const sizer=new ResizeObserver(es=>{for(const e of es){const g=figs.find(x=>x.el===e.target);if(g)paint(g)}});
+function paint(g){try{g.draw();g.tick(started?T:g.still)}catch(err){console.error(err)}}
+function add(g){if(!g.el)return;figs.push(g);seen.observe(g.el);sizer.observe(g.el)}
+function dynFig(el,still){return{el,vis:false,still,draw(){this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)}}}
+function nrFig(el,still,W,N){const g=dynFig(el,still);g.draw=function(){this.nr=(this.el.clientWidth||440)<460;const[VW,VH]=this.nr?N:W;this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};return g}
+
+/* helpers */
+function ahd(x1,y1,x2,y2,s){const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),n=Math.sin(a);return`M${f(x2)},${f(y2)}L${f(x2-s*c+s*.5*n)},${f(y2-s*n-s*.5*c)}L${f(x2-s*c-s*.5*n)},${f(y2-s*n+s*.5*c)}Z`}
+function clip(a,b,p){const dx=b.x-a.x,dy=b.y-a.y,ax=Math.abs(dx)||1e-6,ay=Math.abs(dy)||1e-6,ta=Math.min((a.hw+p)/ax,(a.hh+p)/ay),tb=Math.min((b.hw+p)/ax,(b.hh+p)/ay);return[a.x+dx*ta,a.y+dy*ta,b.x-dx*tb,b.y-dy*tb]}
+const line=(q,extra='')=>`<line class="pipe" x1="${f(q[0])}" y1="${f(q[1])}" x2="${f(q[2])}" y2="${f(q[3])}"${extra}/>`;
+const arrow=(q,s=8)=>line(q)+`<path class="ahd" d="${ahd(...q,s)}"/>`;
+const arrow2=(q,s=8)=>arrow(q,s)+`<path class="ahd" d="${ahd(q[2],q[3],q[0],q[1],s)}"/>`;
+const at=(q,u)=>[lerp(q[0],q[2],u),lerp(q[1],q[3],u)];
+const ellN=(x,y,hw,hh,label,fs,extra='')=>`<ellipse class="pt" cx="${f(x)}" cy="${f(y)}" rx="${f(hw)}" ry="${f(hh)}"${extra}/><text class="tg" x="${f(x)}" y="${f(y)}" style="font-size:${f(fs)}px">${esc(label)}</text>`;
+const pill=(x,y,hw,hh,name,iface,fs)=>`<rect class="tb" x="${f(x-hw)}" y="${f(y-hh)}" width="${f(hw*2)}" height="${f(hh*2)}" rx="6"/><text class="tg" x="${f(x)}" y="${f(iface?y-fs*.5:y)}" style="font-size:${f(fs)}px;fill:var(--acc)">${esc(name)}</text>`+(iface?`<text class="lab" x="${f(x)}" y="${f(y+fs*.78)}" font-size="${f(fs*.82)}" text-anchor="middle" dominant-baseline="central">${esc(iface)}</text>`:'');
+const COL={acc:'var(--acc)',cf:'var(--cf)',bad:'var(--bad)'};
+function env(x,y,txt,col,fs){const w=txt.length*fs*.6+fs*1.3,h=fs*1.7;return`<g transform="translate(${f(x)} ${f(y)})"><rect x="${f(-w/2)}" y="${f(-h/2)}" width="${f(w)}" height="${f(h)}" rx="4" fill="var(--term)" stroke="${COL[col]}" stroke-width="1.8" vector-effect="non-scaling-stroke"/><text class="tg" x="0" y="0" style="font-size:${f(fs)}px;fill:${COL[col]}">${esc(txt)}</text></g>`}
+function termSet(el,lines){el.innerHTML=lines.map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n');el.scrollTop=el.scrollHeight}
+function Term(el,max=120){const L=[];return{set(a){L.length=0;L.push(...a);termSet(el,L)},push(...a){L.push(...a);while(L.length>max)L.shift();termSet(el,L)}}}
+let lastUs=0;
+function stamp(){let us=Date.now()*1000+Math.floor(Math.random()*1000);if(us<=lastUs)us=lastUs+20+Math.floor(Math.random()*80);lastUs=us;return Math.floor(us/1e6)+'.'+String(us%1e6).padStart(6,'0')+String(Math.floor(Math.random()*1000)).padStart(3,'0')}
+const info=(node,text)=>['',`[INFO] [${stamp()}] [${node}]: ${text}`];
+const warn=(node,text)=>['w',`[WARN] [${stamp()}] [${node}]: ${text}`];
+const HLRE={py:/(#.*$)|("[^"]*"|'[^']*')|\b(import|from|class|def|if|elif|else|for|in|while|not|and|pass|return|None|True|False|self|super)\b/g,cpp:/(\/\/.*$)|("[^"]*")|(#include)|\b(class|public|private|int|double|char|auto|void|return|this|using|namespace|const|true|false|if|else|for|while)\b/g,cm:/(#.*$)|("[^"]*")|\b(cmake_minimum_required|project|find_package|install|DIRECTORY|DESTINATION|REQUIRED|ament_package|if|endif|add_compile_options)\b/g,srv:/(#.*$)|(^---$)|\b(bool|int64|uint8|string|float64)\b/g,mix:/(^#.*$)|(^\$.*$)|(<\/?[a-z_]+>)/g,yaml:/(#.*$)|("[^"]*"|'[^']*')|(^\s*[\w\/]+:)/g,xml:/(<!--.*?-->)|("[^"]*")|(<\?[\w-]+|\?>|<\/?[\w:-]+|\/?>)/g};
+function hlLine(s,lang){const re=HLRE[lang];re.lastIndex=0;let out='',i=0,m;while((m=re.exec(s))){if(!m[0].length){re.lastIndex++;continue}out+=esc(s.slice(i,m.index));out+=`<span class="${m[1]?'c':m[2]?'s':'k'}">${esc(m[0])}</span>`;i=m.index+m[0].length}return out+esc(s.slice(i))}
+const codeHTML=(lines,lang)=>lines.map((s,i)=>`<span class="l" data-n="${i+1}">${hlLine(s,lang)}</span>`).join('');
+function mark(el,ns,cls='hl'){for(const l of el.querySelectorAll('.l')){l.classList.toggle(cls,ns.includes(+l.dataset.n));if(cls==='hl')l.classList.remove('bd')}}
+function seg2(el,attr,fn){for(const b of $$(`[${attr}]`,el))b.addEventListener('click',()=>{for(const x of $$(`[${attr}]`,el))x.setAttribute('aria-pressed',String(x===b));fn(b.getAttribute(attr))})}
+/* ---------- chapter 14 ---------- */
+const txt=(x,y,s,fz,extra='',cls='lab')=>`<text class="${cls}" x="${f(x)}" y="${f(y)}" font-size="${f(fz)}"${extra}>${esc(s)}</text>`;
+const mono=(x,y,s,fz,fill='var(--ink)',anchor='start',extra='')=>`<text x="${f(x)}" y="${f(y)}" style="font:500 ${f(fz)}px var(--mono);fill:${fill};white-space:pre" xml:space="preserve" text-anchor="${anchor}"${extra}>${esc(s)}</text>`;
+const XRE=/(<!--.*?-->)|("[^"]*")|(<\?[\w-]+|\?>|<\/?[\w:-]+|\/?>)/g;
+function monoX(x,y,s,fz){let o='',i=0,m;XRE.lastIndex=0;while((m=XRE.exec(s))){if(m.index>i)o+=esc(s.slice(i,m.index));o+=`<tspan style="fill:${m[1]?'#bccbee':m[2]?'#ffe08a':'#a9c8ff'}">${esc(m[0])}</tspan>`;i=m.index+m[0].length}o+=esc(s.slice(i));return`<text x="${f(x)}" y="${f(y)}" style="font:500 ${f(fz)}px var(--mono);fill:var(--ink);white-space:pre" xml:space="preserve">${o}</text>`}
+const AXC=['#ff6b6b','#4ade80','#5aa2ff'];
+const easeIO=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2,ramp=(t,a,b)=>easeIO(clamp((t-a)/(b-a),0,1));
+const wrapA=a=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI};
+const nf=v=>{const r=Math.round(v*1e4)/1e4;return Object.is(r,-0)||r===0?'0':String(r)},vs3=a=>a.map(nf).join(' ');
+
+/* ===== a tiny 3D toolbox: vectors, rotations, transforms, projection ===== */
+const v3={a:(p,q)=>[p[0]+q[0],p[1]+q[1],p[2]+q[2]],s:(p,q)=>[p[0]-q[0],p[1]-q[1],p[2]-q[2]],k:(p,k)=>[p[0]*k,p[1]*k,p[2]*k],d:(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],x:(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],n:p=>{const l=Math.hypot(p[0],p[1],p[2])||1;return[p[0]/l,p[1]/l,p[2]/l]}};
+const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j])),mv=(A,v)=>A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2]),mt=A=>[0,1,2].map(i=>[A[0][i],A[1][i],A[2][i]]),I3=[[1,0,0],[0,1,0],[0,0,1]];
+function rpyM(r,p,y){const cr=Math.cos(r),sr=Math.sin(r),cp=Math.cos(p),sp=Math.sin(p),cy=Math.cos(y),sy=Math.sin(y);return[[cy*cp,cy*sp*sr-sy*cr,cy*sp*cr+sy*sr],[sy*cp,sy*sp*sr+cy*cr,sy*sp*cr-cy*sr],[-sp,cp*sr,cp*cr]]}
+function axM(u,a){const[x,y,z]=u,c=Math.cos(a),s=Math.sin(a),t=1-c;return[[t*x*x+c,t*x*y-s*z,t*x*z+s*y],[t*x*y+s*z,t*y*y+c,t*y*z-s*x],[t*x*z-s*y,t*y*z+s*x,t*z*z+c]]}
+const TF3=(R,p)=>({R,p}),tc=(A,B)=>({R:mm(A.R,B.R),p:v3.a(mv(A.R,B.p),A.p)}),ti=A=>{const Rt=mt(A.R);return{R:Rt,p:v3.k(mv(Rt,A.p),-1)}},tp=(A,p)=>v3.a(mv(A.R,p),A.p),ID=TF3(I3,[0,0,0]);
+function cam3(az,el,s,cx,cy){const c=[Math.cos(el)*Math.cos(az),Math.cos(el)*Math.sin(az),Math.sin(el)],r=[-Math.sin(az),Math.cos(az),0],u=v3.x(c,r);return{c,r,u,s,cx,cy,P:p=>[cx+s*v3.d(p,r),cy-s*v3.d(p,u)],D:p=>v3.d(p,c)}}
+/* solids: box, cylinder (axis = local z, as in URDF), sphere */
+function solid(g,T,tag){const M=tc(T,TF3(g.rpy?rpyM(...g.rpy):I3,g.o||[0,0,0]));
+if(g.t==='sph')return{sph:1,c:M.p,r:g.r,tag};const W=p=>tp(M,p),N=n=>mv(M.R,n),f2=[];
+if(g.t==='box'){const[a,b,c]=g.s.map(v=>v/2),q=(x,y,z)=>W([x*a,y*b,z*c]);for(const[n,vs]of[[[1,0,0],[[1,-1,-1],[1,1,-1],[1,1,1],[1,-1,1]]],[[-1,0,0],[[-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]]],[[0,1,0],[[-1,1,-1],[-1,1,1],[1,1,1],[1,1,-1]]],[[0,-1,0],[[-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1]]],[[0,0,1],[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]],[[0,0,-1],[[-1,-1,-1],[-1,1,-1],[1,1,-1],[1,-1,-1]]]])f2.push({n:N(n),v:vs.map(p=>q(...p))})}
+else{const n=20,r=g.r,h=g.l/2,ring=z=>Array.from({length:n},(_,i)=>W([r*Math.cos(i/n*2*Math.PI),r*Math.sin(i/n*2*Math.PI),z]));const top=ring(h),bot=ring(-h);f2.push({n:N([0,0,1]),v:top},{n:N([0,0,-1]),v:[...bot].reverse()});for(let i=0;i<n;i++){const j=(i+1)%n,a=(i+.5)/n*2*Math.PI;f2.push({n:N([Math.cos(a),Math.sin(a),0]),v:[bot[i],bot[j],top[j],top[i]],side:1})}}
+return{f:f2,tag}}
+const LIT=v3.n([.35,-.5,.85]),RVRED=[.8,.1,.09],MATS={green:[0,.6,0,1],gray:[.7,.7,.7,1],red:[1,0,0,1],gzgreen:[0,.75,0,1],gzgray:[.875,.875,.875,1],gzbox:[.62,.66,.74,1]};
+const shade=(c,b)=>c.map(v=>Math.round(Math.min(255,255*v*(.32+.68*b)+14*b)));
+function clipZ(vs,zg,up){const o=[];for(let i=0;i<vs.length;i++){const a=vs[i],b=vs[(i+1)%vs.length],da=up?a[2]-zg:zg-a[2],db=up?b[2]-zg:zg-b[2];if(da>=0)o.push(a);if((da>=0)!==(db>=0)){const u=da/(da-db);o.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u])}}return o.length>=3?o:null}
+/* painter's order by object: convex solids separated by a face plane are ordered exactly; solids that touch or cross are drawn face by face */
+function cen3(pr){if(pr.sph)return pr.c;let c=[0,0,0],k=0;for(const fc of pr.f)for(const p of fc.v){c=v3.a(c,p);k++}return v3.k(c,1/k)}
+function outside(B,n,d,eps=2e-3){if(B.sph)return v3.d(n,B.c)-d>=B.r-eps;for(const fc of B.f)for(const p of fc.v)if(v3.d(n,p)-d<-eps)return false;return true}
+function sepAB(A,B,C){if(!A.sph)for(const fc of A.f){if(outside(B,fc.n,v3.d(fc.n,fc.v[0])))return v3.d(fc.n,C.c)>0?1:-1}if(!B.sph)for(const fc of B.f){if(outside(A,fc.n,v3.d(fc.n,fc.v[0])))return v3.d(fc.n,C.c)>0?-1:1}
+if(A.sph&&B.sph){const dv=v3.s(B.c,A.c),L=Math.hypot(...dv);if(L>=A.r+B.r){const n=v3.k(dv,1/L);return v3.d(n,C.c)>0?1:-1}}return 0}
+function drawSolids(C,objs,sty,zg,up){const n=objs.length;if(!n)return'';const dep=objs.map(o=>C.D(cen3(o.pr))),par=[...Array(n).keys()],fd=i=>par[i]===i?i:(par[i]=fd(par[i])),rel=Array.from({length:n},()=>new Int8Array(n));
+for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const r=sepAB(objs[i].pr,objs[j].pr,C);rel[i][j]=r;rel[j][i]=-r;if(!r)par[fd(i)]=fd(j)}
+const cl={};for(let i=0;i<n;i++)(cl[fd(i)]=cl[fd(i)]||[]).push(i);const ks=Object.keys(cl),cd={},ind={},out={};for(const k of ks){cd[k]=Math.min(...cl[k].map(i=>dep[i]));ind[k]=0;out[k]=new Set()}
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){if(rel[i][j]!==1)continue;const a=String(fd(i)),b=String(fd(j));if(a===b||out[a].has(b))continue;out[a].add(b);ind[b]++}
+const order=[],done=new Set();while(order.length<ks.length){let c=ks.filter(k=>!done.has(k)&&ind[k]<=0);if(!c.length)c=ks.filter(k=>!done.has(k));c.sort((a,b)=>cd[a]-cd[b]);done.add(c[0]);order.push(c[0]);for(const b of out[c[0]])ind[b]--}
+let s='';for(const k of order){const its=[];let mk='';for(const i of cl[k]){const pr=objs[i].pr,st=sty(pr.tag);
+if(pr.sph){if(zg==null||(pr.c[2]>=zg)===up)its.push({d:C.D(pr.c),pr,st})}else for(const fc of pr.f){if(v3.d(fc.n,C.c)<=1e-4)continue;let v=fc.v;if(zg!=null){v=clipZ(v,zg,up);if(!v)continue}let d=0;for(const p of v)d+=C.D(p);its.push({d:d/v.length,v,fc,pr,st})}
+for(const[p,q,op]of objs[i].marks||[]){if(zg!=null&&((p[2]+q[2])/2>=zg)!==up)continue;const a=C.P(p),b=C.P(q);mk+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#3a4356" stroke-width="2.6" stroke-linecap="round" opacity="${f(op)}" pointer-events="none"/>`}}
+if(cl[k].length>1)its.sort((a,b)=>a.d-b.d);s+=paint3(C,its)+mk}return s}
+function paint3(C,it){let s='';for(const x of it){const st=x.st,op=st.op??1,rgb=st.rgb||[.15,.35,.8],dp=st.pick?` data-p="${st.pick}"`:'';
+if(x.pr.sph){const[cx,cy]=C.P(x.pr.c),r=x.pr.r*C.s,c1=st.flat?[238,240,244]:st.hot?[255,226,120]:shade(rgb,1),c2=st.flat?[238,240,244]:st.hot?[150,122,40]:shade(rgb,.36);s+=`<g${dp} opacity="${op}"><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="rgb(${c2})" stroke="${st.hot?'var(--acc)':'rgba(255,255,255,.45)'}" stroke-width="1" vector-effect="non-scaling-stroke"/><circle cx="${f(cx-r*.24)}" cy="${f(cy-r*.28)}" r="${f(r*.6)}" fill="rgb(${c1})" opacity=".55"/></g>`;continue}
+const b=.28+.72*Math.max(0,v3.d(x.fc.n,LIT)),col=st.flat?[238,240,244]:st.hot?[Math.round(96+130*b),Math.round(82+112*b),Math.round(26+40*b)]:shade(rgb,b);
+s+=`<polygon${dp} points="${x.v.map(p=>C.P(p).map(f).join(',')).join(' ')}" fill="rgb(${col.join(',')})" fill-opacity="${op}" stroke="${st.hot?'var(--acc)':x.fc.side?`rgba(${col.join(',')},1)`:'rgba(255,255,255,.42)'}" stroke-opacity="${Math.min(1,op+.1)}" stroke-width="1" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`}return s}
+function ground(C,g){const{x0,x1,y0,y1,z}=g,st=g.st||.25,ox=g.ox||0;const q=[[x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z]].map(p=>C.P(p).map(f).join(','));let s=g.fill?`<polygon points="${q.join(' ')}" fill="${g.fc||'rgba(8,40,104,.74)'}"/>`:'',l='';
+const k0=Math.ceil((x0-ox)/st-1e-9);for(let x=ox+k0*st;x<=x1+1e-9;x+=st){const a=C.P([x,y0,z]),b=C.P([x,y1,z]);l+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`}
+for(let y=y0;y<=y1+1e-9;y+=st){const a=C.P([x0,y,z]),b=C.P([x1,y,z]);l+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}"/>`}
+return s+`<g stroke="${g.lc||'rgba(230,238,255,.17)'}" stroke-width="1" vector-effect="non-scaling-stroke">${l}</g>`}
+function axes3(C,T,len,op=1,w=2.4){const o=C.P(T.p);let h='',s='';[0,1,2].forEach(i=>{const e=C.P(tp(T,[i===0?len:0,i===1?len:0,i===2?len:0]));h+=`<line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(e[0])}" y2="${f(e[1])}" stroke="#071f4d" stroke-width="${w+2.6}" stroke-linecap="round"/>`;s+=`<line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(e[0])}" y2="${f(e[1])}" stroke="${AXC[i]}" stroke-width="${w}" stroke-linecap="round"/>`});return`<g opacity="${op}">${h}${s}</g>`}
+function tfArrow(C,pc,pp,col='var(--acc)',op=1,w=1.8){const a=C.P(pc),b=C.P(pp),dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<6)return'';const ux=dx/L,uy=dy/L,hx=b[0]-ux*9,hy=b[1]-uy*9;return`<g opacity="${op}"><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(hx)}" y2="${f(hy)}" stroke="${col}" stroke-width="${w}" stroke-dasharray="5 3"/><path d="M${f(b[0])},${f(b[1])}L${f(hx-uy*4.5)},${f(hy+ux*4.5)}L${f(hx+uy*4.5)},${f(hy-ux*4.5)}Z" fill="${col}"/></g>`}
+function labX(x,y,t,fz,anchor,x0,x1,style){const w=t.length*fz*.52;if(anchor==='end'&&x-w<x0)x=x0+w;if(anchor!=='end'&&x+w>x1)x=x1-w;return txt(x,y,t,fz,` text-anchor="${anchor==='end'?'end':'start'}" style="${style}"`)}
+const seg3=(C,p,q,col,w=1.6,dash='4 4',op=.95)=>{const a=C.P(p),b=C.P(q);return Math.hypot(b[0]-a[0],b[1]-a[1])<1.5?'':`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${col}" stroke-width="${w}" stroke-dasharray="${dash}" opacity="${op}"/>`};
+
+/* ===== a URDF model: links with visuals, joints; forward kinematics; the XML text ===== */
+function jLoc(j,v){let A=TF3(j.rpy?rpyM(...j.rpy):I3,j.xyz||[0,0,0]);const ax=v3.n(j.ax||[1,0,0]);if(j.ty==='prismatic')A=tc(A,TF3(I3,v3.k(ax,v)));else if(j.ty==='revolute'||j.ty==='continuous')A=tc(A,TF3(axM(ax,v),[0,0,0]));return A}
+function fkM(M,q={},root=ID){const T={},ch=new Set(M.joints.map(j=>j.c)),kids={};for(const j of M.joints)(kids[j.p]=kids[j.p]||[]).push(j);
+const walk=l=>{for(const j of kids[l]||[]){if(T[j.c])continue;T[j.c]=tc(T[l],jLoc(j,q[j.n]||0));walk(j.c)}};for(const l of M.links)if(!ch.has(l.n)){T[l.n]=root;walk(l.n)}return T}
+function uxml(M,ind=4){const I=' '.repeat(ind),I2=I+I,I3s=I2+I,I4=I3s+I,o=['<?xml version="1.0"?>','<robot name="my_robot">',''],R={};
+for(const[k,c]of Object.entries(M.mats||{}))o.push(`${I}<material name="${k}">`,`${I2}<color rgba="${c.map(nf).join(' ')}" />`,`${I}</material>`,'');
+for(const l of M.links){const a=o.length+1;if(!l.v)o.push(`${I}<link name="${l.n}" />`);else{const v=l.v,g=v.t==='box'?`<box size="${vs3(v.s)}" />`:v.t==='cyl'?`<cylinder radius="${nf(v.r)}" length="${nf(v.l)}" />`:`<sphere radius="${nf(v.r)}" />`;
+o.push(`${I}<link name="${l.n}">`,`${I2}<visual>`,`${I3s}<geometry>`,`${I4}${g}`,`${I3s}</geometry>`,`${I3s}<origin xyz="${vs3(v.xyz)}" rpy="${v.rpyS??vs3(v.rpy)}" />`,...(v.mat?[`${I3s}<material name="${v.mat}" />`]:[]),`${I2}</visual>`,`${I}</link>`)}R[l.n]=[a,o.length];o.push('')}
+for(const j of M.joints){const a=o.length+1;o.push(`${I}<joint name="${j.n}" type="${j.ty}">`,`${I2}<parent link="${j.p}" />`,`${I2}<child link="${j.cName||j.c}" />`,`${I2}<origin xyz="${vs3(j.xyz)}" rpy="${j.rpyS??vs3(j.rpy||[0,0,0])}" />`,...(j.ax?[`${I2}<axis xyz="${vs3(j.ax)}" />`]:[]),...(j.lim?[`${I2}<limit lower="${nf(j.lim[0])}" upper="${nf(j.lim[1])}" velocity="100" effort="100"/>`]:[]),`${I}</joint>`);R[j.n]=[a,o.length];o.push('')}
+o.push('</robot>');return{L:o,R}}
+/* lines of cur that are new or changed compared with prev (an LCS diff), 1-based */
+function diffNew(prev,cur){if(!prev)return[];const n=prev.length,m=cur.length,dp=Array.from({length:n+1},()=>new Uint16Array(m+1));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=prev[i]===cur[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+const out=[];let i=0,j=0;while(i<n&&j<m){if(prev[i]===cur[j]){i++;j++}else if(dp[i+1][j]>=dp[i][j+1])i++;else{out.push(j+1);j++}}while(j<m){out.push(j+1);j++}return out.filter(k=>cur[k-1].trim())}
+function showCode(el,lines,lang,hl=[],bd=[],scroll=true){el.innerHTML=codeHTML(lines,lang);mark(el,hl);if(bd.length)mark(el,bd,'bd');const first=Math.min(...hl,...bd);if(scroll&&isFinite(first)){const ln=el.querySelector(`.l[data-n="${first}"]`);if(ln&&el.scrollHeight>el.clientHeight+4)el.scrollTop=Math.max(0,el.scrollTop+ln.getBoundingClientRect().top-el.getBoundingClientRect().top-el.clientHeight*.25)}}
+const rangeN=r=>r?Array.from({length:r[1]-r[0]+1},(_,i)=>r[0]+i):[];
+/* the book's mobile robot, from the five properties of mobile_base.xacro */
+const P0={base_length:.6,base_width:.4,base_height:.2,wheel_radius:.1,wheel_length:.05};
+function mkRobot(P=P0,o={}){const H0=o.hard?P0:P,R1=o.x?Math.PI/2:1.57;
+const wheel=s=>{const bad=o.wrong&&s==='right';return{n:`${s}_wheel_link`,v:{t:'cyl',r:P.wheel_radius,l:P.wheel_length,xyz:[0,0,0],rpy:[bad?0:R1,0,0],rpyS:bad?'0 0 0':o.x?null:'1.57 0 0',mat:'gray',mk:1}}};
+return{mats:{green:MATS.green,gray:MATS.gray},links:[{n:'base_footprint'},{n:'base_link',v:{t:'box',s:[P.base_length,P.base_width,P.base_height],xyz:[0,0,H0.base_height/2],rpy:[0,0,0],mat:'green'}},wheel('right'),wheel('left'),{n:'caster_wheel_link',v:{t:'sph',r:H0.wheel_radius/2,xyz:[0,0,0],rpy:[0,0,0],mat:'gray'}}],
+joints:[{n:'base_joint',ty:'fixed',p:'base_footprint',c:'base_link',xyz:[0,0,H0.wheel_radius]},{n:'base_right_wheel_joint',ty:'continuous',p:'base_link',c:'right_wheel_link',xyz:[-H0.base_length/4,-(H0.base_width+H0.wheel_length)/2,0],rpy:o.wrong?[1.57,0,0]:[0,0,0],rpyS:o.wrong?'1.57 0 0':null,ax:[0,1,0]},{n:'base_left_wheel_joint',ty:'continuous',p:'base_link',c:'left_wheel_link',xyz:[-H0.base_length/4,(H0.base_width+H0.wheel_length)/2,0],ax:[0,1,0]},{n:'base_caster_wheel_joint',ty:'fixed',p:'base_link',c:'caster_wheel_link',xyz:[H0.base_length/3,0,-H0.wheel_radius/2]}]}}
+/* draw a model: ground, solids (split at the ground so what's under it looks under it), wheel marks, TFs, frames, names */
+function scene(C,M,o={}){const T=fkM(M,o.q||{},o.root||ID),rgb={};if(o.post)o.post(T);for(const l of M.links)rgb[l.n]=l.v&&l.v.mat&&M.mats&&M.mats[l.v.mat]?M.mats[l.v.mat].slice(0,3):RVRED;
+const opOf=tag=>(o.ghost&&o.ghost.has(tag)?.16:1)*(o.fade&&o.fade[tag]!=null?o.fade[tag]:1)*(o.op??1);
+const rc=T.base_link?T.base_link.p:[0,0,0],objs=[];for(const l of M.links){if(!l.v||!T[l.n]||(o.hide&&o.hide.has(l.n))||opOf(l.n)<=.001)continue;const ob={pr:solid({t:l.v.t,s:l.v.s,r:l.v.r,l:l.v.l,o:l.v.xyz,rpy:l.v.rpy},T[l.n],l.n),marks:[]};
+if(l.v.t==='cyl'&&l.v.mk&&o.marks!==false){const Mv=tc(T[l.n],TF3(rpyM(...l.v.rpy),l.v.xyz));for(const sg of[1,-1]){const n=mv(Mv.R,[0,0,sg]),c=tp(Mv,[0,0,sg*l.v.l/2]);if(v3.d(n,v3.s(c,rc))<=0||v3.d(n,C.c)<.08)continue;ob.marks.push([c,tp(Mv,[l.v.r*.8,0,sg*l.v.l/2]),opOf(l.n)])}}objs.push(ob)}
+const sty=tag=>({op:opOf(tag),rgb:rgb[tag],hot:o.hot&&o.hot.has(tag),flat:o.flat&&o.flat.has(tag),pick:o.pick?tag:null});let s='';const g=o.grid;
+const og=o.onGround?o.onGround(T):'';if(g&&g.fill)s+=drawSolids(C,objs,sty,g.z,false)+ground(C,g)+og+drawSolids(C,objs,sty,g.z,true);else{if(g)s+=ground(C,g);s+=og+drawSolids(C,objs,sty,null,true)}
+const on=n=>o.frames===true||(o.frames instanceof Set&&o.frames.has(n));s+='<g style="pointer-events:none">';
+if(o.arrows)for(const j of M.joints)if(T[j.c]&&T[j.p]&&on(j.c)&&on(j.p))s+=tfArrow(C,T[j.c].p,T[j.p].p,'rgba(255,210,63,.9)',1,1.5);
+if(o.frames)for(const l of M.links)if(T[l.n]&&on(l.n))s+=axes3(C,T[l.n],o.axLen?o.axLen(l.n):.12,1,o.axW||2.2);
+if(o.names)for(const l of M.links)if(T[l.n]&&on(l.n)){const p=C.P(T[l.n].p),dy=o.nameDy?o.nameDy(l.n):0;s+=txt(p[0]+7,p[1]-7+dy,l.n,o.nfz||11,o.hot&&o.hot.has(l.n)?' style="fill:var(--acc)"':'')}
+s+='</g>';return{s,T}}
+/* drag to turn around a 3D view; a tap without a drag picks a part */
+function orbit(g,onTap){let drag=null,moved=0;g.el.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];moved=0;g.el.setPointerCapture(e.pointerId);g.el.style.cursor='grabbing'});
+g.el.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);g.az-=dx*.01;g.elv=clamp(g.elv+dy*.01,.05,1.45);drag=[e.clientX,e.clientY];paint(g)});
+const up=e=>{const tap=drag&&moved<6;drag=null;g.el.style.cursor='';if(tap&&onTap){const hit=document.elementFromPoint(e.clientX,e.clientY),p=hit&&hit.closest('[data-p]');onTap(p?p.getAttribute('data-p'):null)}};g.el.addEventListener('pointerup',up);g.el.addEventListener('pointercancel',()=>{drag=null;g.el.style.cursor=''})}
+function v3fig(el,W,N){const g={el,vis:false,still:0};g.draw=function(){const w=this.el.clientWidth||460;this.nr=w<460;const[VW,VH]=this.nr?N:W;this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};return g}
+/* a code card inside an SVG: rows of {s,k}, k = hl | e | m | ok | c */
+function cardRows(rows,x,y0,lh,fz,w){let s='';rows.forEach((r,i)=>{if(!r)return;const y=y0+i*lh;if(r.k==='hl')s+=`<rect x="${f(x-8)}" y="${f(y-lh*.78)}" width="${f(w)}" height="${f(lh)}" fill="rgba(255,210,63,.2)"/><rect x="${f(x-8)}" y="${f(y-lh*.78)}" width="3" height="${f(lh)}" fill="var(--acc)"/>`;
+s+=r.k==='e'?mono(x,y,r.s,fz,'#ffb0b0'):r.k==='m'?mono(x,y,r.s,fz,'var(--mute)'):r.k==='ok'?mono(x,y,r.s,fz,'var(--acc)'):r.k==='c'?mono(x,y,r.s,fz,'var(--cf)'):monoX(x,y,r.s,fz)});return s}
+/* the mobile robot's TF tree, view_frames style */
+const TREE=[['base_footprint',null,0,.5],['base_link','base_footprint',1,.5],['right_wheel_link','base_link',2,1/6],['left_wheel_link','base_link',2,.5],['caster_wheel_link','base_link',2,5/6]],TRATE={base_link:'10000.0',right_wheel_link:'10.2',left_wheel_link:'10.2',caster_wheel_link:'10000.0'};
+function treeSVG(x0,y0,x1,y1,fz,o={}){const W=x1-x0,Hh=y1-y0,ry=fz*1.05,P={};for(const[n,,lv,u]of TREE)P[n]=[x0+W*u,y0+ry+4+lv*((Hh-2*ry-8)/2)];let s='';
+for(const[n,p]of TREE){if(!p||(o.only&&!o.only.has(n)))continue;const[ax,ay]=P[p],[bx,by]=P[n],k=o.k?Math.min(o.k(n),o.k(p)):1;if(k<=0)continue;s+=`<path d="M${f(ax)},${f(ay+ry)}C${f(ax)},${f((ay+by)/2)} ${f(bx)},${f((ay+by)/2)} ${f(bx)},${f(by-ry)}" fill="none" stroke="var(--line)" stroke-width="1.2" opacity="${f(k)}" vector-effect="non-scaling-stroke"/>`;if(k>=1)s+=txt(bx+(bx<ax-4?-6:6),ay+ry+(by-ay-2*ry)*.42,TRATE[n],fz*.86,` text-anchor="${bx<ax-4?'end':'start'}" style="fill:${TRATE[n]==='10.2'?'var(--acc)':'var(--mute)'}"`)}
+for(const[n]of TREE){if(o.only&&!o.only.has(n))continue;const[x,y]=P[n],k=o.k?o.k(n):1;if(k<=0)continue;const w=n.length*fz*.6+16,sel=o.sel===n;s+=`<g${o.pick?` data-fr="${n}" tabindex="0" role="button" aria-label="${n}" style="cursor:pointer"`:''} opacity="${f(k)}"><ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(w/2)}" ry="${f(ry)}" fill="${sel?'rgba(255,210,63,.28)':'var(--term)'}" stroke="${sel?'var(--acc)':'var(--line)'}" stroke-width="${sel?2:1.3}" vector-effect="non-scaling-stroke"/>`+mono(x,y+fz*.36,n,fz,'var(--ink)','middle')+'</g>'}return s}
+
+
+
+/* ===== chapter 13: helpers shared by the figures ===== */
+/* a tag beside an edge, e.g. a message in flight */
+function tagAt(x,y,t2,fz,col='var(--cf)',anchor='middle'){const w=t2.length*fz*.6+12,hh=fz*1.6,x0=anchor==='middle'?x-w/2:anchor==='end'?x-w:x;return`<g><rect x="${f(x0)}" y="${f(y-hh*.72)}" width="${f(w)}" height="${f(hh)}" rx="4" fill="var(--term)" stroke="${col}" vector-effect="non-scaling-stroke"/>`+mono(x0+6,y,t2,fz,col)+'</g>'}
+function rowsSVG(rows,x,y0,lh,fz,w){let s='';rows.forEach((r,i)=>{if(!r)return;const y=y0+i*lh;if(r.h)s+=`<rect x="${f(x-8)}" y="${f(y-lh*.78)}" width="${f(w)}" height="${f(lh)}" fill="rgba(255,210,63,.17)"/><rect x="${f(x-8)}" y="${f(y-lh*.78)}" width="3" height="${f(lh)}" fill="var(--acc)"/>`;const c={e:'#ffb0b0',m:'var(--mute)',ok:'var(--acc)',c:'var(--cf)',n:'var(--acc)',d:'#a9c8ff'}[r.k];s+=r.k==='x'?monoX(x,y,r.s,fz):r.k==='y'?monoY(x,y,r.s,fz):mono(x,y,r.s,fz,c||'var(--ink)')});return s}
+/* rows [text, kind, appear time, highlight until]; new lines get a short highlight */
+const typed=(R,t)=>R.filter(r=>t>=r[2]).map(r=>({s:r[0],k:r[1],h:r[3]!=null?t<r[3]:(t-r[2]<.7&&r[0].trim()!==''&&r[1]!=='m')}));
+const r2=v=>Math.round(v*1000)/1000;
+const pyf=v=>{const s2=String(v);return /[.e]/.test(s2)?s2:s2+'.0'};
+const YRE=/(#.*$)|("[^"]*")|(^\s*-?\s*[\w\/]+:)/g;
+function monoY(x,y,s,fz){let o='',i=0,m;YRE.lastIndex=0;while((m=YRE.exec(s))){if(!m[0].length){YRE.lastIndex++;continue}if(m.index>i)o+=esc(s.slice(i,m.index));o+=`<tspan style="fill:${m[1]?'#bccbee':m[2]?'#ffe08a':'#a9c8ff'}">${esc(m[0])}</tspan>`;i=m.index+m[0].length}o+=esc(s.slice(i));return`<text x="${f(x)}" y="${f(y)}" style="font:500 ${f(fz)}px var(--mono);fill:var(--ink);white-space:pre" xml:space="preserve">${o}</text>`}
+
+/* ===== inertia: the book's three macros, RViz's equivalent box and mass sphere ===== */
+const PIH=Math.PI/2;
+function inert(t,m,d){if(t==='box'){const[x,y,z]=d;return[(m/12)*(z*z+y*y),(m/12)*(x*x+z*z),(m/12)*(x*x+y*y)]}if(t==='cyl'){const r=d[0],l=d[1];return[(m/12)*(3*r*r+l*l),(m/12)*(3*r*r+l*l),(m/2)*(r*r)]}const r=d[0];return[(2/5)*m*r*r,(2/5)*m*r*r,(2/5)*m*r*r]}
+const eqBox=(m,I)=>[Math.sqrt(6*(I[1]+I[2]-I[0])/m),Math.sqrt(6*(I[0]+I[2]-I[1])/m),Math.sqrt(6*(I[0]+I[1]-I[2])/m)];
+const massD=m=>2*Math.cbrt(.75*m/(Math.PI*11340));
+const LK=['base_link','right_wheel_link','left_wheel_link','caster_wheel_link'];
+function wcol(k){return k==='cyl'?{t:'cyl',r:.1,l:.05,xyz:[0,0,0],rpy:[PIH,0,0]}:k==='box'?{t:'box',s:[.2,.05,.2],xyz:[0,0,0],rpy:[0,0,0]}:{t:'sph',r:.1,xyz:[0,0,0],rpy:[0,0,0]}}
+/* collision and inertial tags of each link, as in the ch13 mobile_base.xacro; o: masses, wheel collision shape, mistakes */
+function linkData(o={}){const m=o.m||{},w=n=>({col:wcol(o.wc||'sph'),in:{t:'cyl',m:m[n]??1,d:[.1,.05],xyz:[0,0,0],rpy:o.badW?[0,0,0]:[PIH,0,0]}});
+return{base_link:{col:{t:'box',s:[.6,.4,.2],xyz:[0,0,.1],rpy:[0,0,0]},in:{t:'box',m:m.base_link??5,d:[.6,.4,.2],xyz:o.badB?[0,0,0]:[0,0,.1],rpy:[0,0,0]}},right_wheel_link:w('right_wheel_link'),left_wheel_link:w('left_wheel_link'),caster_wheel_link:{col:{t:'sph',r:.05,xyz:[0,0,0],rpy:[0,0,0]},in:{t:'sph',m:m.caster_wheel_link??.5,d:[.05],xyz:[0,0,0],rpy:[0,0,0]}}}}
+/* what RViz's RobotModel draws: visuals, collision shapes, red mass spheres and inertia boxes, as extra links on fixed joints */
+function rvModel(D,sh){const B=mkRobot(P0,{x:1}),M={mats:{...B.mats,red:MATS.red},links:[],joints:[...B.joints]};
+for(const l of B.links){M.links.push(sh.vis&&l.v?l:{n:l.n});const d=D[l.n];if(!d)continue;
+const put=(suf,v)=>{M.links.push({n:l.n+suf,v});M.joints.push({n:l.n+suf+'j',ty:'fixed',p:l.n,c:l.n+suf,xyz:[0,0,0]})};
+if(sh.col)put('#c',{...d.col,mat:l.v.mat,mk:d.col.t==='cyl'?1:0});
+if(sh.in){const I=inert(d.in.t,d.in.m,d.in.d),b=eqBox(d.in.m,I).map(v=>v*1.004);put('#i',{t:'box',s:b,xyz:d.in.xyz,rpy:d.in.rpy,mat:'red'})}
+if(sh.mass)put('#m',{t:'sph',r:massD(d.in.m)/2,xyz:d.in.xyz,rpy:[0,0,0],mat:'red'})}return M}
+/* where the wheels and the caster touch the floor; one hidden behind the base shows as a faint ring */
+function hull2(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];for(const p of P){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.reverse()){while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
+function inPoly(q,H){let sg=0;for(let i=0;i<H.length;i++){const a=H[i],b=H[(i+1)%H.length],c=(b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]);if(c!==0){if(sg===0)sg=Math.sign(c);else if(Math.sign(c)!==sg)return false}}return true}
+function contacts(C,T,wc){const B=T.base_link,cs=[];for(const x of[-.3,.3])for(const y of[-.2,.2])for(const z of[0,.2])cs.push(C.P(tp(B,[x,y,z])));const Hb=hull2(cs),bd=C.D(tp(B,[0,0,.1]));
+const hid=p=>{const q=C.P(p);return inPoly(q,Hb)&&C.D(p)<bd};let s='';
+const dot=p=>{const[a,b]=C.P(p);return hid(p)?`<circle cx="${f(a)}" cy="${f(b)}" r="4.4" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="2 2" opacity=".55"/>`:`<circle cx="${f(a)}" cy="${f(b)}" r="4.4" fill="var(--acc)" stroke="#071f4d" stroke-width="1.8"/>`};
+for(const n of['right_wheel_link','left_wheel_link']){const p=T[n].p,h=hid([p[0],p[1],0]);if(wc==='cyl'){const a=C.P([p[0],p[1]-.025,0]),b=C.P([p[0],p[1]+.025,0]);s+=h?`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="2 2" opacity=".55"/>`:`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="#071f4d" stroke-width="8" stroke-linecap="round"/><line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="var(--acc)" stroke-width="4.5" stroke-linecap="round"/>`}
+else if(wc==='box'){const q=[[.1,.025],[.1,-.025],[-.1,-.025],[-.1,.025]].map(([dx,dy])=>C.P([p[0]+dx,p[1]+dy,0]).map(f).join(','));s+=h?`<polygon points="${q.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="2 2" opacity=".55"/>`:`<polygon points="${q.join(' ')}" fill="rgba(255,210,63,.75)" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"/>`}else s+=dot([p[0],p[1],0])}
+const c=T.caster_wheel_link.p;return`<g style="pointer-events:none">${s+dot([c[0],c[1],0])}</g>`}
+
+/* ===== Gazebo and RViz views ===== */
+const MGZ=(()=>{const M=mkRobot(P0,{x:1});M.mats={green:MATS.gzgreen,gray:MATS.gzgray};return M})();
+const TILT=Math.atan(.2);/* without wheels to hold it, the base tips back onto its rear edge: tan = 0.1 / 0.5 */
+function rootT(x,y,yaw,tilt=0){let A=TF3(rpyM(0,0,yaw),[x,y,0]);if(tilt){const R=rpyM(0,-tilt,0),c=[.2,0,0];A=tc(A,TF3(R,v3.s(c,mv(R,c))))}return A}
+function camAt(az,el,s,px,py,P=[0,0,0]){const C=cam3(az,el,s,0,0),a=C.P(P);return cam3(az,el,s,px-a[0],py-a[1])}
+const GZG={fc:'rgba(176,196,230,.34)',lc:'rgba(255,255,255,.26)'},RVG={fc:'rgba(8,40,104,.74)',lc:'rgba(230,238,255,.17)'};
+function gridAt(cx,cy,R,st,G){const x0=Math.floor((cx-R)/st)*st,x1=Math.ceil((cx+R)/st)*st,y0=Math.floor((cy-R)/st)*st,y1=Math.ceil((cy+R)/st)*st;return{x0,x1,y0,y1,z:0,st,fill:1,fc:G.fc,lc:G.lc}}
+/* a window frame: Gazebo panes are lighter, RViz panes darker; content is clipped */
+function pane(r,kind,label,body,cid,status){const[x0,y0,x1,y1]=r,fz=Math.max(11,Math.min(13,(x1-x0)/26));let s=`<rect x="${f(x0)}" y="${f(y0)}" width="${f(x1-x0)}" height="${f(y1-y0)}" rx="8" fill="${kind==='gz'?'#17509b':'#06204f'}"/><g clip-path="url(#${cid})">${body}</g>`;
+const w=label.length*fz*.6+14;s+=`<rect x="${f(x0+8)}" y="${f(y0+8)}" width="${f(w)}" height="${f(fz*1.7)}" rx="4" fill="rgba(7,31,77,.85)" stroke="${kind==='gz'?'var(--cf)':'var(--line)'}" stroke-width="1" vector-effect="non-scaling-stroke"/>`+mono(x0+15,y0+8+fz*1.18,label,fz,kind==='gz'?'var(--cf)':'var(--ink)');
+if(status)s+=mono(x0+10,y1-10,status[0],fz,'var(--ink)')+mono(x1-10,y1-10,status[1],fz*.92,'var(--mute)','end');
+return s+`<rect x="${f(x0)}" y="${f(y0)}" width="${f(x1-x0)}" height="${f(y1-y0)}" rx="8" fill="none" stroke="var(--faint)" vector-effect="non-scaling-stroke"/>`}
+const clipR=(id,r)=>`<clipPath id="${id}"><rect x="${f(r[0])}" y="${f(r[1])}" width="${f(r[2]-r[0])}" height="${f(r[3]-r[1])}" rx="8"/></clipPath>`;
+function split(r,dir,gap=12){const[x0,y0,x1,y1]=r;if(dir==='v'){const m=(y0+y1)/2;return[[x0,y0,x1,m-gap/2],[x0,m+gap/2,x1,y1]]}const m=(x0+x1)/2;return[[x0,y0,m-gap/2,y1],[m+gap/2,y0,x1,y1]]}
+/* the robot in Gazebo: visuals with Gazebo's colors, no frames */
+function gzScene(C,o={}){const g=gridAt(o.gc?o.gc[0]:0,o.gc?o.gc[1]:0,o.R||3,o.st||.5,GZG);return scene(C,MGZ,{q:o.q||{},root:o.root||ID,grid:g,hide:o.hide||null,marks:true}).s}
+/* the robot in RViz: Alpha 0.8, TF frames and arrows; without joint states, white wheels at the fixed frame's origin */
+const FR5=['base_footprint','base_link','right_wheel_link','left_wheel_link','caster_wheel_link'];
+function rvScene(C,o={}){const M=mkRobot(P0,{x:1}),nojs=!!o.nojs,g=gridAt(o.gc?o.gc[0]:0,o.gc?o.gc[1]:0,o.R||1.2,o.st||.25,RVG);
+let s=scene(C,M,{q:o.q||{},root:o.root||ID,grid:g,op:.8,flat:nojs?new Set(['right_wheel_link','left_wheel_link']):null,post:nojs?T=>{T.right_wheel_link=ID;T.left_wheel_link=ID}:null,frames:new Set(nojs?['base_footprint','base_link','caster_wheel_link']:FR5),arrows:true,axLen:n=>n==='base_footprint'?.17:n==='base_link'?.14:.09,axW:2}).s;
+if(o.odom){const O=o.odom,b=o.root||ID,p=C.P(O.p);s+=tfArrow(C,b.p,O.p,'rgba(255,210,63,.9)',1,1.5)+axes3(C,O,.22,1,2.4)+txt(p[0]-8,p[1]+16,'odom',o.nfz||12,' text-anchor="end" style="fill:var(--acc)"')}
+return s}
+/* a 1 m box from Gazebo's shapes */
+const MBOX={mats:{b:MATS.gzbox},links:[{n:'box',v:{t:'box',s:[1,1,1],xyz:[0,0,0],rpy:[0,0,0],mat:'b'}}],joints:[]};
+function gizmo(C,p,len){const o=C.P(p),e=C.P([p[0],p[1],p[2]+len]);const dx=e[0]-o[0],dy=e[1]-o[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;return`<g style="pointer-events:none"><line x1="${f(o[0])}" y1="${f(o[1])}" x2="${f(e[0])}" y2="${f(e[1])}" stroke="#5aa2ff" stroke-width="3.2"/><path d="M${f(e[0]+ux*12)},${f(e[1]+uy*12)}L${f(e[0]-uy*6)},${f(e[1]+ux*6)}L${f(e[0]+uy*6)},${f(e[1]-ux*6)}Z" fill="#5aa2ff"/></g>`}
+
+/* ===== the diagram: Gazebo, ros_gz_bridge, ROS 2 (the book's Figure 13.2) ===== */
+const GZT=['/model/my_robot/cmd_vel','/world/empty/model/my_robot/joint_state','/model/my_robot/tf'],RST=['/cmd_vel','/joint_states','/tf'],DIRS=['ROS_TO_GZ','GZ_TO_ROS','GZ_TO_ROS'];
+function chipS(x,y,t2,fz,col,op=1){const w=t2.length*fz*.6+12,h=fz*1.75;return`<g opacity="${f(op)}"><rect x="${f(x)}" y="${f(y-h/2)}" width="${f(w)}" height="${f(h)}" rx="${f(h/2)}" fill="var(--term)" stroke="${col}" stroke-width="1.3" vector-effect="non-scaling-stroke"/>${mono(x+6,y+fz*.36,t2,fz,col==='var(--line)'?'var(--ink)':col)}</g>`}
+function chipRows(items,w,fz,gap=6){let cx=0,n=1;for(const it of items||[]){if(!it||it.op<=.01)continue;const cw=it.t.length*fz*.6+12;if(cx+cw>w&&cx>0){cx=0;n++}cx+=cw+gap}return n}
+function flowChips(items,x,y,w,fz,gap=6){let s='',cx=x,cy=y;const h=fz*1.75;for(const it of items){if(!it||it.op<=.01)continue;const cw=it.t.length*fz*.6+12;if(cx+cw>x+w&&cx>x){cx=x;cy+=h+gap}s+=chipS(cx,cy,it.t,fz,it.col||'var(--line)',it.op);cx+=cw+gap}return s}
+const numC=(x,y,n,fz)=>`<circle cx="${f(x)}" cy="${f(y)}" r="${f(fz*.62)}" fill="none" stroke="var(--mute)" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`+mono(x,y+fz*.3,String(n),fz*.8,'var(--mute)','middle');
+function laneDots(p,q,T,rate,col){let s='';for(let j=0;j<2;j++){const u=((T*rate+j*.5)%1+1)%1;s+=`<circle cx="${f(lerp(p[0],q[0],u))}" cy="${f(lerp(p[1],q[1],u))}" r="3.6" fill="${col}"/>`}return s}
+function arrowLn(p,q,col,w=1.5,dash=''){const dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,hx=q[0]-ux*8,hy=q[1]-uy*8;return`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(hx)}" y2="${f(hy)}" stroke="${col}" stroke-width="${w}"${dash?` stroke-dasharray="${dash}"`:''} vector-effect="non-scaling-stroke"/><path d="M${f(q[0])},${f(q[1])}L${f(hx-uy*4.5)},${f(hy+ux*4.5)}L${f(hx+uy*4.5)},${f(hy-ux*4.5)}Z" fill="${col}"/>`}
+function gzDiag(x0,y0,x1,y1,o){const W=x1-x0,H=y1-y0,fz=o.fz||11.5,tf=fz*.84,v=x=>x==null||x===false?0:x===true?1:x;let s='';const vert=!!o.vert;
+const boxR=(a,b,c,d,ttl,sub)=>`<rect x="${f(a)}" y="${f(b)}" width="${f(c-a)}" height="${f(d-b)}" rx="10" fill="rgba(7,31,77,.62)" stroke="var(--line)" stroke-width="1.3" vector-effect="non-scaling-stroke"/><text x="${f(a+10)}" y="${f(b+fz*1.5)}" style="font:700 ${f(fz*1.3)}px 'Barlow Condensed',sans-serif;fill:var(--ink)">${esc(ttl)}</text>`+(sub?mono(c-10,b+fz*1.4,sub,fz*.78,'var(--mute)','end'):'');
+const gch=[];if(v(o.model)>0)gch.push({t:'my_robot',op:v(o.model)});if(o.sys){if(v(o.sys.dd)>0)gch.push({t:'DiffDrive',op:v(o.sys.dd),col:'var(--acc)'});if(v(o.sys.jsp)>0)gch.push({t:'JointStatePublisher',op:v(o.sys.jsp),col:'var(--acc)'})}
+const gzRow=(k,x,y,anchor)=>{const a=v(o.gzt&&o.gzt[k]);return a>0?`<g opacity="${f(a)}">${mono(x,y+tf*.35,GZT[k],tf,o.hot&&o.hot['g'+k]?'var(--acc)':'var(--ink)',anchor)}</g>`:''};
+const rsRow=(k,x,y)=>{const a=v(o.rst&&o.rst[k]);if(a<=0)return'';const note=o.rnote&&o.rnote[k];return`<g opacity="${f(a)}">${mono(x,y+tf*.35,RST[k],tf,note?'#ffb0b0':'var(--ink)')}${note?mono(x+RST[k].length*tf*.6+8,y+tf*.35,note,tf*.84,'#ffb0b0'):''}</g>`};
+if(!vert){const gx1=x0+W*(o.gw||.41),rx0=x1-W*(o.rw||.35),LY=[0,1,2].map(k=>y0+H*(.53+.16*k)),cy=y0+H*.31,xb=(gx1+rx0)/2;
+s+=boxR(x0,y0,gx1,y1,'Gazebo',o.world?'world: '+o.world:'')+boxR(rx0,y0,x1,y1,'ROS 2',o.rsub||'');
+if(gch.length)s+=flowChips(gch,x0+10,cy,gx1-x0-20,fz*.78);else if(o.phys)s+=mono(x0+10,cy+fz*.35,'gravity · friction · collisions',fz*.84,'var(--mute)');
+if(o.gzsample)o.gzsample.forEach((t2,i)=>{s+=mono(x0+10,LY[0]+i*(LY[1]-LY[0])*.62+tf*.35,t2,tf,i===0?'var(--acc)':'var(--ink)')});
+for(let k=0;k<3;k++)s+=gzRow(k,gx1-8,LY[k],'end');
+if(o.nodes)s+=flowChips(o.nodes,rx0+10,cy,x1-rx0-20,fz*.78);
+if(o.rossample)o.rossample.forEach((t2,i)=>{s+=mono(rx0+10,LY[0]+i*(LY[1]-LY[0])*.62+tf*.35,t2,tf,i===0||t2.startsWith('$')?'var(--acc)':t2.startsWith('#')?'var(--mute)':'var(--ink)')});
+for(let k=0;k<3;k++)s+=rsRow(k,rx0+10,LY[k]);
+const bk=v(o.bridge);if(bk>0){const bw=Math.min(rx0-gx1-20,128),bx0=xb-bw/2;s+=`<g opacity="${f(bk)}"><rect x="${f(bx0)}" y="${f(LY[0]-fz*2.3)}" width="${f(bw)}" height="${f(LY[2]-LY[0]+fz*3.3)}" rx="8" fill="rgba(255,210,63,.07)" stroke="var(--acc)" stroke-width="1.3" vector-effect="non-scaling-stroke"/>${mono(xb,LY[0]-fz*1.25,'ros_gz_bridge',fz*.82,'var(--acc)','middle')}</g>`}
+for(let k=0;k<3;k++){const a=v(o.lanes&&o.lanes[k]);if(a<=0)continue;const y=LY[k],p=k===0?[rx0,y]:[gx1,y],q=k===0?[gx1,y]:[rx0,y],col=o.hot&&o.hot['l'+k]?'var(--acc)':'var(--line)';s+=`<g opacity="${f(a)}">${arrowLn(p,q,col,1.5)}${bk>0?mono(xb,y-5,DIRS[k],fz*.6,'var(--mute)','middle'):''}</g>`;if(o.T!=null&&o.flow&&o.flow[k]&&a>=.99)s+=laneDots(p,q,o.T,k===0?.9:.7,'var(--cf)')}
+const sp=v(o.spawn);if(sp>0){const p=[rx0,cy],q=[gx1,cy];s+=`<g opacity="${f(sp)}">${arrowLn(p,q,'var(--acc)',1.6,'5 4')}${mono(xb,cy-7,'spawn',fz*.8,'var(--acc)','middle')}${mono(xb,cy+fz*1.15,'/world/empty/create',fz*.62,'var(--mute)','middle')}</g>`;if(o.T!=null&&sp>=.99)s+=laneDots(p,q,o.T,1.2,'var(--acc)')}
+if(o.gap)s+=mono(xb,y0+H*.69,o.gap,fz*.8,'var(--mute)','middle')}
+else{const bh=H*.4,gy1=y0+bh,ry0=y1-bh,mid=(gy1+ry0)/2,cyG=y0+fz*3.05,cyR=ry0+fz*3.05,ch=fz*.78*1.75+6,shG=(chipRows(gch,W-20,fz*.78)-1)*ch,shR=(chipRows(o.nodes,W-20,fz*.78)-1)*ch,RY=k=>fz*(4.85+1.45*k),LX=[.52,.69,.86].map(u=>x0+W*u);
+s+=boxR(x0,y0,x1,gy1,'Gazebo',o.world?'world: '+o.world:'')+boxR(x0,ry0,x1,y1,'ROS 2',o.rsub||'');
+if(gch.length)s+=flowChips(gch,x0+10,cyG,W-20,fz*.78);else if(o.phys)s+=mono(x0+10,cyG+fz*.35,'gravity · friction · collisions',fz*.84,'var(--mute)');
+if(o.gzsample)o.gzsample.forEach((t2,i)=>{s+=mono(x0+10,y0+RY(i)+tf*.35,t2,tf,i===0?'var(--acc)':'var(--ink)')});
+for(let k=0;k<3;k++){const a=v(o.gzt&&o.gzt[k]);if(a>0)s+=`<g opacity="${f(a)}">${numC(x0+18,y0+RY(k)+shG,k+1,fz)}</g>`+gzRow(k,x0+32,y0+RY(k)+shG,'start')}
+if(o.nodes)s+=flowChips(o.nodes,x0+10,cyR,W-20,fz*.78);
+if(o.rossample)o.rossample.forEach((t2,i)=>{s+=mono(x0+10,ry0+RY(i)+shR+tf*.35,t2,tf,i===0||t2.startsWith('$')?'var(--acc)':t2.startsWith('#')?'var(--mute)':'var(--ink)')});
+for(let k=0;k<3;k++){const a=v(o.rst&&o.rst[k]);if(a>0)s+=`<g opacity="${f(a)}">${numC(x0+18,ry0+RY(k)+shR,k+1,fz)}</g>`+rsRow(k,x0+32,ry0+RY(k)+shR)}
+const bk=v(o.bridge);if(bk>0)s+=`<g opacity="${f(bk)}"><rect x="${f(x0+W*.04)}" y="${f(mid-fz*1.05)}" width="${f(W*.92)}" height="${f(fz*2.1)}" rx="8" fill="rgba(255,210,63,.07)" stroke="var(--acc)" stroke-width="1.3" vector-effect="non-scaling-stroke"/>${mono(x0+W*.04+10,mid+fz*.3,'ros_gz_bridge',fz*.82,'var(--acc)')}</g>`;
+for(let k=0;k<3;k++){const a=v(o.lanes&&o.lanes[k]);if(a<=0)continue;const x=LX[k],p=k===0?[x,ry0]:[x,gy1],q=k===0?[x,gy1]:[x,ry0],col=o.hot&&o.hot['l'+k]?'var(--acc)':'var(--line)';s+=`<g opacity="${f(a)}">${arrowLn(p,q,col,1.5)}${numC(x+fz*.95,gy1+fz*.9,k+1,fz*.85)}</g>`;if(o.T!=null&&o.flow&&o.flow[k]&&a>=.99)s+=laneDots(p,q,o.T,k===0?.9:.7,'var(--cf)')}
+const sp=v(o.spawn);if(sp>0){const x=x0+W*.3,p=[x,ry0],q=[x,gy1];s+=`<g opacity="${f(sp)}">${arrowLn(p,q,'var(--acc)',1.6,'5 4')}${mono(x+10,mid-2,'spawn',fz*.8,'var(--acc)')}${mono(x+10,mid+fz*.95,'/world/empty/create',fz*.62,'var(--mute)')}</g>`;if(o.T!=null&&sp>=.99)s+=laneDots(p,q,o.T,1.2,'var(--acc)')}
+if(o.gap)s+=mono(x0+W*.7,mid+fz*.3,o.gap,fz*.8,'var(--mute)','middle')}
+return s}
+/* RViz's Displays panel, RobotModel part, drawn as a picture */
+function rmPanel(x0,y0,x1,y1,st,fz){const rows=[['▾ RobotModel',null,0],['Visual Enabled',st.vis,1],['Collision Enabled',st.col,1],['▾ Mass Properties',null,1],['Mass',st.mass,2],['Inertia',st.in,2]];
+let s=`<rect x="${f(x0)}" y="${f(y0)}" width="${f(x1-x0)}" height="${f(y1-y0)}" rx="10" fill="rgba(7,31,77,.62)" stroke="var(--line)" stroke-width="1.3" vector-effect="non-scaling-stroke"/><text x="${f(x0+10)}" y="${f(y0+fz*1.5)}" style="font:700 ${f(fz*1.3)}px 'Barlow Condensed',sans-serif;fill:var(--ink)">RViz · Displays</text>`;
+const lh=Math.min(fz*1.75,(y1-y0-fz*3.2)/rows.length);rows.forEach(([t2,val,ind],i)=>{const y=y0+fz*2.7+(i+.62)*lh,hot=st.hot===t2;if(hot)s+=`<rect x="${f(x0+4)}" y="${f(y-lh*.62)}" width="${f(x1-x0-8)}" height="${f(lh)}" rx="4" fill="rgba(255,210,63,.18)"/>`;s+=mono(x0+12+ind*fz*1.2,y+fz*.32,t2,fz*.9,hot?'var(--acc)':val==null?'var(--mute)':'var(--ink)');
+if(val!=null){const bx=x1-12-fz,by=y-fz*.5;s+=`<rect x="${f(bx)}" y="${f(by)}" width="${f(fz)}" height="${f(fz)}" rx="2" fill="${val?'var(--acc)':'none'}" stroke="${val?'var(--acc)':'var(--line)'}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`+(val?`<path d="M${f(bx+fz*.2)},${f(by+fz*.5)}l${f(fz*.22)},${f(fz*.24)}l${f(fz*.38)},${f(-fz*.46)}" fill="none" stroke="#0b2a63" stroke-width="2"/>`:'')}});return s}
+
+
+
+/* ===== the library: 10 m × 7 m, a grid of 0.25 m cells; walls, three rows of shelves, a reading table ===== */
+const LW=40,LH=28,CE=.25,WX=10,WY=7;
+const LIB=[[0,0,10,.25],[0,6.75,10,7],[0,0,.25,7],[9.75,0,10,7],[3,2,8,2.25],[3,3.5,8,3.75],[3,5,8,5.25],[.75,4.75,1.75,6.25]];
+function mkGrid(rects){const g=new Uint8Array(LW*LH);for(const[x0,y0,x1,y1]of rects)for(let j=Math.round(y0/CE);j<Math.round(y1/CE);j++)for(let i=Math.round(x0/CE);i<Math.round(x1/CE);i++)g[j*LW+i]=1;return g}
+const WORLD=mkGrid(LIB);
+/* one lidar ray through the grid (a DDA walk); vis(cell, hit) for each cell crossed */
+function cast(G,x,y,a,R,vis){let i=Math.floor(x/CE),j=Math.floor(y/CE);const dx=Math.cos(a),dy=Math.sin(a),sx=dx>0?1:-1,sy=dy>0?1:-1,tdx=Math.abs(dx)<1e-9?Infinity:Math.abs(CE/dx),tdy=Math.abs(dy)<1e-9?Infinity:Math.abs(CE/dy);
+let tx=Math.abs(dx)<1e-9?Infinity:(dx>0?(i+1)*CE-x:i*CE-x)/dx,ty=Math.abs(dy)<1e-9?Infinity:(dy>0?(j+1)*CE-y:j*CE-y)/dy,t=0;
+while(t<R){if(i<0||j<0||i>=LW||j>=LH)return R;const c=j*LW+i;if(G[c]){if(vis)vis(c,1);return t}if(vis)vis(c,0);if(tx<ty){t=tx;tx+=tdx;i+=sx}else{t=ty;ty+=tdy;j+=sy}}return R}
+const NRAY=120,LRANGE=3.5;
+function scanInto(M,G,x,y,a,onCell){const hits=[];for(let k=0;k<NRAY;k++){const b=a+k/NRAY*2*Math.PI,d=cast(G,x,y,b,LRANGE,(c,h)=>{if(h){M[c]=2}else if(M[c]!==2)M[c]=1;if(onCell)onCell(c,h)});hits.push([b,d])}return hits}
+/* a costmap: obstacles inflated by the robot's size (lethal within 0.3 m), with a cost that fades further out */
+function costmap(G){const C=new Float32Array(LW*LH).fill(1),R=6;for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){if(!G[j*LW+i])continue;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const ii=i+a,jj=j+b;if(ii<0||jj<0||ii>=LW||jj>=LH)continue;const d=Math.hypot(a,b)*CE,c=jj*LW+ii,v=d<.3?Infinity:1+6*Math.exp(-4*(d-.3));if(v>C[c])C[c]=v}}return C}
+/* A* on the costmap, 8-connected; the path goes through cell centers, then gets smoothed */
+function astar(C,sx,sy,gx,gy){const cell=(x,y)=>[clamp(Math.floor(x/CE),0,LW-1),clamp(Math.floor(y/CE),0,LH-1)],[si,sj]=cell(sx,sy),[gi,gj]=cell(gx,gy),N=LW*LH,g=new Float32Array(N).fill(Infinity),fr=new Int32Array(N).fill(-1),done=new Uint8Array(N),open=[[0,si+sj*LW]];const s0=si+sj*LW,goal=gi+gj*LW;g[s0]=0;
+const h=c=>Math.hypot(c%LW-gi,Math.floor(c/LW)-gj);while(open.length){let bi=0;for(let k=1;k<open.length;k++)if(open[k][0]<open[bi][0])bi=k;const[,c]=open[bi];open.splice(bi,1);if(done[c])continue;done[c]=1;if(c===goal)break;const ci=c%LW,cj=Math.floor(c/LW);
+for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){if(!a&&!b)continue;const ni=ci+a,nj=cj+b;if(ni<0||nj<0||ni>=LW||nj>=LH)continue;const n=ni+nj*LW,cost=C[n];if(!isFinite(cost)&&n!==goal)continue;if(a&&b&&(!isFinite(C[ci+a+cj*LW])||!isFinite(C[ci+(cj+b)*LW])))continue;const ng=g[c]+Math.hypot(a,b)*(isFinite(cost)?cost:1);if(ng<g[n]){g[n]=ng;fr[n]=c;open.push([ng+h(n),n])}}}
+if(fr[goal]<0&&goal!==s0)return null;const P=[];for(let c=goal;c>=0;c=fr[c]){P.push([(c%LW+.5)*CE,(Math.floor(c/LW)+.5)*CE]);if(c===s0)break}P.reverse();P[0]=[sx,sy];P[P.length-1]=[gx,gy];
+for(let it=0;it<3;it++)for(let k=1;k<P.length-1;k++)P[k]=[(P[k-1][0]+2*P[k][0]+P[k+1][0])/4,(P[k-1][1]+2*P[k][1]+P[k+1][1])/4];return P}
+/* pure pursuit: one step along a path; returns false once the goal is reached */
+function pursue(R,P,dt,v0=.5){const L=.55;let k=R.k||0;while(k<P.length-1&&Math.hypot(P[k][0]-R.x,P[k][1]-R.y)<L)k++;R.k=k;const[tx,ty]=P[k],dx=tx-R.x,dy=ty-R.y,dist=Math.hypot(P[P.length-1][0]-R.x,P[P.length-1][1]-R.y);
+if(k>=P.length-1&&dist<.08)return false;const al=wrapA(Math.atan2(dy,dx)-R.a);let v=Math.abs(al)>1.1?0:v0*Math.min(1,dist/.4+.25),w=Math.abs(al)>1.1?Math.sign(al)*1.6:clamp(2*v0*Math.sin(al)/L,-1.6,1.6);
+R.x+=v*Math.cos(R.a)*dt;R.y+=v*Math.sin(R.a)*dt;R.a=wrapA(R.a+w*dt);R.v=v;R.w=w;return true}
+/* the map as a picture: 1 pixel per cell, drawn by the browser into an <image> */
+const MAPC={0:[22,58,128],1:[214,226,250],2:[8,26,66],3:[255,178,184],4:[234,214,246],5:[255,107,107]};
+function mapURL(S){const cv=mapURL.cv||(mapURL.cv=document.createElement('canvas'));cv.width=LW;cv.height=LH;const cx=cv.getContext('2d'),id=cx.createImageData(LW,LH);for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const c=MAPC[S[j*LW+i]]||MAPC[0],k=((LH-1-j)*LW+i)*4;id.data[k]=c[0];id.data[k+1]=c[1];id.data[k+2]=c[2];id.data[k+3]=255}cx.putImageData(id,0,0);return cv.toDataURL()}
+/* fit the 10 m × 7 m floor in a rectangle */
+function mapFit(r,m=10){const[x0,y0,x1,y1]=r,s=Math.min((x1-x0-2*m)/WX,(y1-y0-2*m)/WY),ox=(x0+x1)/2-WX*s/2,oy=(y0+y1)/2-WY*s/2;return{s,ox,oy,P:(x,y)=>[ox+x*s,oy+(WY-y)*s]}}
+/* the robot from above: base, wheels, heading; optional lidar rays */
+function robotTop(F,x,y,a,o={}){const P=(u,v)=>F.P(x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)),poly=pts=>pts.map(p=>P(...p).map(f).join(',')).join(' ');let s='';
+if(o.rays)for(const[b,d]of o.rays){const q=F.P(x+d*Math.cos(b),y+d*Math.sin(b)),p=F.P(x,y);s+=`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="var(--cf)" stroke-width="1" opacity=".22"/>`+(d<LRANGE-1e-6?`<circle cx="${f(q[0])}" cy="${f(q[1])}" r="${f(Math.max(1.6,F.s*.025))}" fill="var(--cf)"/>`:'')}
+if(o.cam){const fov=.5,rr=2.2;s+=`<polygon points="${[[0,0],[rr*Math.cos(fov),rr*Math.sin(fov)],[rr*Math.cos(fov),-rr*Math.sin(fov)]].map(([u,v])=>F.P(x+u*Math.cos(a)-v*Math.sin(a),y+u*Math.sin(a)+v*Math.cos(a)).map(f).join(',')).join(' ')}" fill="rgba(127,224,255,.16)" stroke="var(--cf)" stroke-width="1.2" stroke-dasharray="4 3"/>`}
+s+=`<polygon points="${poly([[-.15,-.25],[-.05,-.25],[-.05,-.2],[-.15,-.2]])}" fill="#c9c9c9"/><polygon points="${poly([[-.15,.2],[-.05,.2],[-.05,.25],[-.15,.25]])}" fill="#c9c9c9"/>`;
+s+=`<polygon points="${poly([[-.3,-.2],[.3,-.2],[.3,.2],[-.3,.2]])}" fill="#16a34a" stroke="#eaffea" stroke-width="1.2" stroke-linejoin="round"/><polygon points="${poly([[.3,0],[.12,-.11],[.12,.11]])}" fill="var(--acc)"/>`;return s}
+function pathSVG(F,P,col='var(--acc)',w=2.6,dash=''){if(!P||P.length<2)return'';return`<polyline points="${P.map(p=>F.P(...p).map(f).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/>`}
+function goalSVG(F,x,y,a){const p=F.P(x,y),q=F.P(x+.45*Math.cos(a),y+.45*Math.sin(a));return`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(Math.max(4,F.s*.09))}" fill="none" stroke="var(--acc)" stroke-width="2"/>`+arrowLn(p,q,'var(--acc)',2.4)}
+function cartSVG(F,c,seen){const[x0,y0,x1,y1]=c,a=F.P(x0,y1),b=F.P(x1,y0);return`<rect x="${f(a[0])}" y="${f(a[1])}" width="${f(b[0]-a[0])}" height="${f(b[1]-a[1])}" rx="2" fill="${seen?'rgba(255,107,107,.55)':'rgba(255,107,107,.25)'}" stroke="var(--bad)" stroke-width="1.6" stroke-dasharray="${seen?'':'3 3'}"/>`+txt((a[0]+b[0])/2,a[1]-5,'book cart',Math.max(10,F.s*.22),' text-anchor="middle" style="fill:#ffb0b0"')}
+/* the map's frame, with an RViz-like label */
+function mapPane(r,label,body,cid){return pane(r,'rv',label,body,cid)}
+
+/* ===== the scripted trips for the hero: a SLAM drive through every aisle, then a Nav2 trip around a cart ===== */
+const ROUTE=[[1.5,1],[8.8,1],[8.8,2.85],[2.35,2.85],[2.35,4.35],[8.8,4.35],[8.8,6.1],[2.35,6.1]];
+const SLAM=(()=>{/* poses along the route at 0.5 m/s, turning at the corners; the time each cell was first seen */const poses=[];let x=ROUTE[0][0],y=ROUTE[0][1],a=0,t=0;const dt=.1;
+for(let k=1;k<ROUTE.length;k++){const[tx,ty]=ROUTE[k],ta=Math.atan2(ty-y,tx-x);while(Math.abs(wrapA(ta-a))>1e-3){const d=wrapA(ta-a);a=wrapA(a+Math.sign(d)*Math.min(Math.abs(d),1.2*dt));poses.push([t,x,y,a]);t+=dt}while(Math.hypot(tx-x,ty-y)>1e-3){const st=Math.min(.5*dt,Math.hypot(tx-x,ty-y));x+=st*Math.cos(ta);y+=st*Math.sin(ta);poses.push([t,x,y,a]);t+=dt}}
+const REV=new Float32Array(LW*LH).fill(Infinity),OCC=new Uint8Array(LW*LH),M=new Uint8Array(LW*LH);for(const[tt,px,py,pa]of poses)scanInto(M,WORLD,px,py,pa,(c,h)=>{if(REV[c]===Infinity)REV[c]=tt;if(h)OCC[c]=2;else if(OCC[c]!==2)OCC[c]=1});return{poses,T:t,REV,OCC}})();
+const CART=[3.1,3.95,3.6,4.8];/* blocks the left end of the aisle between the second and third shelves */
+const CARTG=mkGrid([CART]),WCART=WORLD.map((v,i)=>v|CARTG[i]);
+const NAVT=(()=>{const goal=[6,4.375,PIH],C0=costmap(WORLD),P1=astar(C0,1.5,1,goal[0],goal[1]),cart=mkGrid([CART]),both=WORLD.map((v,i)=>v|cart[i]),C1=costmap(both);
+const R={x:1.5,y:1,a:0,k:0},poses=[];let t=0,P=P1,seen=-1,P2=null;const dt=.05;
+for(let n=0;n<4000;n++){if(seen<0){let hit=false;for(let k=0;k<NRAY;k+=2)cast(both,R.x,R.y,R.a+k/NRAY*2*Math.PI,LRANGE,(c,h)=>{if(h&&cart[c])hit=true});if(hit&&Math.hypot(R.x-CART[0],R.y-(CART[1]+CART[3])/2)<1.9){seen=t;P2=astar(C1,R.x,R.y,goal[0],goal[1]);P=P2;R.k=0}}
+if(!pursue(R,P,dt)){/* turn to face the shelf */if(Math.abs(wrapA(goal[2]-R.a))>.02){R.a=wrapA(R.a+Math.sign(wrapA(goal[2]-R.a))*Math.min(Math.abs(wrapA(goal[2]-R.a)),1.4*dt))}else{poses.push([t,R.x,R.y,R.a]);break}}poses.push([t,R.x,R.y,R.a]);t+=dt}
+const S0=new Uint8Array(LW*LH),S1=new Uint8Array(LW*LH);for(let c=0;c<LW*LH;c++){S0[c]=WORLD[c]?2:!isFinite(C0[c])?3:C0[c]>1.6?4:1;S1[c]=both[c]?(cart[c]?5:2):!isFinite(C1[c])?3:C1[c]>1.6?4:1}
+return{goal,P1,P2,poses,T:t,seen,S0,S1,url0:null,url1:null}})();
+const poseAt=(poses,t)=>{let lo=0,hi=poses.length-1;if(t<=poses[0][0])return poses[0];if(t>=poses[hi][0])return poses[hi];while(hi-lo>1){const m=(lo+hi)>>1;if(poses[m][0]<=t)lo=m;else hi=m}const A=poses[lo],B=poses[hi],u=(t-A[0])/(B[0]-A[0]||1);return[t,lerp(A[1],B[1],u),lerp(A[2],B[2],u),A[3]+wrapA(B[3]-A[3])*u]};
+
+/* ===== the skills of the roadmap, as the chapter lists them ===== */
+const GRP=['Stacks and frameworks','Back to the basics','Advanced ROS 2','Beyond ROS'];
+const SK=[
+{id:'hw',g:0,t:'Hardware interface',book:'Write a driver for a simple device, such as a motor, a camera or any sensor, and control it from Python or C++. Then wrap it in a node, with topics, services and parameters. Also read the code of hardware that already has a ROS 2 driver.',lib:'Drive the wheel motors, read their encoders, plug in the camera.'},
+{id:'r2c',g:0,t:'ros2_control',book:'A framework for robust interfaces between ROS 2 and hardware drivers, used by most ROS 2 robots. Hard to learn, with documentation that isn\'t beginner friendly: get there through projects.',lib:'Run diff_drive_controller and joint_state_broadcaster on the real wheels, and the same controllers in Gazebo.',pre:['hw','cpp','life','comp']},
+{id:'nav2',g:0,t:'Nav2',book:'Map the environment with SLAM, then navigate from one place to another while avoiding obstacles. Learn the basics even if you won\'t work with mobile robots: it takes a few hours.',lib:'Map the library once, then drive to any shelf, around people and carts.',with:['r2c']},
+{id:'moveit',g:0,t:'MoveIt 2',book:'Motion planning for robotic arms, even systems with several arms, plus grasping. Configure it from the URDF, then command it through its Python or C++ API. A basic project takes a few hours.',lib:'Not needed to find books. You\'d use it if the robot had an arm to take them off the shelf.',with:['r2c']},
+{id:'linux',g:1,t:'Linux',book:'The command line and your environment: auto-completion, what .bashrc does, getting to a package\'s install folder, remote access with SSH.',lib:'Log into the robot\'s onboard computer with SSH and run everything there.'},
+{id:'py',g:1,t:'Python and OOP',book:'If Python itself, not ROS 2, got in your way, review classes and object-oriented programming.',lib:'Write the first versions of the drivers and of the book-finding node.'},
+{id:'cpp',g:1,t:'C++',book:'Redo the book\'s Python examples in C++. A lot of ROS 2 code is C++ only, especially for hardware control and algorithms that need computing power.',lib:'Write a ros2_control hardware plugin; read Nav2\'s code.'},
+{id:'act',g:2,t:'Actions',book:'From Chapter 7, if you skipped them. With topics and services, they give you every way nodes communicate.',lib:'Nav2 takes its goals as an action, NavigateToPose, with feedback along the way.'},
+{id:'life',g:2,t:'Lifecycle nodes',book:'Managed nodes: a state machine that separates initialization and activation, so you can check hardware is connected and set up before using it. Useful for ros2_control.',lib:'Open the motor board on configure, start the motors on activate.'},
+{id:'exec',g:2,t:'Executors',book:'More control over how callbacks are handled, in one node or several, as in Chapter 7\'s cancel example.',lib:'Keep publishing the wheels\' states while a long callback runs.'},
+{id:'comp',g:2,t:'Components',book:'Run several nodes in one executable: fewer resources, faster communication. Learn executors first; components then help with ros2_control.',lib:'Nav2\'s launch file loads its servers as components into one process.',pre:['exec']},
+{id:'elec',g:3,t:'Electronics',book:'Hardware platforms, communication protocols, soldering, PCB design: a field in itself, worth knowing a bit about.',lib:'Wire the motor boards, the battery and the onboard computer.'},
+{id:'mech',g:3,t:'Mechanics, CAD',book:'Learn to design a mechanical part with CAD software.',lib:'Design your own mobile base, after starting with an existing one.'},
+{id:'proto',g:3,t:'Fast prototyping',book:'3D printing, Arduino and Raspberry Pi boards, to validate an idea quickly. ROS 2 runs on a Raspberry Pi.',lib:'Print a camera mount; try the software on a Raspberry Pi.'},
+{id:'git',g:3,t:'Git, CI/CD',book:'Collaborate with other people and release code more easily.',lib:'Share the code with the rest of the project team.'},
+{id:'docker',g:3,t:'Docker',book:'Set up an environment with the right Ubuntu and ROS 2 versions, for several projects and for testing.',lib:'Run the same ROS 2 setup on every team member\'s computer.'},
+{id:'dds',g:3,t:'DDS, networking',book:'ROS 2 communication relies on DDS, the Data Distribution Service. Some projects need you to dig into it, and into networking.',lib:'Watch the robot from a laptop over the library\'s Wi-Fi.'},
+{id:'vision',g:3,t:'Vision and ML',book:'Image processing and machine learning: get information out of cameras, laser scanners and depth sensors, with libraries such as OpenCV.',lib:'Recognize the book\'s spine on the shelf.'}];
+const SKI=Object.fromEntries(SK.map(s2=>[s2.id,s2]));
+const dependents=id=>SK.filter(s2=>(s2.pre||[]).includes(id)).map(s2=>s2.id);
+const worksWith=id=>[...(SKI[id].with||[]),...SK.filter(s2=>(s2.with||[]).includes(id)).map(s2=>s2.id)];
+/* the map of skills: four groups; o.sel highlights one skill and draws its links; o.on is a set of skills to light up */
+function skillMap(x0,y0,x1,y1,o={}){const W=x1-x0,H=y1-y0,vert=W<500,fz=o.fz||(vert?11.5:12),gap=10;let s='';const pos={};
+const cols=vert?2:4,rows=vert?2:1,gw=(W-gap*(cols-1))/cols,ch=fz*2.3,cg=fz*.6,top=fz*2.2;
+const gh=k=>top+SK.filter(q=>q.g===k).length*(ch+cg)+cg;const rowH=vert?[Math.max(gh(0),gh(1)),Math.max(gh(2),gh(3))]:[Math.max(...[0,1,2,3].map(gh))];
+const order=vert?[[0,1],[2,3]]:[[1,2,0,3]];
+order.forEach((rw,ri)=>rw.forEach((g,ci)=>{const bx=x0+ci*(gw+gap),by=y0+(ri?rowH[0]+gap:0),bh=rowH[ri];s+=`<rect x="${f(bx)}" y="${f(by)}" width="${f(gw)}" height="${f(bh)}" rx="10" fill="rgba(7,31,77,.5)" stroke="var(--faint)" vector-effect="non-scaling-stroke"/>`+`<text x="${f(bx+10)}" y="${f(by+fz*1.45)}" style="font:700 ${f(Math.min(fz*1.15,(gw-18)/(GRP[g].length*.52)))}px 'Barlow Condensed',sans-serif;fill:${o.gHot===g?'var(--acc)':'var(--mute)'}">${esc(GRP[g])}</text>`;
+SK.filter(q=>q.g===g).forEach((q,k)=>{const cx=bx+8,cy=by+top+k*(ch+cg),cw=gw-16;pos[q.id]=[cx,cy,cw,ch]})}));
+const sel=o.sel,pre=sel?(SKI[sel].pre||[]):[],dep=sel?dependents(sel):[],ww=sel?worksWith(sel):[];
+/* links of the selected skill */
+const link=(a,b,col,dash)=>{const A=pos[a],B=pos[b];if(!A||!B)return'';const ax=A[0]+A[2]/2,ay=A[1]+A[3]/2,bx=B[0]+B[2]/2,by=B[1]+B[3]/2,sameX=Math.abs(ax-bx)<4;let p,q,c1,c2;
+if(sameX){const side=A[0]+A[2]+2;p=[side,ay];q=[B[0]+B[2]+2,by];const bulge=7;c1=[side+bulge,ay];c2=[q[0]+bulge,by]}else{const dir=bx>ax?1:-1;p=[dir>0?A[0]+A[2]:A[0],ay];q=[dir>0?B[0]:B[0]+B[2],by];const mx=(p[0]+q[0])/2;c1=[mx,ay];c2=[mx,by]}
+if(vert&&!sameX&&Math.abs(ay-by)>40){p=[ax,by>ay?A[1]+A[3]:A[1]];q=[bx,by>ay?B[1]:B[1]+B[3]];const my=(p[1]+q[1])/2;c1=[ax,my];c2=[bx,my]}
+const dx=q[0]-c2[0],dy=q[1]-c2[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,hx=q[0]-ux*7,hy=q[1]-uy*7;return`<path d="M${f(p[0])},${f(p[1])}C${f(c1[0])},${f(c1[1])} ${f(c2[0])},${f(c2[1])} ${f(hx)},${f(hy)}" fill="none" stroke="${col}" stroke-width="1.8"${dash?' stroke-dasharray="5 4"':''}/>`+(dash?'':`<path d="M${f(q[0])},${f(q[1])}L${f(hx-uy*4)},${f(hy+ux*4)}L${f(hx+uy*4)},${f(hy-ux*4)}Z" fill="${col}"/>`)};
+let ln='';for(const p of pre)ln+=link(p,sel,'var(--cf)');for(const d of dep)ln+=link(sel,d,'var(--line)');for(const w of ww)ln+=link(sel,w,'var(--mute)',true);
+for(const q of SK){const[cx,cy,cw,chh]=pos[q.id],isS=q.id===sel,isP=pre.includes(q.id),isD=dep.includes(q.id),isW=ww.includes(q.id),on=o.on?o.on.has(q.id):true,dim=o.on&&!on&&!isS;
+const fill=isS?'var(--acc)':on&&o.on?'rgba(255,210,63,.2)':'var(--term)',stroke=isS?'var(--acc)':isP?'var(--cf)':isD?'var(--line)':on&&o.on?'var(--acc)':'var(--faint)';
+s+=`<g data-sk="${q.id}" style="cursor:pointer" opacity="${dim?.4:1}" role="button" tabindex="0" aria-label="${esc(q.t)}"><rect x="${f(cx)}" y="${f(cy)}" width="${f(cw)}" height="${f(chh)}" rx="${f(chh/2)}" fill="${fill}" stroke="${stroke}" stroke-width="${isS||isP||isD?2:1.2}" vector-effect="non-scaling-stroke"/>`+mono(cx+12,cy+chh/2+fz*.36,q.t,Math.min(fz,(cw-22)/(q.t.length*.6)),isS?'#0b2a63':'var(--ink)')+((isP||isD||isW)?(cw-24-q.t.length*fz*.6>fz*3?mono(cx+cw-10,cy+chh/2+fz*.32,isP?'first':isD?'next':'with',fz*.78,isP?'var(--cf)':'var(--mute)','end'):`<circle cx="${f(cx+cw-9)}" cy="${f(cy+chh/2)}" r="3.5" fill="${isP?'var(--cf)':'var(--mute)'}"/>`):'')+'</g>'}
+return{s:s+ln,h:(vert?rowH[0]+gap+rowH[1]:rowH[0])}}
+
+/* ===== the three phases, with the part of the roadmap a step uses ===== */
+function phaseStrip(x0,y0,x1,y1,o){const W=x1-x0,H=y1-y0,fz=o.fz||12,vert=W<560;let s='';const ph=[['1 · Discovery','Parts 1, 2 and 3 of the book'],['2 · Exploration','the roadmap: '+(o.focus||'pick skills')],['3 · Specialization','one field, for a project or a job']];
+const box=(bx,by,bw,bh,k)=>{const cur=o.cur===k,done=k<o.cur;return`<g><rect x="${f(bx)}" y="${f(by)}" width="${f(bw)}" height="${f(bh)}" rx="10" fill="${cur?'rgba(255,210,63,.13)':'rgba(7,31,77,.62)'}" stroke="${cur?'var(--acc)':'var(--line)'}" stroke-width="${cur?2:1.2}" vector-effect="non-scaling-stroke"/><text x="${f(bx+10)}" y="${f(by+fz*1.5)}" style="font:700 ${f(fz*1.3)}px 'Barlow Condensed',sans-serif;fill:${cur?'var(--acc)':'var(--ink)'}">${esc(ph[k][0])}${done?' ✓':''}</text>`+wrapMono(bx+10,by+fz*3.1,bw-20,ph[k][1],fz*.86,cur?'var(--ink)':'var(--mute)')+'</g>'};
+if(!vert){const bw=(W-2*28)/3;for(let k=0;k<3;k++){const bx=x0+k*(bw+28);s+=box(bx,y0,bw,H,k);if(k<2)s+=arrowLn([bx+bw+4,y0+H/2],[bx+bw+24,y0+H/2],'var(--line)',1.6)}
+if(o.chips){const bx=x0+bw+28;s+=flowChips(o.chips,bx+10,y0+H-fz*1.6-(chipRows(o.chips,bw-20,fz*.78)-1)*(fz*.78*1.75+6),bw-20,fz*.78)}}
+else{const bh=(H-2*12)/3;for(let k=0;k<3;k++){const by=y0+k*(bh+12);s+=box(x0,by,W,bh,k)}if(o.chips){const by=y0+bh+12;s+=flowChips(o.chips,x0+10,by+bh-fz*1.3,W-20,fz*.78)}}
+return s}
+function wrapMono(x,y,w,t2,fz,col){const per=Math.max(8,Math.floor(w/(fz*.6))),words=t2.split(' '),L=[];let cur='';for(const wd of words){if((cur+' '+wd).trim().length>per){L.push(cur.trim());cur=wd}else cur+=' '+wd}if(cur.trim())L.push(cur.trim());return L.map((l,i)=>mono(x,y+i*fz*1.3,l,fz,col)).join('')}
+
+/* ===== from a wheel to ROS 2: the hardware chain, in four stages ===== */
+const HST=['A driver','A node around it','ros2_control','In Gazebo'];
+function hwDiag(x0,y0,x1,y1,o){const W=x1-x0,H=y1-y0,fz=o.fz||12,st=o.stage,vert=W<520,T=o.T,th=o.theta||0,gz=st===3;let s='';
+const fitm=(t,sz,w)=>Math.min(sz,w/(t.length*.6));
+const box=(r,title,subs,col='var(--line)',fill='rgba(7,31,77,.62)')=>{const w=r[2]-r[0]-16,ts=Math.min(fz*1.2,w/(title.length*.48));let q=`<rect x="${f(r[0])}" y="${f(r[1])}" width="${f(r[2]-r[0])}" height="${f(r[3]-r[1])}" rx="10" fill="${fill}" stroke="${col}" stroke-width="1.3" vector-effect="non-scaling-stroke"/><text x="${f(r[0]+8)}" y="${f(r[1]+fz*1.45)}" style="font:700 ${f(ts)}px 'Barlow Condensed',sans-serif;fill:var(--ink)">${esc(title)}</text>`;(subs||[]).forEach((t,k)=>{q+=mono(r[0]+8,r[1]+fz*2.7+k*fz*1.05,t,fitm(t,fz*.78,w),'var(--mute)')});return q};
+const inner=(x,y,w,lines,col='var(--line)')=>{const h=fz*(.8+1.2*lines.length);let q=`<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="7" fill="var(--term)" stroke="${col}" stroke-width="1.1" vector-effect="non-scaling-stroke"/>`;lines.forEach((l,k)=>{q+=mono(x+7,y+fz*1.25+k*fz*1.2,l[0],fitm(l[0],fz*.8,w-14),l[1]||'var(--ink)')});return[q,y+h]};
+/* boxes, and a band for the two flows: commands toward the wheel, states back */
+const band=vert?fz*3.3:fz*2.6;let A,B,Cb,D;if(!vert){const g=12,yb=y1-band,wA=W*.14,wB=W*.15,wD=W*.23,wC=W-wA-wB-wD-3*g;A=[x0,y0,x0+wA,yb];B=[A[2]+g,y0,A[2]+g+wB,yb];Cb=[B[2]+g,y0,B[2]+g+wC,yb];D=[Cb[2]+g,y0,x1,yb]}
+else{const g=10,xb=x1-band,hA=H*.15,hB=H*.12,hD=H*.19,hC=H-hA-hB-hD-3*g;A=[x0,y0,xb,y0+hA];B=[x0,A[3]+g,xb,A[3]+g+hB];Cb=[x0,B[3]+g,xb,B[3]+g+hC];D=[x0,Cb[3]+g,xb,y1]}
+/* A: the wheel, with its encoder disc, or a simulated joint */
+s+=box(A,gz?'Wheel joint':'Motor',[gz?'simulated':'+ encoder'],gz?'var(--cf)':'var(--line)',gz?'rgba(23,80,155,.55)':undefined);
+{const aw=A[2]-A[0],ah=A[3]-A[1],r=vert?Math.min(ah*.3,aw*.2):Math.min(aw*.27,ah*.2),cx=vert?A[2]-r*1.5-8:(A[0]+A[2])/2,cy=vert?(A[1]+A[3])/2:A[1]+fz*3.4+(A[3]-A[1]-fz*3.4)/2;s+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(r)}" fill="#3a4356" stroke="#c9c9c9" stroke-width="3"/>`;for(let k=0;k<4;k++){const a=th+k*Math.PI/2;s+=`<line x1="${f(cx)}" y1="${f(cy)}" x2="${f(cx+r*.9*Math.cos(a))}" y2="${f(cy+r*.9*Math.sin(a))}" stroke="#c9c9c9" stroke-width="2"/>`}
+if(!gz)for(let k=0;k<16;k++){const a=k/16*2*Math.PI+th;s+=`<line x1="${f(cx+r*1.14*Math.cos(a))}" y1="${f(cy+r*1.14*Math.sin(a))}" x2="${f(cx+r*1.32*Math.cos(a))}" y2="${f(cy+r*1.32*Math.sin(a))}" stroke="var(--cf)" stroke-width="2"/>`}}
+/* B: the motor board, or Gazebo's physics */
+s+=gz?box(B,'Gazebo',['physics'],'var(--cf)','rgba(23,80,155,.35)'):box(B,'Motor board',vert?['speed in · ticks out · USB']:['speed in','ticks out','over USB']);
+/* C: what runs on the computer */
+s+=box(Cb,['Python script','wheel_driver','ros2_control_node','ros2_control_node'][st],[['no ROS yet','a node (rclpy)','controller manager','started by Gazebo'][st]],st>=2?'var(--acc)':'var(--line)');
+{const ix=Cb[0]+8,iw=Cb[2]-Cb[0]-16;let y=Cb[1]+fz*3.4,q;const gp=fz*.6;
+const parts=st===0?[[['motor = MotorDriver(port)','var(--cf)'],['motor.set_speed(4.0)'],['motor.read_position()']]]:st===1?[[['MotorDriver inside','var(--cf)'],['sub: /wheel_speed'],['pub: /joint_states']],[['parameter','var(--mute)'],['port: /dev/ttyUSB0']]]:[[[gz?'GazeboSimSystem plugin':'hardware plugin (C++)',gz?'var(--cf)':'var(--acc)'],[gz?'moves the simulated joints':'read() · write()']],[['interfaces','var(--mute)'],['cmd: velocity'],['state: position, velocity']],[['controllers','var(--mute)'],['diff_drive_controller'],['joint_state_broadcaster']]];
+for(const lines of parts){[q,y]=inner(ix,y,iw,lines);s+=q;y+=gp}}
+/* D: what the rest of ROS 2 sees */
+s+=box(D,'ROS 2',[st?'topics':''],st?'var(--line)':'var(--faint)');{const tp=st===0?[['no topics yet','var(--mute)']]:st===1?[['/wheel_speed','var(--acc)'],['/joint_states','var(--cf)']]:[['/diff_drive_controller','var(--acc)'],['  /cmd_vel','var(--acc)'],['/joint_states','var(--cf)'],['/tf','var(--cf)']],w=D[2]-D[0]-16,two=vert&&tp.length>2;tp.forEach((l,k)=>{const col2=two&&k>=2,x=D[0]+8+(col2?w/2:0),yy=D[1]+fz*(vert?3.9:4.1)+(col2?k-2:k)*fz*1.25;s+=mono(x,yy,l[0],fitm(l[0],fz*.8,two?w/2-4:w),l[1])})}
+/* connectors between boxes */
+const ctr=r=>[(r[0]+r[2])/2,(r[1]+r[3])/2];for(const[a,b]of[[A,B],[B,Cb],[Cb,D]]){const on=b!==D||st>0,p=vert?[(a[0]+a[2])/2,a[3]]:[a[2],(a[1]+a[3])/2],q2=vert?[(b[0]+b[2])/2,b[1]]:[b[0],(b[1]+b[3])/2];s+=`<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q2[0])}" y2="${f(q2[1])}" stroke="var(--line)" stroke-width="1.5" opacity="${on?1:.3}"/>`}
+/* the flows */{const from=st===0?Cb:D,a=ctr(from),b=ctr(A),k1=vert?[x1-band*.68,0]:[0,y1-band*.68],k2=vert?[x1-band*.22,0]:[0,y1-band*.22];
+const seg=(k,rev,col,lab)=>{const p=vert?[k[0],a[1]]:[a[0],k[1]],q2=vert?[k[0],b[1]]:[b[0],k[1]],[s0,e0]=rev?[q2,p]:[p,q2],ang=Math.atan2(e0[1]-s0[1],e0[0]-s0[0]);let w=`<line x1="${f(s0[0])}" y1="${f(s0[1])}" x2="${f(e0[0])}" y2="${f(e0[1])}" stroke="${col}" stroke-width="1.6" opacity=".7"/>`;w+=`<path d="M${f(e0[0])},${f(e0[1])}L${f(e0[0]-9*Math.cos(ang)+4.5*Math.sin(ang))},${f(e0[1]-9*Math.sin(ang)-4.5*Math.cos(ang))}L${f(e0[0]-9*Math.cos(ang)-4.5*Math.sin(ang))},${f(e0[1]-9*Math.sin(ang)+4.5*Math.cos(ang))}Z" fill="${col}"/>`;
+if(T!=null&&o.speed)for(let m=0;m<3;m++){const u=((T*.45+m/3)%1+1)%1;w+=`<circle cx="${f(lerp(s0[0],e0[0],u))}" cy="${f(lerp(s0[1],e0[1],u))}" r="3.3" fill="${col}"/>`}
+const dx=rev?e0[0]:s0[0];w+=vert?`<text transform="translate(${f(k[0]-4)},${f((s0[1]+e0[1])/2)}) rotate(-90)" text-anchor="middle" style="font:500 ${f(fz*.72)}px 'IBM Plex Mono',monospace;fill:${col}">${lab}</text>`:mono(dx+8,k[1]+fz*.26,lab,fz*.72,col);return w};
+s+=seg(k1,false,'var(--acc)','commands')+seg(k2,true,'var(--cf)','states')}
+return s}
+
+/* ===== hero ===== */
+const HS=[{name:'Discovery done',P:11,still:6},{name:'Real hardware',P:12,still:9},{name:'Map with SLAM',P:12,still:11.4},{name:'Navigate with Nav2',P:13,still:12.4},{name:'Find the book',P:10,still:7},{name:'Pick what to learn',P:11,still:8}];
+const HC=['Discovery is done: Parts 1 to 3 gave you nodes and the ways they communicate, parameters and launch files, then TF, URDF and Gazebo. Here is the robot you built, in a library world. The next phase is exploration, and the library robot, a typical university project in the book, shows what it can bring.',
+'Robotics software ends up moving hardware. First, a driver for the motor board; then a node around it, with topics and parameters. Later, ros2_control replaces that node with a controller manager, a C++ hardware plugin and ready-made controllers, and the same controllers run in Gazebo.',
+'SLAM with slam_toolbox: the robot drives through every aisle, and each lidar scan fills in the map, free space in light, shelves and walls in dark. Then map_saver_cli writes the map to an image and a YAML file. This drive is shown at seven times its speed.',
+'Nav2 on the saved map. A goal in front of the third shelf; the planner finds a path on the costmap, where obstacles grow by the robot\'s size, and the controller follows it. A book cart blocks the aisle: the lidar sees it, the costmap marks it, and the planner finds a way around. Shown at twice the speed.',
+'At the shelf, a camera takes over: hardware interfacing to bring its images into ROS 2, then image processing, for example with OpenCV, to recognize the book\'s spine.',
+'The library robot picks its own skills from the roadmap: Nav2, hardware interfacing for the camera, image processing, then mechanics to design your own base. That\'s learning for a goal: what the project needs, when it needs it.'];
+const H={el:$('#hero'),vis:true,still:0,st:0,s0:0};
+function hLay(W){if(W<640){const fs=clamp(13*520/W,14,20);return{nr:1,VW:520,VH:1240,fs,fz:fs*.64,lh:fs*1.04,card:[16,16,504,360],g:[16,376,504,696],gv:1,a3:[16,712,504,1224]}}
+if(W<1000)return{nr:0,md:1,VW:720,VH:1080,fs:13,fz:12,lh:17,card:[16,16,704,392],g:[16,408,704,560],gv:0,a3:[16,576,704,1064]};
+return{nr:0,VW:1200,VH:640,fs:13,fz:11.6,lh:16.6,card:[24,24,480,616],g:[512,24,1176,196],gv:0,a3:[512,212,1176,616]}}
+H.draw=function(){const el=this.el,L=hLay(el.clientWidth||900);el.setAttribute('viewBox',`0 0 ${L.VW} ${L.VH}`);el.style.aspectRatio=`${L.VW} / ${L.VH}`;this.L=L;
+el.innerHTML=`<defs>${clipR('hclip',L.card)}${clipR('hpa',L.a3)}</defs><g class="dyn"></g>`;this.d=$('.dyn',el)};
+const HR=[
+[['# After the book, you can:','m',0],['Part 1  install ROS 2, explore its core concepts','',.3],['Part 2  write nodes; topics, services, actions;','',.6],['        parameters and launch files','',.75],['Part 3  TF, URDF and Gazebo: a simulated robot','',1],['','',1.2],['$ ros2 launch my_robot_bringup my_robot.launch.xml','ok',1.6],['$ ros2 run teleop_twist_keyboard teleop_twist_keyboard','ok',2.2],['i  → linear.x 0.5','ok',2.8],['','',3],['# Discovery: done','n',4.2],['# Exploration: now','n',4.8],['# Specialization: later','m',5.4]],
+[['# 1. a driver: talk to the motor board','m',0],['motor = MotorDriver("/dev/ttyUSB0")','',.3],['motor.set_speed(4.0)      # rad/s','',.6],['motor.read_position()     # encoder','',.9],['','',1.1],['# 2. the driver inside a node','m',3],['$ ros2 run my_robot_driver wheel_driver','ok',3.3],['$ ros2 topic pub /wheel_speed std_msgs/msg/Float64 …','ok',3.8],['','',4],['# 3. later: ros2_control (C++, lifecycle, components)','m',6],['$ ros2 control list_controllers','ok',6.3],['diff_drive_controller    …/DiffDriveController    active','c',6.8],['joint_state_broadcaster  …/JointStateBroadcaster  active','c',7],['','',7.2],['# 4. in Gazebo: gz_ros2_control, same controllers','m',9]],
+[['$ ros2 launch my_robot_bringup my_robot.launch.xml','ok',0],['# + a lidar in the URDF, bridged to /scan','m',.4],['$ ros2 launch slam_toolbox online_async_launch.py','ok',.8],['$ ros2 run teleop_twist_keyboard teleop_twist_keyboard','ok',1.3],['# drive every aisle; RViz shows /map grow','m',1.8],['','',2],['$ ros2 run nav2_map_server map_saver_cli -f ~/library_map','ok',10.2],['[INFO] […] [map_saver]: Saving map from \'map\' topic to','c',10.7],['    \'/home/<user>/library_map\' file','c',10.7],['[INFO] […] [map_saver]: Map saved successfully','c',11.1],['# library_map.pgm + library_map.yaml','m',11.3]],
+[['$ ros2 launch nav2_bringup bringup_launch.py \\','ok',0],['    use_sim_time:=True map:=$HOME/library_map.yaml','ok',.2],['# lifecycle_manager: configure, then activate,','m',.7],['#   map_server, amcl, planner_server, controller_server, …','m',.85],['# RViz, 2D Pose Estimate → /initialpose (amcl)','m',1.4],['# RViz, 2D Goal Pose → /goal_pose','m',1.9],['planner_server: a path on the global costmap','c',2.4],['controller_server: velocity commands → /cmd_vel','c',2.9],['','',3.1],['# a book cart blocks the aisle','e',99],['obstacle layer: the lidar marks it','c',99],['planner_server: a new path, around the shelves','c',99],['','',99],['# goal reached: facing the third shelf','n',99]],
+[['# at the shelf: a camera in the URDF,','m',0],['#   bridged to a sensor_msgs/msg/Image topic','m',.2],['# a node subscribes to the images and,','m',1.2],['#   with OpenCV, looks for the book\'s spine','m',1.4],['','',1.6],['# skills: hardware interfacing (the camera),','n',3.4],['#   image processing (vision)','n',3.6],['','',3.8],['# found: third shelf, 6.0 m from the wall','ok',6]],
+[['# Library robot, a typical university project','m',0],['1. Nav2: map the library, move in it','',.5],['2. a camera: choose, test, integrate it','',1],['   (hardware interfacing)','',1.1],['3. image processing to recognize books','',1.6],['4. an existing mobile base first,','',2.1],['   then your own design (mechanics, CAD)','',2.2],['','',2.4],['# learn what the project needs,','n',3.4],['#   when it needs it','n',3.6],['# explore, then specialize','m',4.6]]];
+const HT=['Discovery: done','Real hardware','Map with SLAM','Navigate with Nav2','Find the book','Pick what to learn'];
+const HCH=[null,[{t:'Hardware interface',col:'var(--acc)'},{t:'ros2_control',col:'var(--acc)'}],[{t:'Nav2: SLAM',col:'var(--acc)'},{t:'Linux',op:1}],[{t:'Nav2',col:'var(--acc)'},{t:'Actions',op:1},{t:'Lifecycle nodes',op:1},{t:'Components',op:1}],[{t:'Hardware interface',col:'var(--acc)'},{t:'Vision and ML',col:'var(--acc)'}],[{t:'Nav2',col:'var(--acc)'},{t:'Hardware interface',col:'var(--acc)'},{t:'Vision and ML',col:'var(--acc)'},{t:'Mechanics, CAD',col:'var(--acc)'}]];
+/* a 3D library for the first step: the robot among the shelves */
+const SH3=[[5.5,2.125,5,.25,1.1],[5.5,3.625,5,.25,1.1],[5.5,5.125,5,.25,1.1],[1.25,5.5,1,1.5,.75]];
+function libModel(x,y,a,q){const B=mkRobot(P0,{x:1}),M={mats:{green:MATS.gzgreen,gray:MATS.gzgray,shelf:[.55,.42,.3,1],table:[.62,.52,.4,1]},links:[{n:'world'},...SH3.map((b,i)=>({n:'shelf'+i,v:{t:'box',s:[b[2],b[3],b[4]],xyz:[b[0],b[1],b[4]/2],rpy:[0,0,0],mat:i===3?'table':'shelf'}})),...B.links],joints:[{n:'w',ty:'fixed',p:'world',c:'base_footprint',xyz:[x,y,0],rpy:[0,0,a]},...SH3.map((b,i)=>({n:'s'+i,ty:'fixed',p:'world',c:'shelf'+i,xyz:[0,0,0]})),...B.joints]};return M}
+/* a camera picture of the shelf: book spines, one of them found */
+function camView(r,t,fz){const[x0,y0,x1,y1]=r,W=x1-x0,H=y1-y0;let s=`<rect x="${f(x0)}" y="${f(y0)}" width="${f(W)}" height="${f(H)}" rx="6" fill="#2a1f17" stroke="var(--cf)" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`;const cols=['#8b3a3a','#2f5d8a','#c9a227','#3f7d4e','#6b4c9a','#b5651d','#4a6670','#9c2f5c','#2e7d7a','#a0522d','#556b2f','#7b3f61'];let bx=x0+W*.05,k=0;const shelfY=y0+H*.86,target=6;
+while(bx<x1-W*.06){const bw=W*(.045+.025*((k*37)%5)/4),bh=H*(.5+.25*((k*53)%7)/6);s+=`<rect x="${f(bx)}" y="${f(shelfY-bh)}" width="${f(bw)}" height="${f(bh)}" fill="${cols[k%cols.length]}" stroke="rgba(0,0,0,.35)"/>`+`<line x1="${f(bx+bw*.2)}" y1="${f(shelfY-bh*.85)}" x2="${f(bx+bw*.8)}" y2="${f(shelfY-bh*.85)}" stroke="rgba(255,255,255,.35)"/>`;
+if(k===target&&t>=1.6){const pad=3,u=clamp((t-1.6)/1.2,0,1),lab=u<1?'searching…':'the book';s+=`<rect x="${f(bx-pad)}" y="${f(shelfY-bh-pad)}" width="${f(bw+2*pad)}" height="${f(bh+2*pad)}" fill="none" stroke="var(--acc)" stroke-width="2.4" opacity="${f(.35+.65*u)}"/>`+tagAt(bx+bw/2,shelfY-bh-pad-fz*.9,lab,fz*.8,'var(--acc)')}bx+=bw+W*.006;k++}
+s+=`<rect x="${f(x0)}" y="${f(shelfY)}" width="${f(W)}" height="${f(H*.06)}" fill="#6d5034"/>`+mono(x0+8,y0+fz*1.3,'/camera/image',fz*.8,'var(--cf)');return s}
+H.tick=function(T){if(!this.d)return;const L=this.L,si=this.st,S=HS[si],t=started?(((T-this.s0)%S.P)+S.P)%S.P:S.still,[cx0,cy0,cx1,cy1]=L.card,fs=L.fs;let fz=L.fz,lh=L.lh;
+const tx=cx0+16,ty0=cy0+(L.nr?fs*1.3:24),y0=ty0+(L.nr?fs*1.15:20),cw=cx1-cx0-16,[gx0,gy0,gx1,gy1]=L.g,gfz=L.nr?L.fs*.8:L.md?12:11.5,A=L.a3;
+let rows=typed(HR[si],t),ps='';
+const focus=['the basics are done','hardware interface, ros2_control','Nav2, with SLAM','Nav2: localize, plan, follow','hardware interface, vision','what your goal needs'][si];
+const dg=phaseStrip(gx0,gy0,gx1,gy1,{fz:gfz,cur:si===0?(t<4.2?0:1):si===5&&t>=4.6?2:1,focus,chips:HCH[si]});
+if(si===0){const x=lerp(1.4,4.6,clamp((t-2.8)/7,0,1)),q={base_right_wheel_joint:wrapA((x-1.4)/.1),base_left_wheel_joint:wrapA((x-1.4)/.1)},w=A[2]-A[0],h=A[3]-A[1],C=camAt(-1.95,.5,Math.min(w,h)*.42,(A[0]+A[2])/2,(A[1]+A[3])/2+h*.08,[x+.6,1.6,.3]);
+const M=libModel(x,1,0,q);ps=pane(A,'gz','Gazebo · the robot from Part 3',scene(C,M,{q,grid:gridAt(x,2,4.5,.5,GZG),marks:true}).s,'hpa',['❚❚','RTF 98 %'])}
+if(si===1){const sp=4,th=started?T*sp*.35:0;ps=pane(A,'rv','From the wheel to ROS 2',hwDiag(A[0]+12,A[1]+40,A[2]-12,A[3]-14,{stage:t<3?0:t<6?1:t<9?2:3,T:started?T:null,speed:sp,theta:th,fz:L.nr?14:L.md?13:12.5}),'hpa')}
+if(si===2){const F=mapFit([A[0],A[1]+30,A[2],A[3]]),st=Math.min(t,9.6)*SLAM.T/9.6,S2=new Uint8Array(LW*LH);for(let c=0;c<LW*LH;c++)S2[c]=SLAM.REV[c]<=st?SLAM.OCC[c]:0;
+const p=poseAt(SLAM.poses,st),M2=new Uint8Array(LW*LH),hits=t<9.6?scanInto(M2,WORLD,p[1],p[2],p[3]):null,img=mapURL(S2),a0=F.P(0,WY);
+let b=`<image href="${img}" x="${f(a0[0])}" y="${f(a0[1])}" width="${f(WX*F.s)}" height="${f(WY*F.s)}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`+robotTop(F,p[1],p[2],p[3],{rays:hits});
+const pct=Math.round(100*SLAM.REV.filter(v=>v<=st).length/(LW*LH));b+=mono(A[2]-12,A[3]-12,t<9.6?`seen: ${pct} % · ×7 speed`:'map saved',gfz*.9,'var(--mute)','end');ps=mapPane(A,'RViz · Map (/map)',b,'hpa')}
+if(si===3){const F=mapFit([A[0],A[1]+30,A[2],A[3]]),nt=Math.min(t*2,NAVT.T),p=poseAt(NAVT.poses,nt),seen=NAVT.seen>=0&&nt>=NAVT.seen,S3=seen?NAVT.S1:NAVT.S0,img=seen?(NAVT.url1||(NAVT.url1=mapURL(NAVT.S1))):(NAVT.url0||(NAVT.url0=mapURL(NAVT.S0))),a0=F.P(0,WY);
+let b=`<image href="${img}" x="${f(a0[0])}" y="${f(a0[1])}" width="${f(WX*F.s)}" height="${f(WY*F.s)}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`;if(nt>=1.2)b+=cartSVG(F,CART,seen);
+if(t>=2.4)b+=pathSVG(F,seen?NAVT.P1:NAVT.P1,seen?'rgba(255,210,63,.3)':'var(--acc)',seen?1.6:2.6,seen?'5 4':'');if(seen)b+=pathSVG(F,NAVT.P2,'var(--acc)',2.6);if(t>=1.9)b+=goalSVG(F,...NAVT.goal);
+const M3=new Uint8Array(LW*LH),both=nt>=1.2?WCART:WORLD;b+=robotTop(F,p[1],p[2],p[3],{rays:nt<NAVT.T?scanInto(M3,both,p[1],p[2],p[3]):null});
+b+=mono(A[2]-12,A[3]-12,nt>=NAVT.T?'goal reached':'×2 speed',gfz*.9,'var(--mute)','end');ps=mapPane(A,'RViz · Map, costmap, path',b,'hpa');
+const ev=NAVT.seen/2;rows=typed(HR[3].map((r,i)=>i>=9&&i<=12?[r[0],r[1],ev+.3+(i-9)*.4]:i===13?[r[0],r[1],NAVT.T/2]:r),t)}
+if(si===4){const w=A[2]-A[0],h=A[3]-A[1],split=w>h*1.25,mr=split?[A[0],A[1]+30,A[0]+w*.5,A[3]]:[A[0],A[1]+30,A[2],A[1]+h*.52],cr=split?[A[0]+w*.53,A[1]+46,A[2]-12,A[3]-16]:[A[0]+12,A[1]+h*.56,A[2]-12,A[3]-14],F=mapFit(mr),p=NAVT.poses[NAVT.poses.length-1],a0=F.P(0,WY);
+let b=`<image href="${NAVT.url0||(NAVT.url0=mapURL(NAVT.S0))}" x="${f(a0[0])}" y="${f(a0[1])}" width="${f(WX*F.s)}" height="${f(WY*F.s)}" preserveAspectRatio="none" style="image-rendering:pixelated"/>`+robotTop(F,p[1],p[2],p[3],{cam:true})+camView(cr,t,gfz);ps=mapPane(A,'RViz · Map and Camera',b,'hpa')}
+if(si===5){const sm=skillMap(A[0]+12,A[1]+40,A[2]-12,A[3]-12,{fz:L.nr?13:12,on:new Set(['nav2','hw','vision','mech'].filter((k,i)=>t>=.5*[1,2,3,4.2][i]))});ps=pane(A,'rv','The roadmap, for the library robot',sm.s,'hpa')}
+const card=txt(tx,ty0,HT[si],L.nr?fs*.78:13,' style="fill:var(--acc)"')+rowsSVG(rows,tx,y0,lh,fz,cw);
+this.d.innerHTML=ps+dg+`<rect x="${cx0}" y="${cy0}" width="${cx1-cx0}" height="${cy1-cy0}" rx="10" fill="var(--term)" stroke="var(--faint)" vector-effect="non-scaling-stroke"/><g clip-path="url(#hclip)">${card}</g>`};
+$('#hsteps').innerHTML=HS.map((h,i)=>`<button class="btn" type="button" data-h="${i}" aria-pressed="${i===0}">${i+1} · ${h.name}</button>`).join('');
+const hCap=()=>{$('#hcap').textContent=HC[H.st]};seg2($('#hsteps'),'data-h',v=>{H.st=+v;H.s0=T;paint(H);hCap()});hCap();
+
+
+/* ===== R: the map of skills ===== */
+const RS={sel:'r2c'};
+function skFig(el,opt){const g={el,vis:false,still:0};g.draw=function(){const w=this.el.clientWidth||640;this.vt=w<500;const VW=this.vt?360:640,fz=this.vt?11.5:12,pre=skillMap(0,0,VW-16,4000,{fz}),extra=opt&&opt.extra?opt.extra(VW):0,VH=Math.ceil(pre.h+16+extra);this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;Object.assign(this,{VW,VH,fz,mh:pre.h});this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};return g}
+const RMAP=skFig($('#rmap'));RMAP.tick=function(){if(!this.d)return;this.d.innerHTML=skillMap(8,8,this.VW-8,this.VH-8,{fz:this.fz,sel:RS.sel,gHot:SKI[RS.sel].g}).s};
+function rUI(){const q=SKI[RS.sel],pre=q.pre||[],dep=dependents(q.id),ww=worksWith(q.id),nm=a=>a.map(k=>SKI[k].t).join(', ');
+$('#rinfo').innerHTML=`<h4>${esc(q.t)} <span style="font:500 14px Barlow,sans-serif;color:var(--mute)">· ${esc(GRP[q.g])}</span></h4><p class="k">The book</p><p>${esc(q.book)}</p><p class="k">On a library robot</p><p>${esc(q.lib)}</p>`+(pre.length?`<p class="k">Learn first</p><p style="color:var(--cf)">${esc(nm(pre))}</p>`:'')+(dep.length?`<p class="k">Leads to</p><p>${esc(nm(dep))}</p>`:'')+(ww.length?`<p class="k">Works with</p><p>${esc(nm(ww))}</p>`:'');paint(RMAP)}
+function skPick(el,fn){el.addEventListener('click',e=>{const g=e.target.closest('[data-sk]');if(g)fn(g.dataset.sk)});el.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const g=e.target.closest('[data-sk]');if(g){e.preventDefault();fn(g.dataset.sk);requestAnimationFrame(()=>{const n=el.querySelector(`[data-sk="${g.dataset.sk}"]`);if(n)n.focus()})}})}
+skPick($('#rmap'),id=>{RS.sel=id;rUI()});
+
+/* ===== H: from a driver to ros2_control ===== */
+const HSt={st:0,speed:4,theta:0};
+$('#hstage').innerHTML=HST.map((n,i)=>`<button class="btn" type="button" data-hs="${i}" aria-pressed="${i===0}">${i+1} · ${n}</button>`).join('');
+const HCODE=[{file:'motor_driver.py',lang:'py',L:['import serial','','class MotorDriver:','    """Talks to the motor board over USB (a made-up protocol)."""','    def __init__(self, port):','        self.link = serial.Serial(port, 115200, timeout=0.1)','','    def set_speed(self, rad_per_s):','        self.link.write(f"V {rad_per_s:.2f}\\n".encode())','','    def read_position(self):','        self.link.write(b"P\\n")','        return float(self.link.readline())','','motor = MotorDriver("/dev/ttyUSB0")','motor.set_speed(4.0)','print(motor.read_position())'],hl:[3,8,11]},
+{file:'wheel_driver.py',lang:'py',L:['import rclpy','from rclpy.node import Node','from std_msgs.msg import Float64','from sensor_msgs.msg import JointState','from my_robot_driver.motor_driver import MotorDriver','','class WheelDriverNode(Node):','    def __init__(self):','        super().__init__("wheel_driver")','        self.declare_parameter("port", "/dev/ttyUSB0")','        self.motor = MotorDriver(self.get_parameter("port").value)','        self.create_subscription(Float64, "wheel_speed",','                                 self.callback_speed, 10)','        self.state_pub = self.create_publisher(JointState, "joint_states", 10)','        self.create_timer(0.02, self.publish_state)','','    def callback_speed(self, msg):','        self.motor.set_speed(msg.data)','','    def publish_state(self):','        msg = JointState()','        msg.header.stamp = self.get_clock().now().to_msg()','        msg.name = ["base_right_wheel_joint"]','        msg.position = [self.motor.read_position()]','        self.state_pub.publish(msg)','','# main() as in Chapter 4'],hl:[10,11,14,15]},
+{file:'my_robot.ros2_control.xacro',lang:'xml',L:['<ros2_control name="my_robot_hw" type="system">','    <hardware>','        <plugin>my_robot_hardware/MyRobotSystem</plugin>','        <param name="port">/dev/ttyUSB0</param>','    </hardware>','    <joint name="base_right_wheel_joint">','        <command_interface name="velocity" />','        <state_interface name="position" />','        <state_interface name="velocity" />','    </joint>','    <joint name="base_left_wheel_joint">','        <command_interface name="velocity" />','        <state_interface name="position" />','        <state_interface name="velocity" />','    </joint>','</ros2_control>','<!-- my_robot_hardware/MyRobotSystem: your C++ class,','     a hardware_interface::SystemInterface with','     on_init(), on_configure(), on_activate(),','     read() and write(), around MotorDriver -->'],hl:[3,7,8,9]},
+{file:'the same tag for Gazebo, and controllers.yaml',lang:'xml',L:['<ros2_control name="GazeboSimSystem" type="system">','    <hardware>','        <plugin>gz_ros2_control/GazeboSimSystem</plugin>','    </hardware>','    <!-- the same two joints and interfaces -->','</ros2_control>','<gazebo>','    <plugin filename="libgz_ros2_control-system.so"','            name="gz_ros2_control::GazeboSimROS2ControlPlugin">','        <parameters>$(find my_robot_bringup)/config/controllers.yaml</parameters>','    </plugin>','</gazebo>'],hl:[3,8,9,10],Y:['controller_manager:','  ros__parameters:','    update_rate: 50','    diff_drive_controller:','      type: diff_drive_controller/DiffDriveController','    joint_state_broadcaster:','      type: joint_state_broadcaster/JointStateBroadcaster','','diff_drive_controller:','  ros__parameters:','    left_wheel_names: ["base_left_wheel_joint"]','    right_wheel_names: ["base_right_wheel_joint"]','    wheel_separation: 0.45','    wheel_radius: 0.1','    base_frame_id: base_footprint']}];
+const HTm=Term($('#ht'),40);
+function hTerm(){const st=HSt.st,v=pyf(HSt.speed),pos=pyf(Math.round(HSt.theta*1000)/1000);let L;
+if(st===0)L=[['p','$ python3 motor_driver.py'],['',pos],['d','# the motor turns; nothing in ROS 2 knows about it']];
+else if(st===1)L=[['p','$ ros2 run my_robot_driver wheel_driver'],['p',`$ ros2 topic pub /wheel_speed std_msgs/msg/Float64 "{data: ${v}}"`],['p','$ ros2 topic echo /joint_states --field position'],['',`- ${pos}`],['','---'],['d','# a driver, bridged to ROS 2 with a topic in and a topic out']];
+else{const L1=[['p','$ ros2 run controller_manager spawner diff_drive_controller joint_state_broadcaster'],['p','$ ros2 control list_controllers'],['c','diff_drive_controller    diff_drive_controller/DiffDriveController      active'],['c','joint_state_broadcaster  joint_state_broadcaster/JointStateBroadcaster  active'],['p','$ ros2 control list_hardware_interfaces'],['','command interfaces'],['','\tbase_left_wheel_joint/velocity [available] [claimed]'],['','\tbase_right_wheel_joint/velocity [available] [claimed]'],['','state interfaces'],['','\tbase_left_wheel_joint/position'],['','\tbase_left_wheel_joint/velocity'],['','\tbase_right_wheel_joint/position'],['','\tbase_right_wheel_joint/velocity'],['p','$ ros2 topic pub /diff_drive_controller/cmd_vel geometry_msgs/msg/TwistStamped "{twist: {linear: {x: 0.5}}}"'],['d','# the controller\'s log: Received TwistStamped with zero timestamp, setting it to current time, this message will only be shown once']];
+L=st===2?L1:[['p','$ ros2 launch my_robot_bringup my_robot.launch.xml'],['d','# Gazebo loads gz_ros2_control, which starts the controller manager'],...L1]}HTm.set(L)}
+function hUI(why){const st=HSt.st,c=HCODE[st];$('#hfile').textContent=c.file;
+if(c.Y){$('#hcode').innerHTML=codeHTML(c.L,'xml')+`<span class="l" data-n=""> </span><span class="l" data-n="" style="color:var(--mute)"># config/controllers.yaml</span>`+codeHTML(c.Y,'yaml').replace(/data-n="(\d+)"/g,(m,n)=>`data-n="${+n+c.L.length+2}"`);mark($('#hcode'),c.hl)}else showCode($('#hcode'),c.L,c.lang,c.hl,[],false);
+for(const b of $$('[data-hs]'))b.setAttribute('aria-pressed',String(+b.dataset.hs===st));hTerm();
+const C=['A driver alone: a Python class that sends speed commands to the motor board over USB and reads the encoder. It works, but nothing in ROS 2 knows about it. Your board\'s real protocol will differ.','The same driver inside a node. A subscriber turns /wheel_speed messages into motor commands, a timer publishes the encoder\'s position on /joint_states, and a parameter holds the port. The driver is now bridged to ROS 2.','ros2_control. Your driver moves into a C++ hardware plugin, with a velocity command interface and position and velocity state interfaces per wheel. The controller manager loads the plugin and runs ready-made controllers: diff_drive_controller for motion and odometry, joint_state_broadcaster for /joint_states.','In Gazebo, gz_ros2_control\'s GazeboSimSystem plugin replaces yours, and Gazebo starts the controller manager with the same controllers.yaml. Swap one plugin, and the same controllers drive the simulation or the real robot.'];
+$('#hcap2').textContent=why==='speed'?`Wheel command: ${pyf(HSt.speed)} rad/s. ${HSt.speed===0?'The wheel stops.':'Commands flow toward the motor (yellow), encoder readings flow back (cyan).'}`:C[st];paint(HD)}
+seg2($('#hstage'),'data-hs',v=>{HSt.st=+v;hUI('stage')});
+$('#hsr').addEventListener('input',e=>{HSt.speed=+e.target.value;$('#hso').textContent=pyf(HSt.speed)+' rad/s';hUI('speed')});
+const HD={el:$('#hdiag'),vis:false,still:0};HD.draw=function(){const w=this.el.clientWidth||640;this.vt=w<520;const[VW,VH]=this.vt?[360,560]:[640,300];this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+HD.tick=function(T){if(!this.d)return;this.d.innerHTML=hwDiag(10,10,this.VW-10,this.VH-10,{stage:HSt.st,T:started&&HSt.speed?T:null,speed:HSt.speed,theta:HSt.theta,fz:this.vt?13:12})};
+
+
+/* ===== N: Nav2 on the library: SLAM, save, navigate ===== */
+const ROUTEP=(()=>{const P=[];for(let k=0;k<ROUTE.length-1;k++){const[a,b]=[ROUTE[k],ROUTE[k+1]],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.25));for(let i=0;i<n;i++)P.push([lerp(a[0],b[0],i/n),lerp(a[1],b[1],i/n)])}P.push(ROUTE[ROUTE.length-1]);return P})();
+const NS={mode:'slam',M:new Uint8Array(LW*LH),saved:null,R:{x:1.5,y:1,a:0,k:0,v:0,w:0},v:0,w:0,key:'k',explore:false,goal:null,P:null,oldP:null,cartR:null,cartG:null,W:WORLD,obs:new Set(),C:null,hits:null,bump:false,msg:'',nav:'idle',dirty:false};
+const NKEYS=[['u',1,1],['i',1,0],['o',1,-1],['j',0,1],['k',0,0],['l',0,-1],['m',-1,-1],[',',-1,0],['.',-1,1]];
+const NPRE=[['Shelf 2, front',5.5,2.875,PIH],['Shelf 3, front',6,4.375,PIH],['Top aisle',6,6.1,PIH],['Reading table',2.3,5.5,Math.PI]];
+const NTm=Term($('#nt'),40);
+const NV=$('#nmap'),nctx=NV.getContext('2d'),NSC=64;
+function nSize(){const d=Math.min(2,window.devicePixelRatio||1);if(NV.width!==640*d){NV.width=640*d;NV.height=448*d}nctx.setTransform(d,0,0,d,0,0)}
+const nP=(x,y)=>[x*NSC,(WY-y)*NSC];
+function hitsAt(G,x,y,r=.27){const i0=Math.floor((x-r)/CE),i1=Math.floor((x+r)/CE),j0=Math.floor((y-r)/CE),j1=Math.floor((y+r)/CE);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){if(i<0||j<0||i>=LW||j>=LH)return true;if(!G[j*LW+i])continue;const cx=clamp(x,i*CE,(i+1)*CE),cy=clamp(y,j*CE,(j+1)*CE);if(Math.hypot(cx-x,cy-y)<r)return true}return false}
+/* the planning costmap: the saved map's walls and unknown cells, plus what the lidar marked (the obstacle layer) */
+function nCost(){const S=NS.saved,G=new Uint8Array(LW*LH);for(let c=0;c<LW*LH;c++)G[c]=S[c]!==1||NS.obs.has(c)?1:0;NS.C=costmap(G);NS.SG=G}
+function nPlan(){const R=NS.R,g=NS.goal;if(!g)return false;const C=NS.C.slice();/* let the robot leave an inflated zone it stands in */const ri=Math.floor(R.x/CE),rj=Math.floor(R.y/CE);for(let b=-2;b<=2;b++)for(let a=-2;a<=2;a++){const i=ri+a,j=rj+b;if(i<0||j<0||i>=LW||j>=LH)continue;const c=j*LW+i;if(!isFinite(C[c])&&!NS.SG[c])C[c]=40}
+const P=astar(C,R.x,R.y,g[0],g[1]);if(P){NS.oldP=NS.P;NS.P=P;R.k=0;return true}NS.P=null;return false}
+const pLen=P=>{let s2=0;for(let k=1;k<P.length;k++)s2+=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);return s2};
+function nStep(dt){const R=NS.R;let moved=false;
+if(NS.mode==='slam'){if(NS.explore){if(!pursue(R,ROUTEP,dt*3,.5)){NS.explore=false;nUI('explored')}moved=true}else if(NS.v||NS.w){const sp=2,nx=R.x+NS.v*Math.cos(R.a)*dt*sp,ny=R.y+NS.v*Math.sin(R.a)*dt*sp,na=wrapA(R.a+NS.w*dt*sp);if(hitsAt(NS.W,nx,ny)){if(!NS.bump){NS.bump=true;NS.v=0;NS.w=0;nKeys();nUI('bump')}R.a=na}else{R.x=nx;R.y=ny;R.a=na}moved=true}
+NS.hits=scanInto(NS.M,NS.W,R.x,R.y,R.a)}
+else if(NS.mode==='nav'){const M=new Uint8Array(LW*LH);let fresh=false;NS.hits=scanInto(M,NS.W,R.x,R.y,R.a,(c,h)=>{if(h&&NS.cartG&&NS.cartG[c]&&!NS.obs.has(c)){NS.obs.add(c);fresh=true}});
+if(fresh){nCost();if(NS.nav==='driving'){const blocked=NS.P&&NS.P.slice(R.k||0).some(([x,y])=>!isFinite(NS.C[Math.floor(y/CE)*LW+Math.floor(x/CE)]));if(blocked){if(nPlan()){if(!NS.cartNoted){NS.cartNoted=1;NTm.push(['d',`# obstacle layer: the cart is in the costmap; the next path is ${pLen(NS.P).toFixed(1)} m`])}nUI('replan')}else{NS.nav='stuck';NTm.push(['w','# no path to the goal: bt_navigator runs its recovery behaviors']);nUI('stuck')}}}}
+if(NS.nav==='driving'&&NS.P){if(!pursue(R,NS.P,dt*2,.5)){const g=NS.goal,d=wrapA(g[2]-R.a);if(Math.abs(d)>.03)R.a=wrapA(R.a+Math.sign(d)*Math.min(Math.abs(d),1.4*dt*2));else{NS.nav='done';nUI('arrived')}}moved=true}}
+if(moved)nRead()}
+const SWC={0:'rgb(22,58,128)',1:'rgb(214,226,250)',2:'rgb(8,26,66)',3:'rgb(255,178,184)',4:'rgb(234,214,246)',5:'rgb(255,107,107)'};
+function nDraw(){nSize();const c=nctx,nav=NS.mode==='nav';c.clearRect(0,0,640,448);
+const S=nav?NS.saved:NS.M;for(let j=0;j<LH;j++)for(let i=0;i<LW;i++){const k=j*LW+i;let st=S?S[k]:0;if(NS.mode==='nav'&&NS.C){if(NS.obs.has(k))st=5;else if(st===1)st=!isFinite(NS.C[k])?3:NS.C[k]>1.6?4:1}c.fillStyle=SWC[st];c.fillRect(i*16,(LH-1-j)*16,16.5,16.5)}
+if(NS.mode==='slam'){c.save();c.setLineDash([5,4]);c.strokeStyle='rgba(255,210,63,.45)';c.lineWidth=1.2;for(const[x0,y0,x1,y1]of LIB.slice(4)){const[a,b]=nP(x0,y1);c.strokeRect(a,b,(x1-x0)*NSC,(y1-y0)*NSC)}c.restore()}
+if(NS.cartR){const[x0,y0,x1,y1]=NS.cartR,[a,b]=nP(x0,y1),seen=[...NS.obs].length>0;c.save();c.fillStyle=seen?'rgba(255,107,107,.55)':'rgba(255,107,107,.25)';c.strokeStyle='#ff6b6b';c.lineWidth=1.6;if(!seen)c.setLineDash([3,3]);c.fillRect(a,b,(x1-x0)*NSC,(y1-y0)*NSC);c.strokeRect(a,b,(x1-x0)*NSC,(y1-y0)*NSC);c.restore();const kz=Math.min(1.8,640/(c.canvas.clientWidth||640));c.fillStyle='#0b2a63';c.font=`700 ${Math.round(12*kz)}px Barlow,sans-serif`;c.textAlign='center';c.fillText('book cart',a+(x1-x0)*NSC/2,b-5*kz)}
+const line=(P,col,w,dash)=>{if(!P||P.length<2)return;c.save();c.strokeStyle=col;c.lineWidth=w;c.lineJoin='round';c.lineCap='round';if(dash)c.setLineDash(dash);c.beginPath();P.forEach((p,k)=>{const[a,b]=nP(...p);k?c.lineTo(a,b):c.moveTo(a,b)});c.stroke();c.restore()};
+if(nav){if(NS.oldP&&NS.oldP!==NS.P)line(NS.oldP,'rgba(255,210,63,.35)',1.6,[5,4]);line(NS.P,'#ffd23f',3)}
+if(NS.goal){const[gx,gy,ga]=NS.goal,[a,b]=nP(gx,gy);c.save();c.strokeStyle='#ffd23f';c.fillStyle='#ffd23f';c.lineWidth=2.4;c.beginPath();c.arc(a,b,7,0,2*Math.PI);c.stroke();const[e,f2]=nP(gx+.45*Math.cos(ga),gy+.45*Math.sin(ga));c.beginPath();c.moveTo(a,b);c.lineTo(e,f2);c.stroke();c.restore()}
+const R=NS.R;if(NS.hits){c.save();c.strokeStyle='rgba(127,224,255,.22)';c.lineWidth=1;const[rx,ry]=nP(R.x,R.y);for(const[b,d]of NS.hits){const[e,f2]=nP(R.x+d*Math.cos(b),R.y+d*Math.sin(b));c.beginPath();c.moveTo(rx,ry);c.lineTo(e,f2);c.stroke();if(d<LRANGE-1e-6){c.fillStyle='#7fe0ff';c.fillRect(e-1.6,f2-1.6,3.2,3.2)}}c.restore()}
+const poly=pts=>{c.beginPath();pts.forEach(([u,v],k)=>{const[a,b]=nP(R.x+u*Math.cos(R.a)-v*Math.sin(R.a),R.y+u*Math.sin(R.a)+v*Math.cos(R.a));k?c.lineTo(a,b):c.moveTo(a,b)});c.closePath()};
+c.fillStyle='#c9c9c9';poly([[-.15,-.25],[-.05,-.25],[-.05,-.2],[-.15,-.2]]);c.fill();poly([[-.15,.2],[-.05,.2],[-.05,.25],[-.15,.25]]);c.fill();c.fillStyle='#16a34a';c.strokeStyle='#eaffea';c.lineWidth=1.2;poly([[-.3,-.2],[.3,-.2],[.3,.2],[-.3,.2]]);c.fill();c.stroke();c.fillStyle='#ffd23f';poly([[.3,0],[.12,-.11],[.12,.11]]);c.fill();
+/* legend, as HTML below the map so it stays readable on a phone */nLegend()}
+let NLK='';function nLegend(){const nav=NS.mode==='nav',sp=NS.mode==='slam'?(NS.explore?'×6 speed':'×2 speed'):'×2 speed',key=NS.mode+sp;if(key===NLK)return;NLK=key;const lg=nav?[[1,'free'],[2,'occupied'],[0,'unknown'],[3,'inflated'],[4,'costly'],[5,'seen obstacle']]:[[1,'free'],[2,'occupied'],[0,'unknown']];
+$('#nlg').innerHTML=lg.map(([k,t])=>`<span><i style="background:${SWC[k]}"></i>${t}</span>`).join('')+(NS.mode==='slam'?'<span class="nt">dashed: the real shelves</span>':'')+`<span class="sp">${sp}</span>`}
+function nRead(){const R=NS.R,seen=Math.round(100*NS.M.filter(v=>v).length/(LW*LH));let s2;if(NS.mode==='slam')s2=`seen <b>${seen} %</b> of the library · robot at <b>(${R.x.toFixed(1)}, ${R.y.toFixed(1)})</b> · TF map → odom → base_footprint`;
+else if(NS.mode==='save')s2=NS.saved?`saved: <b>library_map.pgm</b> + <b>library_map.yaml</b> · ${seen} % known`:'not saved yet';
+else s2=`${NS.goal?`goal <b>(${NS.goal[0].toFixed(1)}, ${NS.goal[1].toFixed(1)})</b>`:'no goal yet: tap the map'} · ${NS.P?`path <b>${pLen(NS.P).toFixed(1)} m</b>`:'no path'} · <span class="${NS.nav==='stuck'?'e':NS.nav==='done'?'ok':''}">${{idle:'waiting',driving:'driving',done:'goal reached',stuck:'no path'}[NS.nav]}</span>${NS.obs.size?' · cart in the costmap':''}`;$('#nread').innerHTML=s2}
+function nKeys(){for(const b of $$('[data-nk]'))b.setAttribute('aria-pressed',String(b.dataset.nk===NS.key))}
+function nSave(){NS.saved=NS.M.slice();const st=stamp(),st2=stamp();NTm.push(['p','$ ros2 run nav2_map_server map_saver_cli -f ~/library_map'],['',`[INFO] [${st}] [map_saver]: Saving map from 'map' topic to '/home/<user>/library_map' file`],['',`[INFO] [${st2}] [map_saver]: Map saved successfully`],['p','$ ls ~/library_map*'],['c','/home/<user>/library_map.pgm  /home/<user>/library_map.yaml'])}
+function nCtl(){const m=NS.mode;let h='';
+if(m==='slam')h=`<div class="nkeys">${NKEYS.map(([k])=>`<button class="btn" type="button" data-nk="${k}" aria-pressed="${k===NS.key}" aria-label="teleop key ${k}"><code>${k===','?',':k}</code></button>`).join('')}</div><button class="btn" type="button" id="nexp" aria-pressed="${NS.explore}">Explore for me</button><button class="btn" type="button" id="nclr">Clear the map</button>`;
+else if(m==='save')h=`<button class="btn" type="button" id="nsave">Run map_saver_cli</button>`;
+else h=`${NPRE.map(([n],i)=>`<button class="btn" type="button" data-ng="${i}">${n}</button>`).join('')}<button class="btn" type="button" id="ncart">Drop a book cart</button><button class="btn" type="button" id="nstop">Cancel the goal</button>`;
+$('#nctl').innerHTML=h}
+function nGoal(x,y,a){if(!NS.saved)return;const c=Math.floor(y/CE)*LW+Math.floor(x/CE);if(x<0||y<0||x>=WX||y>=WY||NS.saved[c]!==1||!isFinite(NS.C[c])){nUI('badgoal');return}if(a==null){const R=NS.R;a=Math.atan2(y-R.y,x-R.x)}NS.goal=[x,y,a];NS.oldP=null;if(nPlan()){NS.nav='driving';NTm.push(['d',`# 2D Goal Pose → /goal_pose (${x.toFixed(2)}, ${y.toFixed(2)}): bt_navigator starts NavigateToPose`],['d',`# planner_server: a path of ${pLen(NS.P).toFixed(1)} m; controller_server follows it`]);nUI('goal')}else{NS.nav='stuck';nUI('nopath')}}
+function nCart(){NS.cartNoted=0;const R=NS.R;let cx=R.x+1.3*Math.cos(R.a),cy=R.y+1.3*Math.sin(R.a);if(NS.P){let acc=0;for(let k=Math.max(1,R.k||1);k<NS.P.length;k++){acc+=Math.hypot(NS.P[k][0]-NS.P[k-1][0],NS.P[k][1]-NS.P[k-1][1]);if(acc>1.3){[cx,cy]=NS.P[k];break}}}
+const sn=v=>Math.round(v/CE)*CE,r=[sn(cx-.25),sn(cy-.375),sn(cx-.25)+.5,sn(cy-.375)+.75];const G=mkGrid([r]);if([...G.keys()].some(k=>G[k]&&WORLD[k])||hitsAt(G,R.x,R.y,.45)){nUI('nocart');return}NS.cartR=r;NS.cartG=G;NS.W=WORLD.map((v,i)=>v|G[i]);NS.obs=new Set();nCost();NTm.push(['d','# a book cart rolls into the aisle: the lidar will see it']);nUI(NS.nav==='driving'?'cart':'cartidle')}
+function nUI(why){for(const b of $$('[data-nm]'))b.setAttribute('aria-pressed',String(b.dataset.nm===NS.mode));
+const C={slam:'SLAM: drive with the teleop keys, or let the robot explore. Each lidar scan marks the cells it crosses as free and the cells it hits as occupied. The dashed outlines are the real shelves, which the robot only knows once it sees them.',explored:'Every aisle explored. Save the map, then navigate.',bump:'Bump: the robot touched a shelf. Turn away with j or l. On a real robot, you\'d rather not.',clear:'Map cleared: slam_toolbox starts from scratch.',save:'map_saver_cli reads /map and writes two files: an image of the cells, and a YAML file with its resolution, origin and thresholds. Run it on the right.',saved:'Saved. Unknown cells stay unknown: if you didn\'t map an aisle, Nav2 can\'t plan through it.',
+nav:'Navigate: Nav2 runs on the saved map. Tap the map or pick a place to send a goal. The light-red band is the costmap\'s inflation, where the robot\'s center must not go; the lilac zone only costs more, so paths keep to the middle of aisles.',goal:'A goal on /goal_pose. The planner server finds a path on the costmap, and the controller server follows it with velocity commands.',cartidle:'A book cart in the aisle ahead. Send a goal behind it, and watch the robot notice it on the way.',replan:'The lidar saw the cart and the obstacle layer marked it in the costmap. Nav2\'s default behavior tree asks the planner for a fresh path once a second, and the new one goes around.',stuck:'No way around the cart. Nav2\'s default behavior tree would take turns at recovery, clearing the costmaps, spinning, waiting and backing up, and give up if none of it helps.',arrived:'Goal reached, facing the right way.',nopath:'No path to that spot on this map. Is that part of the library mapped? Unknown cells count as obstacles.',badgoal:'That spot isn\'t free on the saved map. Pick a light cell, away from the shelves.',cart:'A book cart in the way. Watch the robot notice it.',nocart:'No room for a cart there. Try once the robot is moving along a path.',cancel:'Goal canceled: the robot stops.'};
+$('#ncap').textContent=C[why]||C[NS.mode];nRead();nDraw()}
+$('#nmode').innerHTML=[['slam','1 · SLAM'],['save','2 · Save the map'],['nav','3 · Navigate']].map(([k,l],i)=>`<button class="btn" type="button" data-nm="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+function nMode(m){const prev=NS.mode;NS.mode=m;NS.explore=false;NS.v=NS.w=0;NS.key='k';
+if(m==='slam'){if(prev!=='slam'){NS.cartR=NS.cartG=null;NS.W=WORLD;NS.obs=new Set();NS.goal=null;NS.P=NS.oldP=null;NS.nav='idle'}NTm.set([['p','$ ros2 launch slam_toolbox online_async_launch.py'],['p','$ ros2 run teleop_twist_keyboard teleop_twist_keyboard'],['d','# slam_toolbox: /scan in; /map and the map → odom TF out']])}
+if(m==='save')NTm.set([['d','# keep slam_toolbox running, then:']]);
+if(m==='nav'){if(!NS.saved){nSave()}else NTm.set([]);nCost();NS.goal=null;NS.P=NS.oldP=null;NS.nav='idle';const L=[['p','$ ros2 launch nav2_bringup bringup_launch.py use_sim_time:=True map:=$HOME/library_map.yaml']];for(const[mg,ns]of[['localization',['map_server','amcl']],['navigation',['controller_server','planner_server','behavior_server','bt_navigator']]]){L.push(['c',`[component_container_isolated-1] [INFO] […] [lifecycle_manager_${mg}]: Starting managed nodes bringup...`]);for(const n of ns)L.push(['',`… [lifecycle_manager_${mg}]: Configuring ${n}`]);for(const n of ns)L.push(['',`… [lifecycle_manager_${mg}]: Activating ${n}`]);L.push(['c',`… [lifecycle_manager_${mg}]: Managed nodes are active`])}L.push(['d','# (abridged: navigation also manages smoother, velocity smoother, collision monitor and more)'],['d','# RViz: 2D Pose Estimate for amcl, then 2D Goal Pose, or tap the map']);NTm.push(...L)}
+nCtl();nUI(m)}
+seg2($('#nmode'),'data-nm',v=>nMode(v));
+$('#nctl').addEventListener('click',e=>{const k=e.target.closest('[data-nk]');if(k){const K=NKEYS.find(q=>q[0]===k.dataset.nk);NS.key=K[0];NS.v=K[1]*.5;NS.w=K[2]*1;NS.explore=false;NS.bump=false;const x=$('#nexp');if(x)x.setAttribute('aria-pressed','false');nKeys();return}
+if(e.target.closest('#nexp')){NS.explore=!NS.explore;NS.v=NS.w=0;NS.key='k';nKeys();if(NS.explore){/* start from the route's closest point */let bi=0,bd=1e9;ROUTEP.forEach((p,i)=>{const d=Math.hypot(p[0]-NS.R.x,p[1]-NS.R.y);if(d<bd){bd=d;bi=i}});NS.R.k=bi}e.target.closest('#nexp').setAttribute('aria-pressed',String(NS.explore));nUI('slam');return}
+if(e.target.closest('#nclr')){NS.M=new Uint8Array(LW*LH);NS.saved=null;nUI('clear');return}
+if(e.target.closest('#nsave')){nSave();nUI('saved');return}
+const g=e.target.closest('[data-ng]');if(g){const[,x,y,a]=NPRE[+g.dataset.ng];nGoal(x,y,a);return}
+if(e.target.closest('#ncart')){nCart();return}if(e.target.closest('#nstop')){NS.goal=null;NS.P=NS.oldP=null;NS.nav='idle';nUI('cancel')}});
+$('#nctl').addEventListener('keydown',e=>{if(NS.mode!=='slam')return;const b=$(`[data-nk="${CSS.escape(e.key)}"]`,$('#nctl'));if(!b)return;e.preventDefault();b.focus();b.click()});
+NV.addEventListener('click',e=>{if(NS.mode!=='nav')return;const r=NV.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*640/NSC,y=WY-(e.clientY-r.top)/r.height*448/NSC;nGoal(x,y,null)});
+const NF={el:NV,vis:false,still:0,draw(){},tick(){nDraw()}};
+
+
+/* ===== M: MoveIt 2's job, on a 2-joint arm whose joint space fits on a page ===== */
+const AL1=.55,AL2=.45,OBS=[[2,'camera',.15,.82,.35,.95],[2,'',.22,.95,.28,1.8],[3,'conveyor',-.95,0,-.35,.25],[4,'bin',.42,0,.9,.28]],NQ1=170,NQ2=150;
+const fk2=(q1,q2)=>{const ex=AL1*Math.cos(q1),ez=AL1*Math.sin(q1);return[[0,0],[ex,ez],[ex+AL2*Math.cos(q1+q2),ez+AL2*Math.sin(q1+q2)]]};
+function hitWhat(q1,q2){const P=fk2(q1,q2),r=.035;for(let s=0;s<2;s++){const a=P[s],b=P[s+1],n=s?18:22;for(let k=s?0:2;k<=n;k++){const u=k/n,x=lerp(a[0],b[0],u),z=lerp(a[1],b[1],u);if(z<r)return 1;for(const[id,,x0,z0,x1,z1]of OBS)if(x>x0-r&&x<x1+r&&z>z0-r&&z<z1+r)return id}}return 0}
+const CSP=(()=>{const g=new Uint8Array(NQ1*NQ2);for(let j=0;j<NQ2;j++)for(let i=0;i<NQ1;i++)g[j*NQ1+i]=hitWhat((i+.5)/NQ1*Math.PI,-Math.PI+(j+.5)/NQ2*2*Math.PI);return g})();
+function ik2(x,z){const D=(x*x+z*z-AL1*AL1-AL2*AL2)/(2*AL1*AL2);if(Math.abs(D)>1)return[];return[1,-1].map(sg=>{const q2=sg*Math.acos(D),q1=Math.atan2(z,x)-Math.atan2(AL2*Math.sin(q2),AL1+AL2*Math.cos(q2));return[((q1%(2*Math.PI))+2*Math.PI)%(2*Math.PI),q2]}).filter(([q1])=>q1>=0&&q1<=Math.PI)}
+const qFree=q=>q[0]>=0&&q[0]<=Math.PI&&!hitWhat(q[0],q[1]);
+function edgeFree(a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.02);for(let k=1;k<=n;k++){const u=k/n;if(!qFree([lerp(a[0],b[0],u),lerp(a[1],b[1],u)]))return false}return true}
+/* RRT-Connect: two trees, from the start and from the goal, grown toward random samples until they meet */
+function rrtConnect(s,g,seed){let x=seed>>>0||1;const rnd=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296};const A=[{q:s,p:-1}],B=[{q:g,p:-1}],ev=[],step=.14;
+const near=(Tr,q)=>{let bi=0,bd=1e9;Tr.forEach((n,i)=>{const d=Math.hypot(n.q[0]-q[0],n.q[1]-q[1]);if(d<bd){bd=d;bi=i}});return bi};
+const extend=(Tr,q,tag)=>{const i=near(Tr,q),a=Tr[i].q,d=Math.hypot(q[0]-a[0],q[1]-a[1]),n=d<=step?q:[a[0]+(q[0]-a[0])/d*step,a[1]+(q[1]-a[1])/d*step];if(!edgeFree(a,n))return-1;Tr.push({q:n,p:i});ev.push([tag,a,n]);return Tr.length-1};
+let ta=A,tb=B,ka='s',kb='g';for(let it=0;it<3000;it++){const q=[rnd()*Math.PI,-Math.PI+rnd()*2*Math.PI],ia=extend(ta,q,ka);if(ia<0){[ta,tb,ka,kb]=[tb,ta,kb,ka];continue}
+const qn=ta[ia].q;let ib=-1,guard=0;while(guard++<80){const r=extend(tb,qn,kb);if(r<0)break;ib=r;const b=tb[r].q;if(Math.hypot(b[0]-qn[0],b[1]-qn[1])<1e-6)break}
+if(ib>=0&&Math.hypot(tb[ib].q[0]-qn[0],tb[ib].q[1]-qn[1])<1e-6){const chain=(Tr,i)=>{const o=[];for(;i>=0;i=Tr[i].p)o.push(Tr[i].q);return o};let pa=chain(ta,ia).reverse(),pb=chain(tb,ib);if(ka==='g'){[pa,pb]=[pb.slice().reverse(),pa.slice().reverse()]}return{path:pa.concat(pb.slice(1)),ev,nodes:A.length+B.length}}[ta,tb,ka,kb]=[tb,ta,kb,ka]}return{path:null,ev,nodes:A.length+B.length}}
+function shortcut(P,seed){let x=seed>>>0||7;const rnd=()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296};P=P.slice();for(let it=0;it<200&&P.length>2;it++){const i=Math.floor(rnd()*(P.length-2)),j=i+2+Math.floor(rnd()*(P.length-i-2));if(j<P.length&&edgeFree(P[i],P[j]))P.splice(i+1,j-i-1)}return P}
+/* round the corners, as MoveIt's time parameterization blends waypoints, keeping every new piece collision-free */
+function blend(P){for(let it=0;it<3;it++){if(P.length<3)return P;const N=[P[0]];for(let k=1;k<P.length-1;k++){const a=P[k-1],b=P[k],c=P[k+1],la=Math.hypot(a[0]-b[0],a[1]-b[1]),lc=Math.hypot(c[0]-b[0],c[1]-b[1]),prev=N[N.length-1];let done=false;for(const d of[.3,.16,.08]){const da=Math.min(d,la*.3)/la,dc=Math.min(d,lc*.3)/lc,q1=[lerp(b[0],a[0],da),lerp(b[1],a[1],da)],q2=[lerp(b[0],c[0],dc),lerp(b[1],c[1],dc)];if(edgeFree(prev,q1)&&edgeFree(q1,q2)&&edgeFree(q2,c)){N.push(q1,q2);done=true;break}}if(!done)N.push(b)}N.push(P[P.length-1]);P=N}return P}
+/* time parameterization: one trapezoidal speed profile along the path, so both joints start and stop together */
+function timeParam(P,vmax=1.1,amax=1.6){const segL=[];let L=0;for(let k=1;k<P.length;k++){const d=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]);segL.push(d);L+=d}const ta=Math.min(vmax/amax,Math.sqrt(L/amax)),vp=amax*ta,tc=Math.max(0,(L-vp*ta)/vp),T=2*ta+tc;
+const sAt=t=>t<ta?.5*amax*t*t:t<ta+tc?.5*amax*ta*ta+vp*(t-ta):L-.5*amax*(T-t)*(T-t),qAt=t=>{let s2=clamp(sAt(clamp(t,0,T)),0,L);for(let k=0;k<segL.length;k++){if(s2<=segL[k]||k===segL.length-1){const u=segL[k]?clamp(s2/segL[k],0,1):1;return[lerp(P[k][0],P[k+1][0],u),lerp(P[k][1],P[k+1][1],u)]}s2-=segL[k]}return P[P.length-1]};return{T,L,qAt}}
+const MS={q:null,goal:null,goalP:null,res:null,P:null,traj:null,phase:'idle',t0:0,seed:1,part:'conveyor',target:'bin',msg:''};
+const PART=[-.62,.27],ABOVE={conveyor:[-.62,.4],bin:[.66,.5]};
+function pickIK(x,z,cur){const S=ik2(x,z).filter(qFree);if(!S.length)return null;S.sort((a,b)=>{const ea=fk2(...a)[1][1],eb=fk2(...b)[1][1];return eb-ea});if(cur)S.sort((a,b)=>Math.hypot(a[0]-cur[0],a[1]-cur[1])-Math.hypot(b[0]-cur[0],b[1]-cur[1]));return S[0]}
+MS.q=pickIK(...ABOVE.conveyor);
+function mGoal(x,z,name){const q=pickIK(x,z,MS.q);MS.res=null;MS.P=null;MS.traj=null;MS.phase='idle';if(!q){MS.goal=null;MS.goalP=[x,z];mUI(ik2(x,z).length?'blocked':'reach');return}MS.goal=q;MS.goalP=[x,z];MS.target=name||null;mUI('goal')}
+function mPlan(){if(!MS.goal)return;MS.seed=(MS.seed*1103515245+12345)>>>0;const r=rrtConnect(MS.q,MS.goal,MS.seed);MS.res=r;if(!r.path){MS.phase='fail';mUI('fail');return}MS.P=blend(shortcut(r.path,MS.seed^0x9e37));MS.traj=timeParam(MS.P);MS.phase='grow';MS.t0=T;mUI('plan');if(!playing){MS.phase='planned';mUI('planned')}}
+function mExec(){if(!MS.traj)return;MS.phase='exec';MS.t0=T;mUI('exec');if(!playing){mFinish()}}
+function mFinish(){MS.q=MS.goal;if(MS.target==='bin'&&MS.part==='gripper')MS.part='bin';else if(MS.target==='conveyor'&&MS.part==='bin')MS.part='conveyor';MS.phase='done';MS.goal=null;mUI('done')}
+function mTick(){const el=(T-MS.t0);if(MS.phase==='grow'&&el>2.2){MS.phase='planned';mUI('planned')}if(MS.phase==='exec'){const tt=el;if(MS.target==='bin'&&MS.part==='conveyor'&&MS.q&&Math.hypot(...[fk2(...MS.q)[2][0]-ABOVE.conveyor[0],fk2(...MS.q)[2][1]-ABOVE.conveyor[1]])<.06)MS.part='gripper';if(tt>=MS.traj.T){mFinish()}}}
+/* the workspace, from the side */
+const MW={el:$('#mws'),vis:false,still:0};MW.draw=function(){this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+const WS={s:150,ox:170,oz:262},wP=(x,z)=>[WS.ox+x*WS.s,WS.oz-z*WS.s];
+function armSVG(q,col='#c9c9c9',op=1,w=11){const P=fk2(...q).map(p=>wP(...p)),a=q[0]+q[1],g=fk2(...q)[2],gp=(u,v)=>wP(g[0]+u*Math.cos(a)-v*Math.sin(a),g[1]+u*Math.sin(a)+v*Math.cos(a));let s=`<g opacity="${op}"><polyline points="${P.map(p=>p.map(f).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+s+=`<polyline points="${[gp(-.01,-.04),gp(.05,-.04)].map(p=>p.map(f).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><polyline points="${[gp(-.01,.04),gp(.05,.04)].map(p=>p.map(f).join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><line x1="${f(gp(-.01,-.04)[0])}" y1="${f(gp(-.01,-.04)[1])}" x2="${f(gp(-.01,.04)[0])}" y2="${f(gp(-.01,.04)[1])}" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/>`;
+for(const p of P.slice(0,2))s+=`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="${f(w*.62)}" fill="#3a4356" stroke="${col}" stroke-width="2"/>`;return s+'</g>'}
+MW.tick=function(T){if(!this.d)return;let s='';const fl=wP(-1.1,0),fr=wP(1.1,0);s+=`<line x1="${f(fl[0])}" y1="${f(fl[1])}" x2="${f(fr[0])}" y2="${f(fr[1])}" stroke="var(--line)" stroke-width="1.5"/>`;
+for(const[id,name,x0,z0,x1,z1]of OBS){const a=wP(x0,z1),b=wP(x1,z0),col={2:'#ff6b6b',3:'#e0a040',4:'#4ecdc4'}[id];if(id===2){s+=`<rect x="${f(a[0])}" y="${f(Math.max(0,a[1]))}" width="${f(b[0]-a[0])}" height="${f(b[1]-Math.max(0,a[1]))}" rx="${name?3:0}" fill="rgba(255,107,107,.35)" stroke="${col}" stroke-width="1.6"/>`;if(name){const lc=wP((x0+x1)/2,z0);s+=`<circle cx="${f(lc[0])}" cy="${f(lc[1]+3)}" r="5" fill="#0b2a63" stroke="${col}" stroke-width="1.6"/>`+txt(b[0]+8,(a[1]+b[1])/2+4,name,11,' style="fill:var(--mute)"')}continue}if(id===4)s+=`<polyline points="${[wP(x0,z1),wP(x0,z0),wP(x1,z0),wP(x1,z1)].map(p=>p.map(f).join(',')).join(' ')}" fill="rgba(78,205,196,.12)" stroke="${col}" stroke-width="3"/>`;else s+=`<rect x="${f(a[0])}" y="${f(a[1])}" width="${f(b[0]-a[0])}" height="${f(b[1]-a[1])}" fill="${id===2?'rgba(255,107,107,.35)':'rgba(224,160,64,.3)'}" stroke="${col}" stroke-width="1.6"/>`;s+=txt((a[0]+b[0])/2,b[1]+14,name,11,' text-anchor="middle" style="fill:var(--mute)"')}
+const bp=wP(0,0);s+=`<rect x="${f(bp[0]-16)}" y="${f(bp[1]-8)}" width="32" height="8" fill="#3a4356" stroke="var(--line)"/>`;
+let q=MS.q;if(MS.phase==='exec'&&MS.traj)q=MS.traj.qAt(T-MS.t0);if(MS.goal&&MS.phase!=='exec')s+=armSVG(MS.goal,'var(--acc)',.45,9);
+const partAt=MS.part==='gripper'?fk2(...q)[2].map((v,i)=>i?v-.075:v):MS.part==='bin'?[.66,.04]:PART;{const a=wP(partAt[0]-.05,partAt[1]+.05),b=wP(partAt[0]+.05,partAt[1]-.05);s+=`<rect x="${f(a[0])}" y="${f(a[1])}" width="${f(b[0]-a[0])}" height="${f(b[1]-a[1])}" rx="2" fill="#7fe0ff" stroke="#0b2a63"/>`}
+s+=armSVG(q,'#d8dde8',1,11);if(MS.goalP){const[cx,cy]=wP(...MS.goalP);s+=`<g stroke="var(--acc)" stroke-width="1.6" fill="none"><circle cx="${f(cx)}" cy="${f(cy)}" r="7"/><line x1="${f(cx-11)}" y1="${f(cy)}" x2="${f(cx+11)}" y2="${f(cy)}"/><line x1="${f(cx)}" y1="${f(cy-11)}" x2="${f(cx)}" y2="${f(cy+11)}"/></g>`}
+this.d.innerHTML=s};
+MW.el.addEventListener('click',e=>{const r=MW.el.getBoundingClientRect(),x=((e.clientX-r.left)/r.width*340-WS.ox)/WS.s,z=(WS.oz-(e.clientY-r.top)/r.height*300)/WS.s;if(MS.phase==='exec'||MS.phase==='grow')return;mGoal(x,z,null)});
+/* the joint space, as a picture */
+const MC=$('#mcs'),mctx=MC.getContext('2d'),CSC={0:[214,226,250],1:[40,52,84],2:[255,107,107],3:[224,160,64],4:[78,205,196]};
+const cP=q=>[q[0]/Math.PI*340,(1-(q[1]+Math.PI)/(2*Math.PI))*300];
+const CSBG=(()=>{const cv=document.createElement('canvas');cv.width=NQ1;cv.height=NQ2;const cx=cv.getContext('2d'),id=cx.createImageData(NQ1,NQ2);for(let j=0;j<NQ2;j++)for(let i=0;i<NQ1;i++){const c=CSC[CSP[j*NQ1+i]],k=((NQ2-1-j)*NQ1+i)*4;id.data[k]=c[0];id.data[k+1]=c[1];id.data[k+2]=c[2];id.data[k+3]=255}cx.putImageData(id,0,0);return cv})();
+function mDraw(T){const d=Math.min(2,window.devicePixelRatio||1);if(MC.width!==340*d){MC.width=340*d;MC.height=300*d}const c=mctx;c.setTransform(d,0,0,d,0,0);c.imageSmoothingEnabled=false;c.drawImage(CSBG,0,0,340,300);
+c.font='500 11px "IBM Plex Mono",monospace';c.fillStyle='rgba(7,31,77,.75)';c.fillRect(0,282,340,18);c.fillStyle='#f1f5ff';c.textAlign='left';c.fillText('shoulder 0',4,295);c.textAlign='right';c.fillText('π',336,295);c.save();c.translate(14,150);c.rotate(-Math.PI/2);c.textAlign='center';c.fillStyle='rgba(241,245,255,.85)';c.fillText('elbow −π … π',0,0);c.restore();
+const r=MS.res;if(r&&(MS.phase==='grow'||MS.phase==='planned'||MS.phase==='exec'||MS.phase==='done'&&false)){const n=MS.phase==='grow'?Math.floor(r.ev.length*clamp((T-MS.t0)/1.6,0,1)):r.ev.length;c.lineWidth=1.2;for(let k=0;k<n;k++){const[tag,a,b]=r.ev[k],p=cP(a),q=cP(b);c.strokeStyle=tag==='s'?'rgba(11,52,128,.85)':'rgba(150,90,0,.9)';c.beginPath();c.moveTo(...p);c.lineTo(...q);c.stroke()}
+if(MS.phase!=='grow'||T-MS.t0>1.6){if(r.path){c.strokeStyle='rgba(7,31,77,.5)';c.lineWidth=2;c.setLineDash([4,3]);c.beginPath();r.path.forEach((q,k)=>{const p=cP(q);k?c.lineTo(...p):c.moveTo(...p)});c.stroke();c.setLineDash([])}if(MS.P&&(MS.phase!=='grow'||T-MS.t0>1.9)){c.strokeStyle='#0b2a63';c.lineWidth=3.2;c.beginPath();MS.P.forEach((q,k)=>{const p=cP(q);k?c.lineTo(...p):c.moveTo(...p)});c.stroke()}}}
+const dot=(q,col,r0=6)=>{const p=cP(q);c.fillStyle=col;c.strokeStyle='#071f4d';c.lineWidth=2;c.beginPath();c.arc(p[0],p[1],r0,0,2*Math.PI);c.fill();c.stroke()};
+if(MS.goal)dot(MS.goal,'#ffd23f');let q=MS.q;if(MS.phase==='exec'&&MS.traj)q=MS.traj.qAt(T-MS.t0);if(q)dot(q,'#16a34a',6.5)}
+const MCF={el:MC,vis:false,still:0,draw(){},tick(T){mDraw(T)}};
+/* joint angles over time */
+const MT={el:$('#mtime'),vis:false,still:0};MT.draw=function(){const w=this.el.clientWidth||640;this.nr=w<520;const[VW,VH]=this.nr?[360,200]:[640,170];this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+MT.tick=function(T){if(!this.d)return;const nr=this.nr,x0=nr?34:46,x1=this.VW-16,y0=nr?40:14,y1=this.VH-30;let s=`<line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" stroke="var(--line)"/><line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" stroke="var(--line)"/>`+mono(x0-6,y0+8,'π',11,'var(--mute)','end')+mono(x0-6,(y0+y1)/2+4,'0',11,'var(--mute)','end')+mono(x0-6,y1,'−π',11,'var(--mute)','end');
+if(!MS.traj){this.d.innerHTML=s+mono((x0+x1)/2,(y0+y1)/2,'plan a motion to see its timing',13,'var(--mute)','middle');return}const tr=MS.traj,Y=v=>lerp(y1,y0,(v+Math.PI)/(2*Math.PI)),X=t=>lerp(x0,x1,t/tr.T);
+for(const[j,col,lab]of[[0,'#7fe0ff','shoulder'],[1,'#ffd23f','elbow']]){let d='',dv='';const N=80;for(let k=0;k<=N;k++){const t=k/N*tr.T,v=tr.qAt(t)[j],v2=tr.qAt(Math.min(tr.T,t+.01))[j];d+=(k?'L':'M')+f(X(t))+','+f(Y(v));dv+=(k?'L':'M')+f(X(t))+','+f(lerp(y1,y0,.5+clamp((v2-v)/.01,-2,2)/4.2))}s+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.4"/><path d="${dv}" fill="none" stroke="${col}" stroke-width="1.2" stroke-dasharray="4 3" opacity=".6"/>`;s+=nr?mono(x0+(j?110:4),y0-24+10,lab,11,col):mono(x1-4,j?y0+30:y0+14,`${lab} (dashed: velocity)`,11,col,'end')}if(nr)s+=mono(x1,y0-14,'dashed: velocity',10.5,'var(--mute)','end');
+s+=mono(x0,y1+18,'0 s',11,'var(--mute)')+mono(x1,y1+18,nr?`${tr.T.toFixed(2)} s, together`:`${tr.T.toFixed(2)} s: both joints arrive together`,11,'var(--mute)','end');if(MS.phase==='exec'){const x=X(clamp(T-MS.t0,0,tr.T));s+=`<line x1="${f(x)}" y1="${y0}" x2="${f(x)}" y2="${y1}" stroke="var(--line)" stroke-width="1.5"/>`}this.d.innerHTML=s};
+$('#mgoal').innerHTML=[['conveyor','Above the conveyor'],['bin','Above the bin']].map(([k,l])=>`<button class="btn" type="button" data-mg="${k}" aria-pressed="false">${l}</button>`).join('');
+seg2($('#mgoal'),'data-mg',v=>mGoal(...ABOVE[v],v));
+$('#mplan').addEventListener('click',mPlan);$('#mexec').addEventListener('click',mExec);
+function mUI(why){const r=MS.res;$('#mplan').disabled=!MS.goal||MS.phase==='exec'||MS.phase==='grow';$('#mexec').disabled=!(MS.phase==='planned');
+const C={start:'Pick a place for the gripper, or tap the side view. The yellow ghost is the goal pose that inverse kinematics found; the yellow dot marks it in the joint space.',goal:'Inverse kinematics turned the target point into joint angles, here the solution whose elbow stays clear. Now plan.',reach:'Out of reach: no joint angles put the gripper there.',blocked:'Reachable, but every way of reaching it hits something.',
+plan:'RRT-Connect, one of OMPL\'s planners, grows a tree from the start (blue) and one from the goal (brown) toward random samples, keeping only collision-free steps, until the two trees meet.',planned:r?`Path found after ${r.nodes} tree nodes, then shortened by cutting corners, the solid line. The joint angles over time are below: press Execute. Plan again and the random trees, and the path, change.`:'',fail:'No path found: the planner gave up.',exec:'Executing: both joints follow the same timing, so they start and stop together, with smooth velocities.',done:MS.part==='bin'?'Done: the part is in the bin. Send the arm back to the conveyor and plan again.':'Done. Pick another target.'};
+$('#mcap').textContent=C[why]||C.start;for(const b of $$('[data-mg]'))b.setAttribute('aria-pressed',String(MS.target===b.dataset.mg&&!!MS.goal));paint(MW);paint(MCF);paint(MT)}
+
+/* ===== L: lifecycle nodes, executors, components ===== */
+const LS={tab:'life',st:'unconfigured',tr:null,trT:0,ex:'single',co:'sep'};
+$('#ltab').innerHTML=[['life','Lifecycle node'],['exec','Executors'],['comp','Components']].map(([k,l],i)=>`<button class="btn" type="button" data-lt="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+const LTR={configure:['unconfigured','inactive','configuring'],activate:['inactive','active','activating'],deactivate:['active','inactive','deactivating'],cleanup:['inactive','unconfigured','cleaningup'],shutdown:[null,'finalized','shuttingdown']},LID={unconfigured:1,inactive:2,active:3,finalized:4};
+$('#lctl').innerHTML=Object.keys(LTR).map(k=>`<button class="btn" type="button" data-ltr="${k}">${k}</button>`).join('')+'<button class="btn" type="button" id="lreset">Restart the node</button>';
+const LTm=Term($('#lt'),40);
+const LCODE={life:{lang:'py',L:['from rclpy.lifecycle import Node, State, TransitionCallbackReturn','','class WheelDriverNode(Node):  # a lifecycle node','    def __init__(self):','        super().__init__("wheel_driver")','','    def on_configure(self, state: State):','        self.motor = MotorDriver("/dev/ttyUSB0")  # open the port','        self.pub = self.create_lifecycle_publisher(JointState, "joint_states", 10)','        return TransitionCallbackReturn.SUCCESS','','    def on_activate(self, state: State):','        self.motor.enable()','        return super().on_activate(state)  # turns the publisher on','','    def on_deactivate(self, state: State):','        self.motor.disable()','        return super().on_deactivate(state)','','    def on_cleanup(self, state: State):','        self.motor.close()','        self.destroy_lifecycle_publisher(self.pub)','        return TransitionCallbackReturn.SUCCESS'],map:{configure:[7,10],activate:[12,14],deactivate:[16,18],cleanup:[20,23]}},
+exec:{single:['def main(args=None):','    rclpy.init(args=args)','    node = WheelDriverNode()','    rclpy.spin(node)  # a single-threaded executor','    rclpy.shutdown()'],multi:['from rclpy.executors import MultiThreadedExecutor','','def main(args=None):','    rclpy.init(args=args)','    node = WheelDriverNode()','    executor = MultiThreadedExecutor()','    executor.add_node(node)','    executor.spin()  # but one callback group: still one at a time','    rclpy.shutdown()'],groups:['from rclpy.callback_groups import MutuallyExclusiveCallbackGroup','from rclpy.executors import MultiThreadedExecutor','','# in __init__: one group for the timer, one for the service','self.timer = self.create_timer(0.5, self.publish_state,','    callback_group=MutuallyExclusiveCallbackGroup())','self.srv = self.create_service(Trigger, "calibrate", self.callback_calibrate,','    callback_group=MutuallyExclusiveCallbackGroup())','','# in main()','executor = MultiThreadedExecutor()','executor.add_node(node)','executor.spin()']}};
+function lUI(why){const tab=LS.tab;$('#lp-life').hidden=tab!=='life';$('#lp-exec').hidden=tab!=='exec';$('#lp-comp').hidden=tab!=='comp';for(const b of $$('[data-lt]'))b.setAttribute('aria-pressed',String(b.dataset.lt===tab));
+if(tab==='life'){for(const b of $$('[data-ltr]')){const[from]=LTR[b.dataset.ltr];b.disabled=!!LS.tr||LS.st==='finalized'||(from?LS.st!==from:false)}const hl=LS.last&&LCODE.life.map[LS.last]?rangeN(LCODE.life.map[LS.last]):[];showCode($('#lcode'),LCODE.life.L,'py',hl);
+const C={start:'A lifecycle version of the wheel driver. It starts unconfigured: no port open, no publisher. Step it through its states with the buttons, as ros2 lifecycle set would.',configure:'configure: on_configure() opens the port and creates the publisher. Inactive: ready, but the motor is off and nothing is published.',activate:'activate: the motor turns on and the lifecycle publisher starts sending /joint_states. Active.',deactivate:'deactivate: the motor stops and the publisher goes quiet, but the port stays open: back to inactive, ready to start again quickly.',cleanup:'cleanup: the port closes and the publisher is destroyed. Back to unconfigured.',shutdown:'shutdown: finalized. The node can only be destroyed now. Restart it to try again.',reset:'A fresh node: unconfigured.'};$('#lcap').textContent=C[why]||C.start;paint(LSM)}
+if(tab==='exec'){for(const b of $$('[data-le]'))b.setAttribute('aria-pressed',String(b.dataset.le===LS.ex));showCode($('#lcode'),LCODE.exec[LS.ex],'py',[],[],false);
+$('#lcap').textContent={single:'One thread: while the two-second calibrate callback runs, the 0.5 s timer can\'t run. Its calls pile up and fire late, once, when the service returns, so /joint_states has a gap.',multi:'Two threads, but both callbacks sit in the node\'s default callback group, where only one runs at a time. Same gap: more threads alone don\'t help.',groups:'Two threads and two callback groups: the timer keeps its pace while calibrate runs. This is the Chapter 7 cancel example\'s fix, there with a reentrant group.'}[LS.ex];
+LTm.set([['p','$ ros2 run my_robot_driver wheel_driver'],['p','$ ros2 service call /calibrate std_srvs/srv/Trigger'],['p','$ ros2 topic hz /joint_states'],...(()=>{const[a1,b1]=hzStats(LS.ex);return LS.ex==='groups'?[['',a1],['',b1],['d','# on time, even while calibrate runs']]:[['',a1],['w',b1],['d',LS.ex==='multi'?'# still a 2.1 s gap: both callbacks share the default group, which runs one at a time':'# a 2.1 s gap while calibrate runs']]})()]);paint(LX)}
+if(tab==='comp'){for(const b of $$('[data-lc]'))b.setAttribute('aria-pressed',String(b.dataset.lc===LS.co));const sep=LS.co==='sep';showCode($('#lcode'),sep?['// two executables, each with its own process and executor','int main(int argc, char ** argv)','{','  rclcpp::init(argc, argv);','  rclcpp::spin(std::make_shared<Talker>());','  rclcpp::shutdown();','}']:['// the node as a component: no main(), a plugin instead','#include "rclcpp_components/register_node_macro.hpp"','','class Talker : public rclcpp::Node','{','public:','  explicit Talker(const rclcpp::NodeOptions & options)','  : Node("talker", options) { /* … */ }','};','','RCLCPP_COMPONENTS_REGISTER_NODE(composition::Talker)'],'cpp',[],[],false);
+$('#lcap').textContent=sep?'Two processes: each node has its own executable, executor and memory, and their messages go through the middleware between processes.':'One container process: the talker and the listener are components, loaded at run time with ros2 component load. Fewer processes, and the nodes can pass messages within the process. Components are a C++ feature, from rclcpp_components.';
+LTm.set(sep?[['p','$ ros2 run demo_nodes_cpp talker'],['p','$ ros2 run demo_nodes_cpp listener'],['d','# two processes, two executors']]:[['p','$ ros2 run rclcpp_components component_container'],['p','$ ros2 component load /ComponentManager composition composition::Talker'],['c',"Loaded component 1 into '/ComponentManager' container node as '/talker'"],['p','$ ros2 component load /ComponentManager composition composition::Listener'],['c',"Loaded component 2 into '/ComponentManager' container node as '/listener'"],['p','$ ros2 component list'],['','/ComponentManager'],['','   1  /talker'],['','   2  /listener']]);paint(LC)}}
+seg2($('#ltab'),'data-lt',v=>{LS.tab=v;if(v==='life')lTermLife();lUI('tab')});
+function lTermLife(){LTm.set([['p','$ ros2 run my_robot_driver wheel_driver'],['p','$ ros2 lifecycle get /wheel_driver'],['',`${LS.st} [${LID[LS.st]}]`]])}
+$('#lctl').addEventListener('click',e=>{if(e.target.closest('#lreset')){LS.st='unconfigured';LS.tr=null;LS.last=null;lTermLife();lUI('reset');return}const b=e.target.closest('[data-ltr]');if(!b||b.disabled)return;const k=b.dataset.ltr,[,to,mid]=LTR[k];LS.tr={k,to,mid};LS.trT=T;LS.last=k;LTm.push(['p',`$ ros2 lifecycle set /wheel_driver ${k}`]);if(!playing)lDone();lUI('tr')});
+function lDone(){const tr=LS.tr;if(!tr)return;LS.st=tr.to;LS.tr=null;LTm.push(['','Transitioning successful'],['p','$ ros2 lifecycle get /wheel_driver'],['',`${LS.st} [${LID[LS.st]}]`]);lUI(tr.k)}
+$('#lexs').innerHTML=[['single','SingleThreadedExecutor'],['multi','MultiThreadedExecutor'],['groups','… + two callback groups']].map(([k,l],i)=>`<button class="btn" type="button" data-le="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+$('#lcos').innerHTML=[['sep','Two processes'],['cont','One container']].map(([k,l],i)=>`<button class="btn" type="button" data-lc="${k}" aria-pressed="${i===0}">${l}</button>`).join('');
+seg2($('#lexs'),'data-le',v=>{LS.ex=v;lUI('ex')});seg2($('#lcos'),'data-lc',v=>{LS.co=v;lUI('co')});
+/* the state machine */
+const LSM={el:$('#lsm'),vis:false,still:0};LSM.draw=function(){const w=this.el.clientWidth||640;this.vt=w<520;const[VW,VH]=this.vt?[360,470]:[640,300];this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+LSM.tick=function(T){if(!this.d)return;const vt=this.vt,W=this.VW,fz=vt?12.5:12.5,bw=vt?150:150,bh=46;let s='';const tr=LS.tr,u=tr?clamp((T-LS.trT)/.7,0,1):0;if(tr&&u>=1&&playing)lDone();
+const pos=vt?{unconfigured:[W/2,40],inactive:[W/2,140],active:[W/2,240],finalized:[W/2,350]}:{unconfigured:[90,70],inactive:[320,70],active:[550,70],finalized:[320,196]};
+const cur=LS.st,lit=n=>n===cur&&!tr,arc=(a,b,lab,off,on)=>{const[ax,ay]=pos[a],[bx,by]=pos[b];let p,q,c;if(!vt){const dir=bx>ax?1:-1;p=[ax+dir*bw/2,ay+off*12];q=[bx-dir*bw/2,by+off*12];c=[(p[0]+q[0])/2,ay+off*34]}else{const dir=by>ay?1:-1;p=[ax+off*28,ay+dir*bh/2];q=[bx+off*28,by-dir*bh/2];c=[ax+off*62,(p[1]+q[1])/2]}
+const col=on?'var(--acc)':'var(--line)',d=`M${f(p[0])},${f(p[1])}Q${f(c[0])},${f(c[1])} ${f(q[0])},${f(q[1])}`,ux=q[0]-c[0],uy=q[1]-c[1],L=Math.hypot(ux,uy)||1;return`<path d="${d}" fill="none" stroke="${col}" stroke-width="${on?2.4:1.4}"/><path d="M${f(q[0])},${f(q[1])}L${f(q[0]-ux/L*8-uy/L*4)},${f(q[1]-uy/L*8+ux/L*4)}L${f(q[0]-ux/L*8+uy/L*4)},${f(q[1]-uy/L*8-ux/L*4)}Z" fill="${col}"/>`+mono(vt?c[0]+off*6:c[0],vt?c[1]+4:c[1]+(off<0?-4:12),lab,11,on?'var(--acc)':'var(--mute)',vt?(off>0?'start':'end'):'middle')};
+const on=k=>tr&&tr.k===k;s+=arc('unconfigured','inactive','configure',-1,on('configure'))+arc('inactive','unconfigured','cleanup',1,on('cleanup'))+arc('inactive','active','activate',-1,on('activate'))+arc('active','inactive','deactivate',1,on('deactivate'));
+for(const n of['unconfigured','inactive','active']){const[x,y]=pos[n],[fx,fy]=pos.finalized,a=vt?[x-bw/2-6,y]:[x,y+bh/2],b=vt?[fx-bw/2-6,fy]:[fx+(x-fx)*.28,fy-bh/2];if(!vt||n==='active')s+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${on('shutdown')&&cur===n?'var(--acc)':'var(--faint)'}" stroke-width="1.2" stroke-dasharray="4 3"/>`}
+s+=mono(vt?W/2-bw/2-14:320,vt?300:150,'shutdown',11,on('shutdown')?'var(--acc)':'var(--mute)',vt?'end':'middle');
+for(const[n,[x,y]]of Object.entries(pos)){const l=lit(n);s+=`<rect x="${f(x-bw/2)}" y="${f(y-bh/2)}" width="${bw}" height="${bh}" rx="12" fill="${l?'var(--acc)':'var(--term)'}" stroke="${l?'var(--acc)':'var(--line)'}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`+mono(x,y+fz*.38,`${n} [${LID[n]}]`,fz,l?'#0b2a63':'var(--ink)','middle')}
+if(tr){const[ax,ay]=pos[tr.k==='shutdown'?cur:LTR[tr.k][0]],[bx,by]=pos[tr.to],x=lerp(ax,bx,u),y=lerp(ay,by,u);s+=tagAt(x,y-bh*.7,tr.mid+'…',11,'var(--acc)')}
+/* the motor board, as the node sees it */const st=tr?LTR[tr.k][0]||cur:cur,open=st==='inactive'||st==='active',run=st==='active',hx=vt?16:16,hy=vt?400:236;
+s+=`<rect x="${hx}" y="${hy}" width="${W-32}" height="${vt?54:48}" rx="10" fill="rgba(7,31,77,.62)" stroke="var(--faint)"/>`+mono(hx+12,hy+20,`port ${open?'open':'closed'} · motor ${run?'on':'off'} · /joint_states ${run?'publishing':'silent'}`,vt?11:12.5,run?'var(--acc)':open?'var(--ink)':'var(--mute)')+mono(hx+12,hy+38,cur==='finalized'?'finalized: only destruction is left':'the motor board',vt?10.5:11,'var(--mute)');
+{const wx=hx+W-32-30,wy=hy+(vt?27:24),wr=vt?15:14,an=run?(started?T*5:.6):.6,wc=run?'var(--acc)':open?'var(--ink)':'var(--mute)';s+=`<circle cx="${f(wx)}" cy="${f(wy)}" r="${wr}" fill="none" stroke="${wc}" stroke-width="2"/>`;for(let k=0;k<3;k++){const a=an+k*2.094;s+=`<line x1="${f(wx)}" y1="${f(wy)}" x2="${f(wx+wr*Math.cos(a))}" y2="${f(wy+wr*Math.sin(a))}" stroke="${wc}" stroke-width="2"/>`}}this.d.innerHTML=s};
+/* executors: six seconds of callbacks */
+function exTimeline(mode){/* a timer every 0.5 s (0.1 s of work) and a calibrate service at 1.02 s (2 s of work) */const tl=[];if(mode==='groups'){tl.push(['svc',1.02,2,1,false]);for(let t=0;t<6;t+=.5)tl.push(['tim',t,.1,0,false]);return tl}
+let t=0,nt=0,sd=false;const sa=1.02;while(t<6){const tr=nt<=t+1e-9,sr=!sd&&sa<=t+1e-9;if(!tr&&!sr){t=Math.min(nt,sd?99:sa);continue}if(tr){tl.push(['tim',t,.1,0,t-nt>.05]);t+=.1;nt=(Math.floor((t+1e-9)/.5)+1)*.5;continue}tl.push(['svc',t,2,mode==='multi'?1:0,false]);t+=2;sd=true}return tl}
+function hzStats(mode){/* the timeline, plus a millisecond of the jitter a real clock has */const st=exTimeline(mode).filter(e=>e[0]==='tim').map((e,i)=>e[1]+.0009*Math.sin(i*2.7+1)),d=st.slice(1).map((v,i)=>v-st[i]),m=d.reduce((a,b)=>a+b,0)/d.length,sd=Math.sqrt(d.reduce((a,b)=>a+(b-m)*(b-m),0)/d.length);return[`average rate: ${(1/m).toFixed(3)}`,`\tmin: ${Math.min(...d).toFixed(3)}s max: ${Math.max(...d).toFixed(3)}s std dev: ${sd.toFixed(5)}s window: ${st.length}`]}
+const LX={el:$('#lex'),vis:false,still:0};LX.draw=function(){const w=this.el.clientWidth||640;this.nr=w<520;const[VW,VH]=this.nr?[360,250]:[640,230];this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+LX.tick=function(T){if(!this.d)return;const nr=this.nr,x0=nr?64:96,x1=this.VW-16,two=LS.ex!=='single',y0=40,lane=nr?54:58,X=t=>lerp(x0,x1,t/6),tl=exTimeline(LS.ex),now=started?(T*1.2)%6.6:6,fz=nr?11:12;let s='';
+for(let k=0;k<=6;k++)s+=`<line x1="${f(X(k))}" y1="${y0-10}" x2="${f(X(k))}" y2="${y0+lane*(two?2:1)+6}" stroke="var(--faint)"/>`+mono(X(k),y0-14,k+' s',fz*.92,'var(--mute)','middle');
+const lanes=two?2:1;for(let l=0;l<lanes;l++)s+=mono(x0-8,y0+l*lane+lane/2+4,nr?`th ${l+1}`:`thread ${l+1}`,fz,'var(--mute)','end');
+if(LS.ex==='multi')s+=mono(x0,y0+lane*2+16,nr?'one group: thread 1 waits':'one default group runs one callback at a time, so thread 1 waits',fz*.92,'var(--acc)');
+for(const[kind,t,d,l,late]of tl){if(t>6||t>now)continue;const w=Math.max(3,X(Math.min(t+d,6))-X(t)),y=y0+l*lane+8,h=lane-16,cut=clamp((now-t)/d,0,1);s+=`<rect x="${f(X(t))}" y="${f(y)}" width="${f(w*cut)}" height="${f(h)}" rx="4" fill="${kind==='svc'?'rgba(255,210,63,.75)':late?'#ff6b6b':'#7fe0ff'}"/>`;if(kind==='svc'&&cut>.3)s+=mono(X(t)+8,y+h/2+4,nr?'calibrate':'calibrate (2 s)',fz*.92,'#0b2a63');if(late&&!nr)s+=mono(X(t)+w+3,y+12,'late',fz*.88,'#ffb0b0')}
+if(LS.ex!=='groups'){for(let k=3;k<=6;k++){const t=k*.5;if(t<now)s+=`<rect x="${f(X(t))}" y="${f(y0+8)}" width="${f(X(.1)-X(0))}" height="${f(lane-16)}" rx="4" fill="none" stroke="#ff6b6b" stroke-dasharray="3 2"/>`}}
+s+=`<line x1="${f(X(Math.min(now,6)))}" y1="${y0-6}" x2="${f(X(Math.min(now,6)))}" y2="${y0+lane*lanes+4}" stroke="var(--line)" stroke-width="1.5"/>`;
+const ly=y0+lane*lanes+(LS.ex==='multi'?34:18),items=[['#7fe0ff','timer, every 0.5 s'],['#ff6b6b','late or missed'],['rgba(255,210,63,.75)','service callback']];let lx=x0;items.forEach(([c,t2],i)=>{const yy=nr?ly+i*18:ly;if(nr)lx=x0;s+=`<rect x="${f(lx)}" y="${f(yy)}" width="12" height="12" fill="${c}"/>`+mono(lx+18,yy+10,t2,fz*.92,'var(--ink)');lx+=t2.length*fz*.55+44});this.d.innerHTML=s};
+/* components: two processes, or one container */
+const LC={el:$('#lco'),vis:false,still:0};LC.draw=function(){const w=this.el.clientWidth||640;this.nr=w<520;const[VW,VH]=this.nr?[360,330]:[640,230];this.el.setAttribute('viewBox',`0 0 ${VW} ${VH}`);this.el.style.aspectRatio=`${VW} / ${VH}`;this.VW=VW;this.VH=VH;this.el.innerHTML='<g class="dyn"></g>';this.d=$('.dyn',this.el)};
+LC.tick=function(T){if(!this.d)return;const sep=LS.co==='sep',nr=this.nr,W=this.VW;let s='';const node=(x,y,n)=>`<rect x="${f(x)}" y="${f(y)}" width="150" height="44" rx="10" fill="var(--term)" stroke="var(--line)" vector-effect="non-scaling-stroke"/>`+mono(x+75,y+27,n,13,'var(--ink)','middle');const k=started?((T*.8)%1):.5;
+if(!nr){if(sep){for(const[x,n,p]of[[30,'/talker','process 1'],[440,'/listener','process 2']]){s+=`<rect x="${x-14}" y="40" width="178" height="120" rx="12" fill="rgba(7,31,77,.5)" stroke="var(--faint)" stroke-dasharray="5 4"/>`+mono(x,58,p+' · own executor',11,'var(--mute)')+node(x,80,n)}
+s+=`<ellipse cx="320" cy="102" rx="92" ry="34" fill="rgba(127,224,255,.08)" stroke="var(--cf)" stroke-dasharray="4 3"/>`+mono(320,98,'middleware (DDS)',12,'var(--cf)','middle')+mono(320,114,'serialize · send · receive',10.5,'var(--mute)','middle');const x=lerp(180,440,k);s+=`<line x1="180" y1="102" x2="440" y2="102" stroke="var(--line)" stroke-width="1.3"/><circle cx="${f(x)}" cy="102" r="5" fill="var(--cf)"/>`+mono(320,196,'2 processes, 2 executors, messages go through the middleware',12,'var(--mute)','middle')}
+else{s+=`<rect x="40" y="30" width="560" height="140" rx="14" fill="rgba(7,31,77,.5)" stroke="var(--acc)"/>`+mono(56,52,'component_container · node /ComponentManager · one process',12,'var(--acc)')+node(90,84,'/talker')+node(400,84,'/listener');const x=lerp(240,400,k);s+=`<line x1="240" y1="106" x2="400" y2="106" stroke="var(--line)" stroke-width="1.3"/><circle cx="${f(x)}" cy="106" r="5" fill="var(--cf)"/>`+mono(320,96,'within the process',11,'var(--cf)','middle')+mono(320,196,'1 process, loaded with ros2 component load',12,'var(--mute)','middle')}}
+else{const cx=W/2-75;if(sep){for(const[y,n,p]of[[26,'/talker','process 1'],[226,'/listener','process 2']]){s+=`<rect x="${cx-14}" y="${y-14}" width="178" height="80" rx="12" fill="rgba(7,31,77,.5)" stroke="var(--faint)" stroke-dasharray="5 4"/>`+mono(cx-6,y,p,11,'var(--mute)')+node(cx,y+8,n)}
+s+=`<ellipse cx="${W/2}" cy="166" rx="110" ry="30" fill="rgba(127,224,255,.08)" stroke="var(--cf)" stroke-dasharray="4 3"/>`+mono(W/2,162,'middleware (DDS)',12,'var(--cf)','middle')+mono(W/2,178,'serialize · send · receive',10.5,'var(--mute)','middle');const y=lerp(78,234,k);s+=`<line x1="${W/2}" y1="78" x2="${W/2}" y2="234" stroke="var(--line)" stroke-width="1.3"/><circle cx="${W/2}" cy="${f(y)}" r="5" fill="var(--cf)"/>`+mono(W/2,318,'2 processes, through the middleware',12,'var(--mute)','middle')}
+else{s+=`<rect x="20" y="20" width="${W-40}" height="270" rx="14" fill="rgba(7,31,77,.5)" stroke="var(--acc)"/>`+mono(34,42,'component_container',12,'var(--acc)')+mono(34,58,'/ComponentManager · one process',11,'var(--mute)')+node(cx,80,'/talker')+node(cx,210,'/listener');const y=lerp(124,210,k);s+=`<line x1="${W/2}" y1="124" x2="${W/2}" y2="210" stroke="var(--line)" stroke-width="1.3"/><circle cx="${W/2}" cy="${f(y)}" r="5" fill="var(--cf)"/>`+mono(W/2+10,170,'within the process',11,'var(--cf)')+mono(W/2,318,'1 process, ros2 component load',12,'var(--mute)','middle')}}this.d.innerHTML=s};
+
+/* ===== G: learn for a goal ===== */
+const GOALS=[{id:'library',t:'Library robot',k:'p',sk:['nav2','hw','vision','mech'],ex:[],path:['Nav2: map the library, then move in it','A camera: choose, test and integrate it (hardware interfacing)','Image processing to recognize books','An existing mobile base first, then your own design'],note:'A typical university project.'},
+{id:'warehouse',t:'Warehouse robots',k:'p',sk:['nav2'],ex:['Robot swarms: several robots in one space'],path:['Nav2, for each robot','Then make several robots work together, organized'],note:'A skill the roadmap doesn\'t list: controlling robot swarms.'},
+{id:'drone',t:'Drone patrol',k:'p',sk:['hw','dds'],ex:['Precise hardware control','Remote communication','A drone-specific stack: research needed'],path:['Precise hardware control and remote communication first','Then the drone\'s behavior: Nav2 and MoveIt 2 don\'t apply'],note:'When the book was written, ROS 2 had no plug-and-play stack for drones.'},
+{id:'sorting',t:'Sorting line',k:'p',sk:['moveit','vision','hw'],ex:['Choosing an arm and a gripper','Camera placement and calibration','Coordinating the whole system'],path:['Choose an arm, or another device, and a gripper','Control the arm with MoveIt 2','A camera, placed and calibrated, to see what to pick','Coordinate it all: which object, and where'],note:'Manipulation instead of navigation.'},
+{id:'author',t:'The author\'s arm',k:'p',sk:['moveit','hw','r2c','elec','proto'],ex:['URDF and RViz, from this book','APIs on top of ROS','An Angular user interface'],path:['The basics, then a simplified URDF','MoveIt, watched in RViz; no Gazebo yet','Low-cost motors, and a driver for each axis','A Raspberry Pi, communication protocols, ros_control','APIs on top of ROS and an Angular interface','Gazebo and navigation, much later'],note:'A 6-axis educational arm at a start-up: he learned what he needed, when he needed it.'},
+{id:'job1',t:'ROS 2 internship',k:'j',sk:['py','linux','git','nav2','dds','cpp'],opt:['dds','cpp'],ex:['ROS 1 and ROS 2 (ROS 1 for legacy work)','Notions of path planning and collision avoidance'],path:['Python 3','ROS 1 and ROS 2','Linux, Bash, Git','Path planning and collision avoidance: Nav2 helps','Optional: networking, communication protocols, C++'],note:'Develop your Python, Linux and ROS skills; Nav2 gives you an edge.'},
+{id:'job2',t:'AI robotics internship',k:'j',sk:['vision','py'],ex:['Machine learning: PyTorch or TensorFlow','Enthusiasm for mobile, intelligent robots'],path:['Machine learning, the core of the job','Python with PyTorch or TensorFlow','ROS'],note:'Learn machine learning as much as ROS, if that\'s your interest.'},
+{id:'job3',t:'Humanoid robot',k:'j',sk:['linux','git','elec'],ex:['Jetson platforms','Robot kinematics and dynamics','Control: force, impedance, MPC','CAN, I2C, SPI'],path:['ROS 2','Linux, Git and CI workflows','Jetson platforms','Kinematics and dynamics','Force, impedance and MPC control','Protocols: CAN, I2C, SPI'],note:'A job that needs experience: most of it is control and protocols on embedded Linux; ROS 2 is the rest.'}];
+const GS2={id:'library'};
+$('#gpick').innerHTML=GOALS.filter(g=>g.k==='p').map(g=>`<button class="btn" type="button" data-gg="${g.id}" aria-pressed="${g.id==='library'}">${esc(g.t)}</button>`).join('');
+$('#gjob').innerHTML=GOALS.filter(g=>g.k==='j').map(g=>`<button class="btn" type="button" data-gg="${g.id}" aria-pressed="false">${esc(g.t)}</button>`).join('');
+const GM=skFig($('#gmap'),{extra:VW=>VW<500?110:76});
+GM.tick=function(){if(!this.d)return;const g=GOALS.find(q=>q.id===GS2.id),m=skillMap(8,8,this.VW-8,this.VH-8,{fz:this.fz,on:new Set(g.sk)});let s=m.s;const y=8+this.mh+14;
+s+=`<text x="8" y="${f(y+6)}" style="font:700 ${f(this.fz*1.15)}px 'Barlow Condensed',sans-serif;fill:var(--mute)">Not on the roadmap</text>`+(g.ex.length?flowChips(g.ex.map(t2=>({t:t2,col:'var(--cf)'})),8,y+this.fz*2.1,this.VW-16,this.fz*.86):mono(8,y+this.fz*2.3,'nothing: the roadmap covers it',this.fz*.9,'var(--mute)'));this.d.innerHTML=s};
+skPick($('#gmap'),id=>{const q=SKI[id];$('#gcap').textContent=`${q.t}: ${q.book}`});
+function gUI(){const g=GOALS.find(q=>q.id===GS2.id);for(const b of $$('[data-gg]'))b.setAttribute('aria-pressed',String(b.dataset.gg===g.id));
+$('#gpath').innerHTML=`<h4>${esc(g.t)}: ${g.k==='p'?'the learning path':'what the offer asks'}</h4><ol style="margin:0;padding-left:1.3em">${g.path.map(p=>`<li>${esc(p)}</li>`).join('')}</ol>`;$('#gcap').textContent=g.note+(g.opt?` Optional in the offer: ${g.opt.map(k=>SKI[k].t).join(', ')}.`:'');paint(GM)}
+for(const id of['#gpick','#gjob'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-gg]');if(!b)return;GS2.id=b.dataset.gg;gUI()});
+
+/* ===== start everything ===== */
+rUI();hUI('stage');nMode('slam');mUI('start');lTermLife();lUI('start');gUI();
+const pbs=$$('.pausebtn');
+function setPlay(p){playing=p;if(p)started=true;document.documentElement.classList.toggle('paused',!p);for(const b of pbs){b.textContent=p?'Pause motion':'Play motion';b.setAttribute('aria-pressed',String(!p))}if(!p){if(LS.tr)lDone();if(MS.phase==='grow'){MS.phase='planned';mUI('planned')}if(MS.phase==='exec')mFinish();for(const g of figs)paint(g)}}
+for(const b of pbs)b.addEventListener('click',()=>setPlay(!playing));
+for(const g of[H,RMAP,HD,NF,MW,MCF,MT,LSM,LX,LC,GM])add(g);
+setPlay(playing);
+function frame(ts){const dt=clamp((ts-last)/1000,0,.05);last=ts;if(playing){T+=dt;HSt.theta+=HSt.speed*dt;if(NF.vis)nStep(dt);if(MS.phase==='grow'||MS.phase==='exec')mTick();
+for(const g of figs){try{if(g.vis&&(g===H||g===HD||g===NF||g===LX||g===LC||g===LSM||((g===MW||g===MCF||g===MT)&&(MS.phase==='grow'||MS.phase==='exec'))))g.tick(T)}catch(err){console.error(err)}}}requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

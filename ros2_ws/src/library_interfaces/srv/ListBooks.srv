@@ -1,0 +1,5 @@
+# List the books the robot knows, with the shelf each one is on.
+---
+string[] book_ids
+string[] titles
+string[] shelves
