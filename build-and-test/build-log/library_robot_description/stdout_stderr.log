@@ -1,0 +1,42 @@
+-- The C compiler identification is GNU 13.3.0
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 2.5.7 (/opt/ros/jazzy/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+-- Found ament_cmake_pytest: 2.5.7 (/opt/ros/jazzy/share/ament_cmake_pytest/cmake)
+-- Configuring done (1.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_description
+-- Install configuration: ""
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/gazebo.xacro
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/common_properties.xacro
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/library_robot.urdf.xacro
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/lidar.xacro
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/urdf/mobile_base.xacro
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/launch
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/launch/display.launch.py
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/package_run_dependencies/library_robot_description
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/parent_prefix_path/library_robot_description
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/ament_prefix_path.sh
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/ament_prefix_path.dsv
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/path.sh
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/environment/path.dsv
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.bash
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.sh
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.zsh
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/local_setup.dsv
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/package.dsv
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/ament_index/resource_index/packages/library_robot_description
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/cmake/library_robot_descriptionConfig.cmake
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/cmake/library_robot_descriptionConfig-version.cmake
+-- Installing: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description/share/library_robot_description/package.xml

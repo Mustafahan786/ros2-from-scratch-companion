@@ -1,0 +1,44 @@
+running egg_info
+creating ../../build/library_robot_mission/library_robot_mission.egg-info
+writing ../../build/library_robot_mission/library_robot_mission.egg-info/PKG-INFO
+writing dependency_links to ../../build/library_robot_mission/library_robot_mission.egg-info/dependency_links.txt
+writing entry points to ../../build/library_robot_mission/library_robot_mission.egg-info/entry_points.txt
+writing requirements to ../../build/library_robot_mission/library_robot_mission.egg-info/requires.txt
+writing top-level names to ../../build/library_robot_mission/library_robot_mission.egg-info/top_level.txt
+writing manifest file '../../build/library_robot_mission/library_robot_mission.egg-info/SOURCES.txt'
+reading manifest file '../../build/library_robot_mission/library_robot_mission.egg-info/SOURCES.txt'
+writing manifest file '../../build/library_robot_mission/library_robot_mission.egg-info/SOURCES.txt'
+running build
+running build_py
+creating /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build
+creating /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib
+creating /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission
+copying library_robot_mission/fetch_book_server.py -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission
+copying library_robot_mission/catalog.py -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission
+copying library_robot_mission/__init__.py -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission
+copying library_robot_mission/fetch_book.py -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission
+running install
+running install_lib
+creating /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission
+copying /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission/fetch_book_server.py -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission
+copying /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission/catalog.py -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission
+copying /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission/__init__.py -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission
+copying /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/build/lib/library_robot_mission/fetch_book.py -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission
+byte-compiling /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission/fetch_book_server.py to fetch_book_server.cpython-312.pyc
+byte-compiling /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission/catalog.py to catalog.cpython-312.pyc
+byte-compiling /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission/__init__.py to __init__.cpython-312.pyc
+byte-compiling /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission/fetch_book.py to fetch_book.cpython-312.pyc
+running install_data
+creating /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/share/ament_index
+creating /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/share/ament_index/resource_index
+creating /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/share/ament_index/resource_index/packages
+copying resource/library_robot_mission -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/share/ament_index/resource_index/packages
+copying package.xml -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/share/library_robot_mission
+creating /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/share/library_robot_mission/config
+copying config/books.yaml -> /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/share/library_robot_mission/config
+running install_egg_info
+Copying ../../build/library_robot_mission/library_robot_mission.egg-info to /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages/library_robot_mission-1.0.0-py3.12.egg-info
+running install_scripts
+Installing fetch_book script to /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/library_robot_mission
+Installing fetch_book_server script to /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/library_robot_mission
+writing list of installed files to '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/install.log'

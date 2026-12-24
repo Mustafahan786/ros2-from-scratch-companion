@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
+cachedir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/.pytest_cache
+rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_mission
+plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
+collected 11 items
+
+test/test_catalog.py .........                                           [ 81%]
+test/test_flake8.py .                                                    [ 90%]
+test/test_pep257.py F                                                    [100%]
+
+=================================== FAILURES ===================================
+_________________________________ test_pep257 __________________________________
+test/test_pep257.py:9: in test_pep257
+    assert rc == 0, 'Found code style errors / warnings'
+E   AssertionError: Found code style errors / warnings
+E   assert 1 == 0
+----------------------------- Captured stdout call -----------------------------
+checking ./library_robot_mission/__init__.py
+checking ./library_robot_mission/catalog.py
+checking ./library_robot_mission/fetch_book.py
+checking ./library_robot_mission/fetch_book_server.py
+checking ./setup.py
+checking ./test/test_catalog.py
+checking ./test/test_flake8.py
+checking ./test/test_pep257.py
+checking test/test_catalog.py
+checking test/test_flake8.py
+checking test/test_pep257.py
+----------------------------- Captured stderr call -----------------------------
+./library_robot_mission/catalog.py:1 at module level: D213: Multi-line docstring summary should start at the second line
+./library_robot_mission/fetch_book.py:1 at module level: D213: Multi-line docstring summary should start at the second line
+./library_robot_mission/fetch_book_server.py:1 at module level: D213: Multi-line docstring summary should start at the second line
+3 errors
+- generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_mission/pytest.xml -
+=========================== short test summary info ============================
+FAILED test/test_pep257.py::test_pep257 - AssertionError: Found code style errors / warnings
+assert 1 == 0
+========================= 1 failed, 10 passed in 0.34s =========================

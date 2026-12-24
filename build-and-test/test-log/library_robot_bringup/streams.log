@@ -1,0 +1,46 @@
+[0.025s] Invoking command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
+[0.034s] UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/CTestConfiguration.ini
+[0.034s] Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/CTestConfiguration.ini
+[0.035s]    Site: 5f19b32db1a2
+[0.035s]    Build name: (empty)
+[0.035s]  Add coverage exclude regular expressions.
+[0.035s] Create new tag: 20261224-1612 - Experimental
+[0.035s] UpdateCTestConfiguration  from :/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/CTestConfiguration.ini
+[0.035s] Parse Config file:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/CTestConfiguration.ini
+[0.035s] Test project /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup
+[0.035s] Constructing a list of tests
+[0.035s] Done constructing a list of tests
+[0.036s] Updating test list for fixtures
+[0.036s] Added 0 tests to meet fixture requirements
+[0.036s] Checking test dependency graph...
+[0.036s] Checking test dependency graph end
+[0.036s] test 1
+[0.036s]     Start 1: test_world_and_map
+[0.036s] 
+[0.036s] 1: Test command: /usr/bin/python3 "-u" "/opt/ros/jazzy/share/ament_cmake_test/cmake/run_test.py" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/test_results/library_robot_bringup/test_world_and_map.xunit.xml" "--package-name" "library_robot_bringup" "--output-file" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/ament_cmake_pytest/test_world_and_map.txt" "--command" "/usr/bin/python3" "-u" "-m" "pytest" "/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_bringup/test/test_world_and_map.py" "-o" "cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/ament_cmake_pytest/test_world_and_map/.cache" "--junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/test_results/library_robot_bringup/test_world_and_map.xunit.xml" "--junit-prefix=library_robot_bringup"
+[0.036s] 1: Working Directory: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup
+[0.036s] 1: Test timeout computed to be: 60
+[0.092s] 1: -- run_test.py: invoking following command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup':
+[0.093s] 1:  - /usr/bin/python3 -u -m pytest /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/src/library_robot_bringup/test/test_world_and_map.py -o cache_dir=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/ament_cmake_pytest/test_world_and_map/.cache --junit-xml=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/test_results/library_robot_bringup/test_world_and_map.xunit.xml --junit-prefix=library_robot_bringup
+[0.378s] 1: ============================= test session starts ==============================
+[0.378s] 1: platform linux -- Python 3.12.3, pytest-7.4.4, pluggy-1.4.0
+[0.381s] 1: cachedir: build/library_robot_bringup/ament_cmake_pytest/test_world_and_map/.cache
+[0.381s] 1: rootdir: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws
+[0.381s] 1: plugins: ament-lint-0.17.5, ament-copyright-0.17.5, ament-pep257-0.17.5, ament-xmllint-0.17.5, launch-testing-3.4.13, ament-flake8-0.17.5, launch-testing-ros-0.26.13, colcon-core-0.21.3
+[0.391s] 1: collected 6 items
+[0.391s] 1: 
+[0.440s] 1: ../../src/library_robot_bringup/test/test_world_and_map.py ......        [100%]
+[0.440s] 1: 
+[0.440s] 1: - generated xml file: /__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/test_results/library_robot_bringup/test_world_and_map.xunit.xml -
+[0.440s] 1: ============================== 6 passed in 0.06s ===============================
+[0.470s] 1: -- run_test.py: return code 0
+[0.470s] 1: -- run_test.py: verify result file '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup/test_results/library_robot_bringup/test_world_and_map.xunit.xml'
+[0.480s] 1/1 Test #1: test_world_and_map ...............   Passed    0.44 sec
+[0.480s] 
+[0.480s] 100% tests passed, 0 tests failed out of 1
+[0.480s] 
+[0.480s] Label Time Summary:
+[0.480s] pytest    =   0.44 sec*proc (1 test)
+[0.480s] 
+[0.480s] Total Test time (real) =   0.45 sec
+[0.483s] Invoked command in '/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/build/library_robot_bringup' returned '0': AMENT_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${AMENT_PREFIX_PATH} CMAKE_PREFIX_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_bringup:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_description:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces:${CMAKE_PREFIX_PATH} LD_LIBRARY_PATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib:${LD_LIBRARY_PATH} PYTHONPATH=/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_robot_mission/lib/python3.12/site-packages:/__w/ros2-from-scratch-companion/ros2-from-scratch-companion/ros2_ws/install/library_interfaces/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/ctest -C Release -D ExperimentalTest --no-compress-output -V --force-new-ctest-process
