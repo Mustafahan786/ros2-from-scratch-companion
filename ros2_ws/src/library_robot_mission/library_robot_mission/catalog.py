@@ -1,4 +1,5 @@
-"""The book catalog: where each book is, and where to deliver it.
+"""
+The book catalog: where each book is, and where to deliver it.
 
 Plain Python with no ROS imports, so it can be unit tested on its own.
 """

@@ -1,4 +1,5 @@
-"""Command-line client: ask the robot to fetch a book.
+"""
+Command-line client: ask the robot to fetch a book.
 
 Run it like this:
     ros2 run library_robot_mission fetch_book --list

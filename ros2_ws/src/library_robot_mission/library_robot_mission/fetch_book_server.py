@@ -1,4 +1,5 @@
-"""FetchBook action server: shelf -> pick -> circulation desk, using Nav2.
+"""
+FetchBook action server: shelf -> pick -> circulation desk, using Nav2.
 
 The server is itself an action client of Nav2's navigate_to_pose. It runs on a
 MultiThreadedExecutor with a reentrant callback group, so it can wait for Nav2
