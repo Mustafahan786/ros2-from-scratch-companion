@@ -1,5 +1,2 @@
-stamp:
-  sec: 319
-  nanosec: 100000000
-frame_id: lidar_link
----
+WARNING: topic [/scan] does not appear to be published yet
+Could not determine the type for the passed topic

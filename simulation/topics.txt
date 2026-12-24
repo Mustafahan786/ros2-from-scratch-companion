@@ -1,5 +1,6 @@
 /amcl/transition_event
 /amcl_pose
+/behavior_server/transition_event
 /behavior_tree_log
 /bond
 /bt_navigator/transition_event
